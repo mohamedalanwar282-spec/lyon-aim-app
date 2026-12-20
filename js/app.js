@@ -53,6 +53,10 @@ function parseHash() {
   return { name: name || 'dashboard', param: param || '', query: Object.fromEntries(new URLSearchParams(qs || '')) };
 }
 
+function actionBtn(nav, ic, label, aria) {
+  return `<button class="icon-btn" data-nav="${nav}" aria-label="${aria}"><span class="icon-btn-glyph">${icon(ic)}</span><span class="icon-btn-label">${label}</span></button>`;
+}
+
 function header(view) {
   const scope = store.role === 'admin' ? 'كل الفروع' : store.branchName(store.user.branchId);
   let ribbon;
@@ -78,13 +82,12 @@ function header(view) {
         </div>
       </div>
       <div class="header-actions">
-        ${store.role === 'admin' ? `<button class="icon-btn" data-nav="registrations" aria-label="طلبات التسجيل">${icon('users')}</button>` : ''}
-        ${store.role !== 'player' ? `<button class="icon-btn" data-nav="news" aria-label="الأخبار">${icon('info')}</button>
-        <button class="icon-btn" data-nav="photos" aria-label="الصور">${icon('star')}</button>` : ''}
-        ${store.can('reports') ? `<button class="icon-btn" data-nav="reports" aria-label="التقارير">${icon('chart')}</button>` : ''}
-        ${store.can('collect') ? `<button class="icon-btn" data-nav="claims" aria-label="اشتراكات الشهر">${icon('wallet')}</button>` : ''}
-        ${store.mode === 'sheets' && store.session ? `<button class="icon-btn" id="logout-btn" aria-label="خروج">⏻</button>` : ''}
-        <button class="icon-btn" data-nav="settings" aria-label="الإعدادات">${icon('settings')}</button>
+        ${store.role === 'admin' ? actionBtn('registrations', 'users', 'الطلبات', 'طلبات التسجيل') : ''}
+        ${store.role !== 'player' ? actionBtn('news', 'info', 'الأخبار', 'الأخبار') + actionBtn('photos', 'star', 'الصور', 'الصور') : ''}
+        ${store.can('reports') ? actionBtn('reports', 'chart', 'التقارير', 'التقارير') : ''}
+        ${store.can('collect') ? actionBtn('claims', 'wallet', 'الاشتراكات', 'اشتراكات الشهر') : ''}
+        ${store.mode === 'sheets' && store.session ? `<button class="icon-btn" id="logout-btn" aria-label="خروج"><span class="icon-btn-glyph">⏻</span><span class="icon-btn-label">خروج</span></button>` : ''}
+        ${actionBtn('settings', 'settings', 'الإعدادات', 'الإعدادات')}
       </div>
     </div>
   </header>
