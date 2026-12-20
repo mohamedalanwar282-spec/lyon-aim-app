@@ -1,0 +1,31 @@
+{
+  "name": "Lyon Aim — إدارة الأكاديمية",
+  "short_name": "Lyon Aim",
+  "description": "نظام إدارة أكاديمية Lyon Aim: اللاعبون، الاشتراكات، الحضور، والحسابات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1C3D84",
+  "theme_color": "#1C3D84",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

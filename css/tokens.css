@@ -1,0 +1,59 @@
+/* ==========================================================================
+   Lyon Aim — design tokens (single source of truth)
+   الألوان الرسمية من لوجو الأكاديمية:
+     أحمر  #DD2326
+     كحلي  #1C3D84
+     ذهبي  #C39F51
+     أبيض  #FFFFFF
+   كل ما هنا درجات فاتحة/غامقة من التلاتة + الأبيض. أي تغيير في الهوية
+   بيحصل في الملف ده بس.
+   ========================================================================== */
+:root {
+  /* navy family — الخلفيات والعناصر الأساسية */
+  --navy-950: #0A1730;
+  --navy-900: #0E1F42;
+  --navy-850: #12294F;
+  --navy-800: #16305C;
+  --navy-700: #1C3D84;
+  --navy-600: #2A4F9B;
+  --navy-100: #EAEFF9;
+
+  /* gold family — العناوين والأرقام المهمة */
+  --gold-600: #9C7C34;
+  --gold-500: #C39F51;
+  --gold-400: #D4B573;
+  --gold-300: #E3C88C;
+  --gold-100: #F8F1DE;
+
+  /* red family — التنبيهات والتمييز */
+  --red-600: #B01A1D;
+  --red-500: #DD2326;
+  --red-100: #FBE6E6;
+
+  /* neutral surfaces */
+  --paper: #F5F7FB;
+  --card: #FFFFFF;
+  --ink: #0E1F42;
+  --muted: #5C6B85;
+  --muted-2: #8794A9;
+  --line: #E3E8F2;
+
+  /* semantic aliases */
+  --ok: #7E6425;
+  --ok-bg: #F8F1DE;
+  --warn: #C0392B;
+  --warn-bg: #FBE6E6;
+  --danger: #A81A1D;
+  --danger-bg: #F9DEDE;
+  --info: #1C3D84;
+  --info-bg: #EAEFF9;
+
+  --radius-lg: 22px;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow-sm: 0 1px 2px rgba(14, 31, 66, .06), 0 1px 3px rgba(14, 31, 66, .04);
+  --shadow: 0 6px 20px rgba(14, 31, 66, .08);
+  --shadow-lg: 0 18px 40px rgba(10, 23, 48, .22);
+  --nav-h: 62px;
+  --font: 'Cairo', -apple-system, BlinkMacSystemFont, 'SF Arabic', 'Segoe UI', Tahoma, sans-serif;
+}
