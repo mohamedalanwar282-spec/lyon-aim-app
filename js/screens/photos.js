@@ -30,7 +30,7 @@ export function render(ctx) {
   const isManager = s.role === 'admin';
   const photos = s.photos || [];
   const branches = s.state.branches || [];
-  const branchName = (id) => (id ? (branches.find((b) => b.id === id)?.short || id) : 'كل الفروع');
+  const branchName = (id) => (id ? (branches.find((b) => b.id === id)?.short || id) : 'عامة');
 
   const html = `
   ${isManager ? `<button class="btn btn--gold btn--block" id="add-photo" style="margin-bottom:12px">${icon('plus')} رفع صور</button>` : ''}
@@ -55,7 +55,7 @@ export function render(ctx) {
         const { close } = openSheet({
           title: 'رفع صور',
           body: `<form id="photo-form">
-            ${selectField({ label: 'الفرع', name: 'branch_id', value: branches[0]?.id || '', options: branches.map((b) => ({ value: b.id, label: b.name })) })}
+            ${selectField({ label: 'الفرع (اختياري)', name: 'branch_id', value: '', hint: 'لو ما اخترتش فرع، الصورة تتحفظ «عامة» وتظهر لكل الفروع.', options: [{ value: '', label: 'عامة (كل الفروع)' }].concat(branches.map((b) => ({ value: b.id, label: b.name }))) })}
             ${field({ label: 'تعليق (اختياري)', name: 'caption', placeholder: 'مثال: تدريب الأحد' })}
             <div class="field"><label for="photo-file">الصور</label>
               <input class="input" id="photo-file" type="file" accept="image/*" multiple />
@@ -78,7 +78,7 @@ export function render(ctx) {
                 for (let i = 0; i < files.length; i++) {
                   status.textContent = `بيتم رفع صورة ${i + 1} من ${files.length}…`;
                   const data = await shrink(files[i]);
-                  await s.repo.savePhoto({ data, name: files[i].name, branch_id: d.branch_id, caption: d.caption || '' });
+                  await s.repo.savePhoto({ data, name: files[i].name, branch_id: d.branch_id || '', caption: d.caption || '' });
                 }
                 status.textContent = 'تم الرفع';
                 toast('تم رفع الصور', 'ok');
