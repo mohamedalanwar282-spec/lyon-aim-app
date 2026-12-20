@@ -65,7 +65,7 @@ function header(view) {
   } else if (store.mode === 'sheets' && store.offline) {
     ribbon = `<button class="demo-ribbon demo-ribbon--warn" id="retry-ribbon" style="width:100%;border:0;font:inherit;cursor:pointer">${icon('alert')} تعذّر الوصول للبيانات — إعادة المحاولة</button>`;
   } else if (store.mode === 'sheets') {
-    ribbon = `<div class="demo-ribbon demo-ribbon--ok">${icon('shield')} متصل — كل التعديلات بتتحفظ أونلاين</div>`;
+    ribbon = `<div class="demo-ribbon demo-ribbon--ok">${icon('shield')} متصل — كل التعديلات بتتحفظ أونلاين<img class="aim-mini" src="./assets/brand/aim-logo-navy-96.png" alt="AIM" width="70" height="19" /></div>`;
   } else {
     ribbon = `<div class="demo-ribbon">${icon('info')} وضع تجريبي — بيانات محفوظة على هذا الجهاز</div>`;
   }
@@ -133,6 +133,10 @@ function renderLogin() {
       ${store.offline ? `<div class="info-strip info-strip--red" style="margin-top:10px">${icon('alert')} تعذّر الوصول للبيانات — جرّب إعادة المحاولة</div>` : (store.checking ? `<p class="muted-note" style="margin-top:10px;text-align:center">جارٍ التحقق من الاتصال…</p>` : '')}
       <button class="btn btn--outline btn--block" id="login-register" style="margin-top:10px">سجّل نفسك (لاعب جديد)</button>
       <button class="btn btn--ghost btn--block" id="login-retry" style="margin-top:10px">إعادة المحاولة</button>
+    </div>
+    <div class="login-powered">
+      <span class="login-powered__label">Powered by</span>
+      <img class="aim-mark" src="./assets/brand/aim-logo-white-96.png" alt="AIM" width="176" height="48" />
     </div>
   </div>`;
   qs('#login-form').addEventListener('submit', async (e) => {

@@ -162,6 +162,10 @@ export function render(ctx) {
 
   <div class="section-title">عن التطبيق</div>
   <div class="card">
+    <div class="about-brand">
+      <img class="about-brand__logo" src="./assets/brand/aim-logo-navy-145.png" alt="AIM" width="178" height="48" />
+      <div class="about-brand__line">ليون إيم أكاديمي — إحدى شركات AIM</div>
+    </div>
     <div style="display:grid;gap:6px;font-size:12.5px">
       <div style="display:flex;justify-content:space-between"><span class="muted-note">الإصدار</span><strong>v${APP_VERSION}</strong></div>
       <div style="display:flex;justify-content:space-between"><span class="muted-note">قاعدة البيانات</span><strong>${isSheets ? 'Google Sheets' : 'ديمو محلي (IndexedDB)'}</strong></div>

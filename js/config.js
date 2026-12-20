@@ -4,7 +4,7 @@
    screen (stored on the device). Empty values = local demo mode.
    ========================================================================== */
 const raw = (typeof window !== 'undefined' && window.LYONAIM_ENV) || {};
-export const APP_VERSION = '37';
+export const APP_VERSION = '38';
 const CONN_KEY = 'lyonaim.connection';
 const SESSION_KEY = 'lyonaim.session';
 /* Strip anything that is not printable ASCII (RTL marks, NBSP, newlines) —
