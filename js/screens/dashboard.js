@@ -56,7 +56,7 @@ export function render(ctx) {
     </div>
     <div class="kpi">
       <div class="kpi-label">${icon('wallet')} اشتراكات محصّلة</div>
-      <div class="kpi-value">${num(t.subsPaid)}<small>/ ${num(t.subsDue)}</small></div>
+      <div class="kpi-value"><span class="num-pair" dir="ltr"><bdi>${num(t.subsPaid)}</bdi><small>/ <bdi>${num(t.subsDue)}</bdi></small></span></div>
       <div class="kpi-foot">${num(dueNow.length)} لم يُحصّل بعد</div>
     </div>
     <div class="kpi kpi--gold">
