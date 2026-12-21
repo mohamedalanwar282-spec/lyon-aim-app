@@ -701,7 +701,7 @@ var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, saved, looksLikeEx
 var init_config = __esm({
   "lyon-aim-app/js/config.js"() {
     raw = typeof window !== "undefined" && window.LYONAIM_ENV || {};
-    APP_VERSION = "44";
+    APP_VERSION = "45";
     CONN_KEY = "lyonaim.connection";
     SESSION_KEY = "lyonaim.session";
     clean = (v) => String(v == null ? "" : v).replace(/[^\x21-\x7E]/g, "");
@@ -1252,7 +1252,9 @@ var SheetsRepository = class {
   viaProxy() {
     try {
       const u = new URL(this.url);
-      return /(^|\.)google\.com$/.test(u.hostname) && u.pathname.includes("/macros/s/");
+      if (!/(^|\.)google\.com$/.test(u.hostname) || !u.pathname.includes("/macros/s/")) return false;
+      if (typeof location !== "undefined" && /\.github\.io$/.test(location.hostname)) return false;
+      return true;
     } catch (e) {
       return false;
     }
@@ -1317,9 +1319,9 @@ var SheetsRepository = class {
   /* الكتابة بتروح POST بـtext/plain (من غير جلسة في الـURL). لو الشبكة رفضت
      (Safari بيقطع قراءة رد Apps Script بعد الـredirect)، بنرجع لـJSONP
      عشان التطبيق ما يقفش — بس الجلسة بتفضل في الرابط في الحالة دي بس. */
-  async postJson(action, payload = {}) {
+  async postJson(action, payload = {}, timeoutMs = 3e4) {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 1e4) : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
     let res;
     try {
       res = await fetch(this.url, {
@@ -1348,11 +1350,20 @@ var SheetsRepository = class {
   }
   async request(action, payload = {}, method = "POST") {
     if (!this.url) throw new Error("الإعدادات ناقصة — كلّم مدير النظام");
+    const size = method === "POST" ? JSON.stringify(payload || {}).length : 0;
     if (method === "POST") {
       try {
-        return await this.postJson(action, payload);
+        return await this.postJson(action, payload, size > 4e4 ? 6e4 : 3e4);
       } catch (err) {
         if (err && err.code === "auth") throw err;
+        if (size > 4e4) {
+          try {
+            return await this.postJson(action, payload, 6e4);
+          } catch (err2) {
+            if (err2 && err2.code === "auth") throw err2;
+            throw new Error("تعذّر إرسال البيانات — الشبكة بطيئة، جرّب تاني");
+          }
+        }
       }
     }
     try {
@@ -1545,8 +1556,20 @@ var SheetsRepository = class {
   async deleteEvent(id) {
     return this.request("deleteEvent", { id });
   }
+  /* الصورة بتترفع على أجزاء صغيرة (32 كيلو) — طلب واحد ضخم بيفشل على الموبايل */
   async uploadImage(img) {
-    return this.request("uploadMedia", { photo: img });
+    const data = String(img && img.data || "");
+    const m = data.match(/^data:([^;]+);base64,(.+)$/);
+    const mime = m ? m[1] : "image/jpeg";
+    const b64 = m ? m[2] : data;
+    if (b64.length <= 4e4) return this.request("uploadMedia", { photo: img });
+    const id = "up" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const CH = 32e3;
+    const total = Math.ceil(b64.length / CH);
+    for (let i = 0; i < total; i++) {
+      await this.request("uploadChunk", { upload_id: id, index: i, total, chunk: b64.slice(i * CH, (i + 1) * CH) });
+    }
+    return this.request("uploadFinish", { upload_id: id, total, mime, name: img && img.name || "", branch_id: img && img.branch_id || "" });
   }
   async register(data) {
     return this.request("register", { ...data });
