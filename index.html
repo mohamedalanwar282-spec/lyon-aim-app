@@ -701,7 +701,7 @@ var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, saved, looksLikeEx
 var init_config = __esm({
   "lyon-aim-app/js/config.js"() {
     raw = typeof window !== "undefined" && window.LYONAIM_ENV || {};
-    APP_VERSION = "45";
+    APP_VERSION = "46";
     CONN_KEY = "lyonaim.connection";
     SESSION_KEY = "lyonaim.session";
     clean = (v) => String(v == null ? "" : v).replace(/[^\x21-\x7E]/g, "");
@@ -1889,6 +1889,7 @@ var Store = class {
     try {
       const d = await this.repo.registrations();
       this.registrations = d && d.requests || [];
+      this.registrationsLoaded = true;
       ok = true;
     } catch (e) {
       this.registrationsLoaded = true;
@@ -4962,6 +4963,18 @@ function renderLogin() {
   if (regBtn) regBtn.onclick = () => openRegisterForm(store);
 }
 var _regsRouteLoaded = false;
+var _routeKey = "";
+var _once = {};
+function oncePerRoute(route, key) {
+  const k = route.name + "|" + (route.query && route.query.month ? route.query.month : "");
+  if (k !== _routeKey) {
+    _routeKey = k;
+    _once = {};
+  }
+  if (_once[key]) return false;
+  _once[key] = true;
+  return true;
+}
 function renderInner() {
   const app = qs("#app");
   if (store.mode === "sheets" && store.needsAuth) {
@@ -4975,11 +4988,11 @@ function renderInner() {
   const route = parseHash();
   if (route.query.month) ctx.state.month = route.query.month;
   if (store.role === "player" && !["player", "news", "photos"].includes(route.name)) route.name = "player";
-  if (store.role === "player" && !store.my && !store.playerError) store.loadPlayerData().catch(() => {
+  if (store.role === "player" && !store.my && !store.playerError && oncePerRoute(route, "player")) store.loadPlayerData().catch(() => {
   });
-  if (route.name === "news" && !store.news.length) store.loadNews().catch(() => {
+  if (route.name === "news" && oncePerRoute(route, "news")) store.loadNews().catch(() => {
   });
-  if (route.name === "photos" && !store.photos.length) store.loadPhotos().catch(() => {
+  if (route.name === "photos" && oncePerRoute(route, "photos")) store.loadPhotos().catch(() => {
   });
   if (route.name === "registrations") {
     if (!_regsRouteLoaded) {
@@ -4989,12 +5002,12 @@ function renderInner() {
     }
   } else {
     _regsRouteLoaded = false;
-    if (store.role === "admin" && !store.registrationsLoaded) store.loadRegistrations().catch(() => {
+    if (store.role === "admin" && !store.registrationsLoaded && oncePerRoute(route, "regs-bg")) store.loadRegistrations().catch(() => {
     });
   }
-  if (route.name === "claims") store.loadClaims().catch(() => {
+  if (route.name === "claims" && oncePerRoute(route, "claims")) store.loadClaims().catch(() => {
   });
-  if ((store.role === "player" || route.name === "news") && !store.events.length) store.loadEvents().catch(() => {
+  if ((store.role === "player" || route.name === "news") && oncePerRoute(route, "events")) store.loadEvents().catch(() => {
   });
   const screen = SCREENS[route.name] || (store.role === "player" ? SCREENS.player : SCREENS.dashboard);
   const view = screen.render(ctx, route);
