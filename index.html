@@ -743,7 +743,7 @@ var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, storageOk, saved, 
 var init_config = __esm({
   "lyon-aim-app/js/config.js"() {
     raw = typeof window !== "undefined" && window.LYONAIM_ENV || {};
-    APP_VERSION = "53";
+    APP_VERSION = "54";
     CONN_KEY = "lyonaim.connection";
     SESSION_KEY = "lyonaim.session";
     clean = (v) => String(v == null ? "" : v).replace(/[^\x21-\x7E]/g, "");
@@ -771,6 +771,16 @@ var init_config = __esm({
 
 // lyon-aim-app/js/util.js
 var AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+var normalizePhone = (v) => {
+  let d = String(v || "").replace(/[^\d]/g, "");
+  if (d.indexOf("0020") === 0) d = d.slice(2);
+  if (d.indexOf("20") === 0 && d.length === 12) d = "0" + d.slice(2);
+  if (d.length === 10 && d.charAt(0) === "1") d = "0" + d;
+  return d;
+};
+var MOBILE_RX = /^01[0125]\d{8}$/;
+var isValidMobile = (v) => MOBILE_RX.test(normalizePhone(v));
+var PHONE_MSG = "رقم الموبايل لازم ١١ رقم ويبدأ بـ 010 أو 011 أو 012 أو 015";
 var TWO_TIER_BRANCH = "br-october";
 var AR_DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 var pad2 = (n2) => String(n2).padStart(2, "0");
@@ -2786,6 +2796,16 @@ function playerForm(ctx2, player) {
         if (submitBtn.disabled) return;
         const data = formData(form);
         if (data.branchId !== TWO_TIER_BRANCH) data.category = "";
+        data.guardianPhone = normalizePhone(data.guardianPhone || "");
+        if (!isValidMobile(data.guardianPhone)) {
+          toast(PHONE_MSG, "error");
+          const pf = form.querySelector("input[name=guardianPhone]");
+          if (pf) {
+            pf.focus();
+            pf.style.borderColor = "#DD2326";
+          }
+          return;
+        }
         data.birthYear = Number(data.birthYear);
         data.jerseyNo = data.jerseyNo ? Number(data.jerseyNo) : "";
         submitBtn.disabled = true;
@@ -4725,7 +4745,16 @@ function openRegisterForm(store2) {
         const form = e.target;
         const d = Object.fromEntries(new FormData(form));
         const file = form.querySelector("#reg-photo").files[0];
-        const phone = String(d.whatsapp || "").replace(/[^\d]/g, "");
+        const phone = normalizePhone(d.whatsapp || "");
+        if (!isValidMobile(phone)) {
+          toast(PHONE_MSG, "error");
+          const f = document.querySelector("input[name=whatsapp]");
+          if (f) {
+            f.focus();
+            f.style.borderColor = "#DD2326";
+          }
+          return;
+        }
         const status = form.querySelector("#reg-status");
         const btn = form.querySelector("button[type=submit]");
         if (btn.disabled) return;
@@ -5038,8 +5067,9 @@ function renderLogin() {
     const btn = e.target.querySelector('button[type="submit"]');
     btn.disabled = true;
     try {
-      if (setup) await store.setupAdmin(d.name, d.phone, d.password);
-      else await store.login(d.phone, d.password);
+      const loginPhone = normalizePhone(d.phone);
+      if (setup) await store.setupAdmin(d.name, loginPhone, d.password);
+      else await store.login(loginPhone, d.password);
       render14();
     } catch (err) {
       toast(err.message || "تعذّر الدخول", "error");
