@@ -597,6 +597,13 @@ ul { margin: 0; padding: 0; list-style: none; }
   .app-header--compact .icon-btn-glyph, .app-header--compact .icon-btn svg { width: 17px; height: 17px; }
 }
 
+/* صورة الإيفنت/الخبر: كل الصورة بانة (contain) مش مقصوصة */
+.card-img {
+  width: 100%; height: 230px; object-fit: contain; display: block;
+  border-radius: 12px; margin-bottom: 10px; background: #f1f4f9;
+}
+@media (max-width: 380px) { .card-img { height: 200px; } }
+
 </style>
 </head>
 <body>
@@ -712,7 +719,7 @@ var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, saved, looksLikeEx
 var init_config = __esm({
   "lyon-aim-app/js/config.js"() {
     raw = typeof window !== "undefined" && window.LYONAIM_ENV || {};
-    APP_VERSION = "49";
+    APP_VERSION = "50";
     CONN_KEY = "lyonaim.connection";
     SESSION_KEY = "lyonaim.session";
     clean = (v) => String(v == null ? "" : v).replace(/[^\x21-\x7E]/g, "");
@@ -4144,7 +4151,7 @@ function render10(ctx2) {
   const branches = s2.state.branches || [];
   const branchName = (id) => id ? branches.find((b) => b.id === id)?.short || id : "كل الفروع";
   const nextEvent = pickNextEvent(s2.events, "");
-  const evImage = nextEvent && nextEvent.image_url ? `<img src="${esc(driveImg(nextEvent.image_url))}" alt="" loading="lazy" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:12px;margin-bottom:10px;background:#EEF2F8" onerror="this.style.display='none'" />` : "";
+  const evImage = nextEvent && nextEvent.image_url ? `<img class="card-img" src="${esc(driveImg(nextEvent.image_url))}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" />` : "";
   const eventCard = isManager ? `
   <div class="card" style="margin-bottom:12px">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -4159,7 +4166,7 @@ function render10(ctx2) {
   ${isManager ? `<button class="btn btn--gold btn--block" id="new-post" style="margin-bottom:12px">${icon("plus")} خبر جديد</button>` : ""}
   ${posts.length ? posts.map((n2) => `
     <div class="card" style="margin-bottom:12px">
-      ${n2.image_url ? `<img src="${esc(driveImg(n2.image_url))}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:10px;display:block;background:#EEF2F8" loading="lazy" decoding="async" onerror="this.style.display='none'" />` : ""}
+      ${n2.image_url ? `<img class="card-img" src="${esc(driveImg(n2.image_url))}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" />` : ""}
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
         <div>
           <div style="font-size:15.5px;font-weight:800">${esc(n2.title || "")}</div>
@@ -4341,7 +4348,7 @@ function render11(ctx2) {
   const html = `
   ${upcoming ? `
   <div class="card" style="padding:0;overflow:hidden;margin-bottom:12px">
-    ${upcoming.image_url ? `<img src="${esc(driveImg(upcoming.image_url))}" alt="" style="width:100%;aspect-ratio:16/9;max-height:200px;object-fit:cover;display:block;background:#EEF2F8" loading="lazy" decoding="async" onerror="this.style.display='none'" />` : ""}
+    ${upcoming.image_url ? `<img class="card-img" style="margin:0;border-radius:0" src="${esc(driveImg(upcoming.image_url))}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" />` : ""}
     <div style="padding:13px 14px">
       <div class="pill pill--gold" style="margin-bottom:8px">الإيفنت القادم</div>
       <div style="font-size:16.5px;font-weight:800">${esc(upcoming.title || "")}</div>
