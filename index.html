@@ -672,7 +672,7 @@ var __export = (target, all) => {
 };
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
-// lyon-aim-app/js/config.js
+// js/config.js
 var config_exports = {};
 __export(config_exports, {
   APP_VERSION: () => APP_VERSION,
@@ -741,9 +741,9 @@ function sessionToken() {
 }
 var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, storageOk, saved, looksLikeExec, BAKED, ENV, isLinked, mode;
 var init_config = __esm({
-  "lyon-aim-app/js/config.js"() {
+  "js/config.js"() {
     raw = typeof window !== "undefined" && window.LYONAIM_ENV || {};
-    APP_VERSION = "54";
+    APP_VERSION = "57";
     CONN_KEY = "lyonaim.connection";
     SESSION_KEY = "lyonaim.session";
     clean = (v) => String(v == null ? "" : v).replace(/[^\x21-\x7E]/g, "");
@@ -769,7 +769,7 @@ var init_config = __esm({
   }
 });
 
-// lyon-aim-app/js/util.js
+// js/util.js
 var AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 var normalizePhone = (v) => {
   let d = String(v || "").replace(/[^\d]/g, "");
@@ -877,7 +877,7 @@ function driveImg(url, size = "w1200") {
   return u;
 }
 
-// lyon-aim-app/js/db.js
+// js/db.js
 var DB_NAME = "lyonaim-local";
 var DB_VERSION = 1;
 var STORES = ["meta", "branches", "groups", "players", "subs", "receipts", "sessions", "attendance", "finance"];
@@ -953,7 +953,7 @@ var idb = {
   }
 };
 
-// lyon-aim-app/js/seed.js
+// js/seed.js
 var BRANCHES = [
   { id: "br-modern", name: "مدرسة مودرن", short: "مودرن", code: "MOD", address: "المريوطية، هرم", days: "الأحد والثلاثاء" },
   { id: "br-future", name: "مدرسة فيوتشر بيونيرز", short: "فيوتشر", code: "FUT", address: "حدائق الأهرام", days: "السبت والاثنين والأربعاء" },
@@ -961,7 +961,7 @@ var BRANCHES = [
   { id: "br-october", name: "نادي أكتوبر (٢)", short: "الفردوس", code: "OCT", address: "الفردوس", days: "الاثنين والخميس" },
   { id: "br-pyramids", name: "نادي بيراميدز بارك", short: "بيراميدز", code: "PYR", address: "حدائق أكتوبر", days: "الخميس — قطاع الفرق" }
 ];
-var ROLE_LABEL = { admin: "مدير النظام", branch_manager: "إداري فرع", coach: "مدرب", player: "لاعب / ولي أمر" };
+var ROLE_LABEL = { admin: "مدير النظام", area_manager: "مدير فروع", branch_manager: "إداري فرع", coach: "مدرب", player: "لاعب / ولي أمر" };
 var DEFAULT_SETTINGS = { role: "admin", branchId: null, name: "إدارة الأكاديمية", coachGroupId: null };
 var rnd = (seed) => () => {
   seed |= 0;
@@ -1102,7 +1102,7 @@ function seedData() {
   };
 }
 
-// lyon-aim-app/js/repository.js
+// js/repository.js
 var LocalRepository = class {
   constructor() {
     this.kind = "local";
@@ -1207,7 +1207,7 @@ var LocalRepository = class {
   }
 };
 
-// lyon-aim-app/js/sheets.js
+// js/sheets.js
 init_config();
 var s = (v) => v === void 0 || v === null ? "" : String(v);
 var n = (v) => v === "" || v === null || v === void 0 ? 0 : Number(v);
@@ -1227,7 +1227,7 @@ var SheetsRepository = class {
   constructor(cfg = ENV) {
     /* ---------- mappers ---------- */
     __publicField(this, "mapBranch", (r) => ({ id: s(r.id), name: s(r.name), short: s(r.short) || s(r.name), code: s(r.code), address: s(r.address), days: s(r.days) }));
-    __publicField(this, "mapGroup", (r) => ({ id: s(r.id), branchId: s(r.branch_id), name: s(r.name), year: n(r.year), coach: s(r.coach), days: s(r.days) }));
+    __publicField(this, "mapGroup", (r) => ({ id: s(r.id), branchId: s(r.branch_id), name: s(r.name), coach: s(r.coach), coaches: r.coaches || [], days: s(r.days), note: s(r.note) }));
     __publicField(this, "mapPlayer", (r) => ({
       id: s(r.id),
       fullName: s(r.full_name),
@@ -1304,7 +1304,7 @@ var SheetsRepository = class {
       method: f.method || "نقدي"
     }));
     __publicField(this, "unmapBranch", (b) => ({ id: b.id, name: b.name, short: b.short || b.name, code: b.code }));
-    __publicField(this, "unmapGroup", (g) => ({ id: g.id, branch_id: g.branchId, name: g.name, year: g.year, coach: g.coach || "", days: g.days || "" }));
+    __publicField(this, "unmapGroup", (g) => ({ id: g.id, branch_id: g.branchId, name: g.name, coaches: g.coaches || [], note: g.note || "", days: g.days || "" }));
     this.kind = "sheets";
     this.url = cfg.API_URL;
     this.session = "";
@@ -1494,9 +1494,10 @@ var SheetsRepository = class {
     const sessions = {};
     attendanceRows.forEach((r) => {
       const branchId = s(r.branch_id);
-      const key = `${branchId}__${day(r.date)}`;
+      const gid = s(r.group_id) || `g-${branchId}`;
+      const key = `${gid}__${day(r.date)}`;
       if (!sessions[key]) {
-        sessions[key] = { id: key, groupId: `g-${branchId}`, branchId, date: day(r.date), marked: true, coach: "" };
+        sessions[key] = { id: key, groupId: gid, branchId, date: day(r.date), marked: true, coach: "" };
       }
       if (String(r.marked) !== "true") sessions[key].marked = false;
     });
@@ -1525,13 +1526,15 @@ var SheetsRepository = class {
       user: d.user || null,
       branches: (d.branches || []).map(this.mapBranch),
       groups: (d.groups || []).map(this.mapGroup),
+      roster: (d.roster || []).map((r) => ({ id: s(r.id), fullName: s(r.full_name), birthYear: n(r.birth_year) || "", branchId: s(r.branch_id), groupId: s(r.group_id) })),
       players: (d.players || []).map(this.mapPlayer),
       subs: (d.subscriptions || []).map(this.mapSub),
       receipts: (d.receipts || []).map(this.mapReceipt),
       sessions: Object.values(sessions),
       attendance: attendanceRows.map((r) => ({
         id: s(r.id),
-        sessionId: `${s(r.branch_id)}__${day(r.date)}`,
+        sessionId: `${s(r.group_id) || "g-" + s(r.branch_id)}__${day(r.date)}`,
+        groupId: s(r.group_id) || `g-${s(r.branch_id)}`,
         playerId: s(r.player_id),
         status: s(r.status),
         note: s(r.note)
@@ -1673,6 +1676,12 @@ var SheetsRepository = class {
   async saveGroup(group) {
     return this.request("saveGroup", { group: this.unmapGroup(group) });
   }
+  async deleteGroup(id) {
+    return this.request("deleteGroup", { id });
+  }
+  async assignPlayerGroup(playerId, groupId) {
+    return this.request("assignPlayerGroup", { playerId, groupId: groupId || "" });
+  }
   async collect({ playerId, month: m, amount, method, note }) {
     const requestId = `${playerId}-${m}-${Date.now()}`;
     const receipt = await this.request("collect", {
@@ -1713,7 +1722,7 @@ var SheetsRepository = class {
   }
 };
 
-// lyon-aim-app/js/data.js
+// js/data.js
 init_config();
 var EMPTY_STATE = { branches: BRANCHES, groups: GROUP_DEFS, players: [], subs: [], receipts: [], sessions: [], attendance: [], finance: [] };
 var Store = class {
@@ -1850,6 +1859,7 @@ var Store = class {
     try {
       const all = await this.repo.loadAll();
       this.state = {
+        roster: all.roster || [],
         branches: all.branches?.length ? all.branches : BRANCHES,
         groups: all.groups?.length ? all.groups : GROUP_DEFS,
         players: all.players || [],
@@ -1861,7 +1871,7 @@ var Store = class {
       };
       this.settings = { ...DEFAULT_SETTINGS, ...all.settings || {} };
       if (all.user) {
-        const map = { manager: "admin", branch_admin: "branch_manager", coach: "coach", player: "player" };
+        const map = { manager: "admin", branch_manager: "area_manager", branch_admin: "branch_manager", coach: "coach", player: "player" };
         this.settings.role = map[all.user.role] || "coach";
         this.settings.branchId = all.user.branch_id || null;
         this.settings.name = all.user.name || this.settings.name;
@@ -1993,25 +2003,26 @@ var Store = class {
   saveSettings(patch) {
     if (this.mode === "sheets" && (patch.role || patch.branchId)) return this.settings;
     this.settings = { ...this.settings, ...patch };
-    if (this.role !== "admin" && !this.settings.branchId) this.settings.branchId = this.state.branches[0]?.id;
+    if (!this.can("allBranches") && !this.settings.branchId) this.settings.branchId = this.state.branches[0]?.id;
     this.q(() => this.repo.saveSettings(this.settings, this.counters));
     this.emit();
     return this.settings;
   }
   scopeBranchIds() {
-    if (this.role === "admin") return this.state.branches.map((b) => b.id);
+    if (this.can("allBranches")) return this.state.branches.map((b) => b.id);
     return [this.settings.branchId || this.state.branches[0]?.id];
   }
   can(what) {
     const role = this.role;
     const rules = {
-      managePlayers: ["admin", "branch_manager"],
+      managePlayers: ["admin", "area_manager", "branch_manager"],
       collect: ["admin", "branch_manager"],
       finance: ["admin", "branch_manager"],
       reports: ["admin", "branch_manager"],
-      attendance: ["admin", "branch_manager", "coach"],
-      allBranches: ["admin"],
-      importData: ["admin", "branch_manager", "coach"],
+      attendance: ["admin", "area_manager", "branch_manager", "coach"],
+      allBranches: ["admin", "area_manager"],
+      registrations: ["admin", "area_manager"],
+      importData: ["admin", "area_manager", "branch_manager", "coach"],
       news: ["admin"],
       photos: ["admin"]
     };
@@ -2027,9 +2038,15 @@ var Store = class {
     return this.state.groups.find((g) => g.id === id) || null;
   }
   visibleGroups() {
-    return this.state.groups.filter((g) => this.scopeBranchIds().includes(g.branchId));
+    if (this.role === "coach") return this.state.groups.slice();
+    const ids = this.role === "area_manager" ? [this.settings.branchId].filter(Boolean) : this.scopeBranchIds();
+    return this.state.groups.filter((g) => ids.includes(g.branchId));
   }
   visiblePlayers() {
+    if (this.role === "coach") {
+      const ids = this.state.groups.map((g) => g.id);
+      return this.state.players.filter((p) => ids.includes(p.groupId));
+    }
     return this.state.players.filter((p) => this.scopeBranchIds().includes(p.branchId));
   }
   /* players */
@@ -2042,8 +2059,8 @@ var Store = class {
   }
   async savePlayer(data) {
     if (!this.can("managePlayers")) throw new Error("هذا الإجراء غير متاح في دور العرض الحالي");
-    const branchId = this.role === "branch_manager" ? this.scopeBranchIds()[0] : data.branchId;
-    if (!this.scopeBranchIds().includes(branchId)) throw new Error("الفرع خارج النطاق المحدد");
+    const branchId = this.role === "area_manager" ? this.settings.branchId || data.branchId : this.role === "branch_manager" ? this.scopeBranchIds()[0] : data.branchId;
+    if (this.role !== "admin" && this.role !== "area_manager" && !this.scopeBranchIds().includes(branchId)) throw new Error("الفرع خارج النطاق المحدد");
     let saved2;
     if (data.id) {
       const p = this.player(data.id);
@@ -2182,7 +2199,8 @@ var Store = class {
     const allowed = this.visibleGroups().map((g) => g.id);
     return this.state.sessions.filter((s2) => allowed.includes(s2.groupId)).filter((s2) => !groupId || s2.groupId === groupId).filter((s2) => !branchId || s2.branchId === branchId).filter((s2) => !month2 || s2.date.startsWith(month2)).sort((a, b) => a.date < b.date ? 1 : -1);
   }
-  session(id) {
+  /* ملاحظة: this.session هو جلسة الدخول، فالدالة اسمها sessionById */
+  sessionById(id) {
     return this.state.sessions.find((s2) => s2.id === id) || null;
   }
   sessionFor(groupId, date) {
@@ -2209,13 +2227,13 @@ var Store = class {
   }
   async saveAttendance(sessionId, records) {
     if (!this.can("attendance")) throw new Error("غير متاح في دور العرض الحالي");
-    const s2 = this.session(sessionId);
+    const s2 = this.sessionById(sessionId);
     if (!s2) throw new Error("التدريب غير موجود");
     const changed = [];
     records.forEach((rec) => {
       let row = this.state.attendance.find((a) => a.sessionId === sessionId && a.playerId === rec.playerId);
       if (!row) {
-        row = { id: uid("att"), sessionId, playerId: rec.playerId, status: rec.status, note: "" };
+        row = { id: uid("att"), sessionId, groupId: s2.groupId, playerId: rec.playerId, status: rec.status, note: "" };
         this.state.attendance.push(row);
       }
       row.status = rec.status;
@@ -2303,7 +2321,7 @@ var Store = class {
     };
   }
   allBranches(month2) {
-    const ids = this.role === "admin" ? this.state.branches.map((b) => b.id) : this.scopeBranchIds();
+    const ids = this.can("allBranches") ? this.state.branches.map((b) => b.id) : this.scopeBranchIds();
     return ids.map((id) => this.branchSummary(month2, id));
   }
   totals(month2) {
@@ -2341,14 +2359,47 @@ var Store = class {
     return row;
   }
   async saveGroup(group) {
+    if (this.role !== "admin") throw new Error("إدارة المجموعات للمدير بس");
     const exists = this.group(group.id);
-    const row = { id: group.id || uid("g"), branchId: group.branchId, name: group.name, year: Number(group.year) || null, coach: group.coach || "", days: group.days || "" };
+    const row = {
+      id: group.id || uid("g"),
+      branchId: group.branchId,
+      name: group.name,
+      coaches: group.coaches || [],
+      coach: group.coach || "",
+      days: group.days || "",
+      note: group.note || ""
+    };
     if (exists) Object.assign(exists, row);
     else this.state.groups.push(row);
     if (this.mode === "demo") await this.q(() => this.repo.put("groups", row));
     else await this.repo.saveGroup(row);
     this.emit();
     return row;
+  }
+  async assignPlayerGroup(playerId, groupId) {
+    if (!this.can("attendance")) throw new Error("غير متاح في دور العرض الحالي");
+    const player = this.player(playerId) || (this.state.roster || []).find((p) => p.id === playerId);
+    if (!player) throw new Error("اللاعب غير موجود");
+    if (groupId) {
+      const g = this.group(groupId);
+      if (!g) throw new Error("المجموعة غير موجودة");
+      if (this.role !== "admin" && player.branchId !== g.branchId) throw new Error("اللاعب من فرع تاني");
+      if (this.role === "coach" && player.groupId && player.groupId !== groupId) throw new Error("اللاعب في مجموعة تانية — كلّم الإدارة");
+    }
+    if (this.mode === "sheets" && this.repo.assignPlayerGroup) {
+      await this.repo.assignPlayerGroup(playerId, groupId || "");
+      await this.loadRemote();
+    } else {
+      player.groupId = groupId || "";
+      this.emit();
+    }
+  }
+  async deleteGroup(id) {
+    if (this.role !== "admin") throw new Error("إدارة المجموعات للمدير بس");
+    this.state.groups = this.state.groups.filter((g) => g.id !== id);
+    if (this.mode !== "demo" && this.repo.deleteGroup) await this.repo.deleteGroup(id);
+    this.emit();
   }
   async savePrices(pricesMap) {
     const clean2 = {};
@@ -2394,7 +2445,7 @@ var Store = class {
 };
 var store = new Store();
 
-// lyon-aim-app/js/ui.js
+// js/ui.js
 function toast(message, type = "") {
   const root = qs("#toast-root");
   if (!root) return;
@@ -2486,10 +2537,10 @@ var formData = (form) => {
 var emptyState = (text, sub = "", iconName = "users") => `
   <div class="empty">${icon(iconName)}<p>${text}</p>${sub ? `<small>${sub}</small>` : ""}</div>`;
 
-// lyon-aim-app/js/app.js
+// js/app.js
 init_config();
 
-// lyon-aim-app/js/screens/dashboard.js
+// js/screens/dashboard.js
 var dashboard_exports = {};
 __export(dashboard_exports, {
   render: () => render
@@ -2499,7 +2550,7 @@ function render(ctx2) {
   const month2 = ctx2.state.month;
   const t = s2.totals(month2);
   const rows = s2.allBranches(month2);
-  const isAdmin = s2.role === "admin";
+  const isAdmin = s2.can("allBranches");
   const prev = shiftMonth(month2, -1);
   const overdue = s2.subs(prev, { status: "due" }).slice(0, 3);
   const recent = s2.receipts({ month: month2 }).slice(0, 3);
@@ -2633,7 +2684,7 @@ function render(ctx2) {
   };
 }
 
-// lyon-aim-app/js/screens/players.js
+// js/screens/players.js
 var players_exports = {};
 __export(players_exports, {
   playerForm: () => playerForm,
@@ -2643,7 +2694,7 @@ var ui = { q: "", branchId: "", groupId: "" };
 function render2(ctx2, route) {
   if (route.param) return detail(ctx2, route.param);
   const s2 = ctx2.store;
-  const isAdmin = s2.role === "admin";
+  const isAdmin = s2.can("allBranches");
   const branches = s2.state.branches.filter((b) => s2.scopeBranchIds().includes(b.id));
   const groups = s2.visibleGroups();
   const canEdit = s2.can("managePlayers");
@@ -2725,8 +2776,9 @@ function render2(ctx2, route) {
 function playerForm(ctx2, player) {
   const s2 = ctx2.store;
   const isAdmin = s2.role === "admin";
+  const allBranches = s2.role === "admin";
   const branches = s2.state.branches.filter((b) => s2.scopeBranchIds().includes(b.id));
-  const branchId = player?.branchId || (isAdmin ? branches[0].id : s2.user.branchId);
+  const branchId = player?.branchId || (allBranches ? branches[0].id : s2.settings.branchId || s2.user.branchId);
   const groupsFor = (bid) => s2.state.groups.filter((g) => g.branchId === bid);
   const { close } = openSheet({
     title: player ? "تعديل بيانات اللاعب" : "تسجيل لاعب جديد",
@@ -2737,7 +2789,7 @@ function playerForm(ctx2, player) {
           ${field({ label: "سنة الميلاد", name: "birthYear", value: player?.birthYear || 2016, type: "number", inputmode: "numeric", required: true })}
           ${field({ label: "رقم القميص", name: "jerseyNo", value: player?.jerseyNo || "", type: "number", inputmode: "numeric" })}
         </div>
-        ${isAdmin ? selectField({ label: "الفرع", name: "branchId", value: branchId, options: branches.map((b) => ({ value: b.id, label: b.address ? `${b.name} — ${b.address}` : b.name })) }) : `<input type="hidden" name="branchId" value="${branchId}" />`}
+        ${allBranches ? selectField({ label: "الفرع", name: "branchId", value: branchId, options: branches.map((b) => ({ value: b.id, label: b.address ? `${b.name} — ${b.address}` : b.name })) }) : `<input type="hidden" name="branchId" value="${branchId}" />`}
         <div id="group-slot">
           ${selectField({ label: "المجموعة", name: "groupId", value: player?.groupId || "", options: groupsFor(branchId).map((g) => ({ value: g.id, label: g.name })), required: true })}
         </div>
@@ -2870,7 +2922,7 @@ function detail(ctx2, id) {
     </div>
   </div>
 
-  <div class="section-title">الاشتراكات</div>
+  ${s2.can("collect") ? `<div class="section-title">الاشتراكات</div>
   <div class="list">
     ${subs.map(({ m, sub }) => `
       <div class="row">
@@ -2883,7 +2935,7 @@ function detail(ctx2, id) {
           ${sub?.status === "paid" ? `<button class="chip chip--paid" data-receipt="${sub.receiptId}">مدفوع · إيصال</button>` : '<span class="chip chip--due">غير مدفوع</span>'}
         </span>
       </div>`).join("")}
-  </div>
+  </div>` : ""}
 
   <div class="section-title">آخر ${att.length} تدريبات · حضور ${rate}%</div>
   <div class="card" style="display:flex;gap:6px;flex-wrap:wrap">
@@ -2895,7 +2947,7 @@ function detail(ctx2, id) {
   }).join("")}
   </div>
 
-  ${s2.can("managePlayers") ? `<div class="btn-row" style="margin-top:16px">
+  ${s2.can("managePlayers") && (s2.role !== "area_manager" || p.branchId === s2.settings.branchId) ? `<div class="btn-row" style="margin-top:16px">
     <button class="btn btn--gold" id="edit-player">${icon("edit")} تعديل البيانات</button>
     <button class="btn btn--danger" id="archive-player">${icon("trash")} أرشفة</button>
   </div>` : `<div class="info-strip" style="margin-top:16px">${icon("shield")} صلاحيتك تسمح بعرض البيانات وتسجيل الحضور فقط.</div>`}
@@ -2921,7 +2973,7 @@ function detail(ctx2, id) {
   };
 }
 
-// lyon-aim-app/js/screens/subs.js
+// js/screens/subs.js
 var subs_exports = {};
 __export(subs_exports, {
   paySheet: () => paySheet,
@@ -2991,7 +3043,7 @@ function render3(ctx2) {
           <span class="row-meta">
             <span>${s2.group(player.groupId)?.name || ""}</span>
             <span>${money(sub.amount)}</span>
-            ${s2.role === "admin" ? `<span>${s2.branchName(player.branchId)}</span>` : ""}
+            ${s2.can("allBranches") ? `<span>${s2.branchName(player.branchId)}</span>` : ""}
           </span>
         </span>
         <span class="row-end">
@@ -3099,7 +3151,7 @@ function paySheet(ctx2, player, sub) {
   });
 }
 
-// lyon-aim-app/js/screens/receipt.js
+// js/screens/receipt.js
 var receipt_exports = {};
 __export(receipt_exports, {
   render: () => render4
@@ -3201,18 +3253,21 @@ function render4(ctx2, route) {
   };
 }
 
-// lyon-aim-app/js/screens/attendance.js
+// js/screens/attendance.js
 var attendance_exports = {};
 __export(attendance_exports, {
   render: () => render5
 });
 var ui3 = { groupId: "", date: "" };
-var LABEL = { present: "حاضر", absent: "غائب", late: "متأخر", excused: "بعذر" };
-var ORDER = ["present", "late", "excused", "absent"];
 function render5(ctx2) {
   const s2 = ctx2.store;
   const groups = s2.visibleGroups();
-  if (!groups.length) return { title: "الحضور", html: emptyState("لا توجد مجموعات متاحة لحسابك", "", "clipboard") };
+  if (!groups.length) {
+    return {
+      title: "الحضور",
+      html: s2.role === "coach" ? emptyState("تواصل مع الإدارة لتعيين مجموعتك", "حسابك مدرب، ولسه مفيش مجموعة متعيّنة ليك.", "shield") : emptyState("لا توجد مجموعات متاحة لحسابك", "المدير بيضيف المجموعات من الإعدادات.", "clipboard")
+    };
+  }
   if (!ui3.groupId || !groups.some((g) => g.id === ui3.groupId)) ui3.groupId = groups[0].id;
   if (!ui3.date) {
     const latest = s2.sessions({ groupId: ui3.groupId })[0];
@@ -3224,21 +3279,30 @@ function render5(ctx2) {
   const records = session ? s2.attendanceFor(session.id) : [];
   const draft = {};
   roster.forEach((p) => {
-    draft[p.id] = records.find((r) => r.playerId === p.id)?.status || "present";
+    const rec = records.find((r) => r.playerId === p.id);
+    draft[p.id] = rec?.status === "absent" ? "absent" : "present";
   });
-  const counts = ORDER.reduce((acc, k) => ({ ...acc, [k]: Object.values(draft).filter((v) => v === k).length }), {});
+  const present = Object.values(draft).filter((d) => d === "present").length;
+  const absent = Object.values(draft).filter((d) => d === "absent").length;
   const recent = s2.sessions({}).slice(0, 6);
+  const groupHeader = groups.length > 1 ? `<select class="select" id="group-select" style="font-size:13.5px;font-weight:800;padding:11px 12px">
+         ${groups.map((g) => `<option value="${g.id}" ${g.id === ui3.groupId ? "selected" : ""}>${esc(g.name)} — ${s2.branchName(g.branchId)}</option>`).join("")}
+       </select>` : `<div class="card" style="display:flex;align-items:center;gap:10px;padding:12px">
+         <span class="avatar avatar--gold">${icon("users")}</span>
+         <div style="flex:1">
+           <div style="font-weight:800;font-size:14.5px">${esc(group.name)}</div>
+           <div class="row-meta"><span>${s2.branchName(group.branchId)}</span>${group.days ? `<span>${esc(group.days)}</span>` : ""}</div>
+         </div>
+       </div>`;
   const html = `
-  <select class="select" id="group-select" style="font-size:13.5px;font-weight:800;padding:11px 12px">
-    ${groups.map((g) => `<option value="${g.id}" ${g.id === ui3.groupId ? "selected" : ""}>${g.name} — ${s2.branchName(g.branchId)}</option>`).join("")}
-  </select>
+  ${groupHeader}
 
   <div class="card" style="padding:12px">
     <div style="display:flex;align-items:center;gap:10px">
       <span class="avatar avatar--gold">${icon("calendar")}</span>
       <div style="flex:1">
         <div style="font-weight:800;font-size:13.5px">${fmtDate(ui3.date, true)}</div>
-        <div class="row-meta"><span>${group.name}</span><span>${group.days}</span><span>${s2.branchName(group.branchId)}</span></div>
+        <div class="row-meta"><span>${esc(group.name)}</span>${group.days ? `<span>${esc(group.days)}</span>` : ""}<span>${s2.branchName(group.branchId)}</span></div>
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
@@ -3248,25 +3312,31 @@ function render5(ctx2) {
   </div>
 
   ${session ? `
-    <div class="kpi-grid" style="margin-top:12px;grid-template-columns:repeat(4,1fr);gap:7px">
-      ${ORDER.map((k) => `
-        <div class="kpi" style="padding:9px 8px;border-radius:14px;text-align:center">
-          <div class="kpi-value" style="font-size:19px" data-count="${k}">${counts[k]}</div>
-          <div class="kpi-label" style="justify-content:center;font-size:10px">${LABEL[k]}</div>
-        </div>`).join("")}
+    <div class="kpi-grid" style="margin-top:12px;grid-template-columns:repeat(2,1fr);gap:7px">
+      <div class="kpi" style="padding:9px 8px;border-radius:14px;text-align:center">
+        <div class="kpi-value" style="font-size:19px" data-count="present">${num(present)}</div>
+        <div class="kpi-label" style="justify-content:center;font-size:10px">حاضر</div>
+      </div>
+      <div class="kpi" style="padding:9px 8px;border-radius:14px;text-align:center">
+        <div class="kpi-value" style="font-size:19px" data-count="absent">${num(absent)}</div>
+        <div class="kpi-label" style="justify-content:center;font-size:10px">غايب</div>
+      </div>
     </div>
 
-    <div class="section-title">قائمة اللاعبين <span class="chip ${session.marked ? "chip--paid" : "chip--due"}">${session.marked ? "محفوظ" : "لم يُحفظ"}</span></div>
+    <div class="section-title">قائمة اللاعبين <span class="chip ${session.marked ? "chip--paid" : "chip--due"}">${session.marked ? "محفوظ" : "لم يُحفظ"}</span>
+      <button class="link" id="add-to-group" style="font-size:12px">+ إضافة لاعب للمجموعة</button></div>
     <div class="list" id="roster">
       ${roster.map((p) => `
         <div class="card" style="padding:10px 12px" data-row="${p.id}">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
             <span class="avatar" style="width:30px;height:30px;border-radius:10px;font-size:11px">${initials(p.fullName)}</span>
             <strong style="font-size:13px">${esc(p.fullName)}</strong>
-            <span class="chip chip--muted" style="margin-inline-start:auto" data-badge="${p.id}">${LABEL[draft[p.id]]}</span>
+            <span class="chip ${draft[p.id] === "present" ? "chip--paid" : "chip--late"}" style="margin-inline-start:auto" data-badge="${p.id}">${draft[p.id] === "present" ? "حاضر" : "غايب"}</span>
+            <button class="icon-btn" data-remove="${p.id}" aria-label="إزالة من المجموعة" style="background:#FDF2F2;color:#B4272A;border-color:#F6D6D6">${icon("trash")}</button>
           </div>
-          <div class="segmented">
-            ${ORDER.map((k) => `<button data-set="${p.id}" data-v="${k}" class="${draft[p.id] === k ? "is-on" : ""}" data-v2="${k}">${LABEL[k]}</button>`).join("")}
+          <div class="segmented" data-role="in">
+            <button data-in="${p.id}" data-v="present" class="${draft[p.id] === "present" ? "is-on" : ""}">✓ حاضر</button>
+            <button data-in="${p.id}" data-v="absent" class="${draft[p.id] === "absent" ? "is-on" : ""}">✗ غايب</button>
           </div>
         </div>`).join("")}
     </div>
@@ -3279,7 +3349,7 @@ function render5(ctx2) {
       ${icon("calendar")}
       <p style="font-weight:800;margin-top:6px">لا يوجد تدريب مسجّل في هذا التاريخ</p>
       <p class="muted-note" style="margin:6px 0 14px">ابدأ تدريبًا لهذه المجموعة وسيظهر كل لاعبيها بحالة «حاضر» افتراضيًا.</p>
-      <button class="btn btn--gold" id="start-session">${icon("plus")} بدء تدريب ${group.name}</button>
+      <button class="btn btn--gold" id="start-session">${icon("plus")} بدء تدريب ${esc(group.name)}</button>
     </div>`}
 
   <div class="section-title">آخر التدريبات</div>
@@ -3287,12 +3357,12 @@ function render5(ctx2) {
     ${recent.map((ses) => {
     const g = s2.group(ses.groupId);
     const recs = s2.attendanceFor(ses.id);
-    const present = recs.filter((r) => r.status === "present" || r.status === "late").length;
-    const rate = recs.length ? Math.round(present / recs.length * 100) : 0;
+    const inCount = recs.filter((r) => r.status === "present").length;
+    const rate = recs.length ? Math.round(inCount / recs.length * 100) : 0;
     return `<button class="row" data-open="${ses.groupId}|${ses.date}">
         <span class="avatar">${icon("clipboard")}</span>
         <span class="row-main">
-          <span class="row-title">${g?.name || ""}</span>
+          <span class="row-title">${esc(g?.name || "")}</span>
           <span class="row-meta"><span>${fmtDate(ses.date)}</span><span>${s2.branchName(ses.branchId)}</span></span>
         </span>
         <span class="row-end">
@@ -3306,7 +3376,7 @@ function render5(ctx2) {
     html,
     mount(root) {
       const groupSelect = root.querySelector("#group-select");
-      groupSelect.addEventListener("change", () => {
+      if (groupSelect) groupSelect.addEventListener("change", () => {
         ui3.groupId = groupSelect.value;
         ui3.date = "";
         ctx2.refresh();
@@ -3316,19 +3386,67 @@ function render5(ctx2) {
         ui3.date = dateInput.value;
         ctx2.refresh();
       });
-      root.querySelectorAll("[data-set]").forEach((b) => b.addEventListener("click", () => {
-        const pid = b.dataset.set, val = b.dataset.v;
-        const row = root.querySelector(`[data-row="${pid}"]`);
-        row.querySelectorAll("[data-set]").forEach((x) => x.classList.toggle("is-on", x === b));
-        const badge = root.querySelector(`[data-badge="${pid}"]`);
-        badge.textContent = LABEL[val];
-        badge.className = "chip " + { present: "chip--paid", absent: "chip--late", late: "chip--due", excused: "chip--muted" }[val];
-        badge.style.marginInlineStart = "auto";
-        draft[pid] = val;
-        ORDER.forEach((k) => {
+      const repaintCounts = () => {
+        const set = (k, v) => {
           const el = root.querySelector(`[data-count="${k}"]`);
-          if (el) el.textContent = Object.values(draft).filter((v) => v === k).length;
+          if (el) el.textContent = String(v);
+        };
+        set("present", Object.values(draft).filter((d) => d === "present").length);
+        set("absent", Object.values(draft).filter((d) => d === "absent").length);
+      };
+      root.querySelectorAll("[data-in]").forEach((b) => b.addEventListener("click", () => {
+        const pid = b.dataset.in, val = b.dataset.v;
+        draft[pid] = val;
+        const row = root.querySelector(`[data-row="${pid}"]`);
+        row.querySelectorAll("[data-in]").forEach((x) => x.classList.toggle("is-on", x === b));
+        const badge = root.querySelector(`[data-badge="${pid}"]`);
+        badge.textContent = val === "present" ? "حاضر" : "غايب";
+        badge.className = "chip " + (val === "present" ? "chip--paid" : "chip--late");
+        badge.style.marginInlineStart = "auto";
+        repaintCounts();
+      }));
+      const addBtn = root.querySelector("#add-to-group");
+      if (addBtn) addBtn.onclick = () => {
+        const pool = (s2.role === "coach" ? s2.state.roster || [] : (s2.state.players || []).map((p) => ({ id: p.id, fullName: p.fullName, birthYear: p.birthYear, branchId: p.branchId, groupId: p.groupId }))).filter((p) => p.branchId === group.branchId && p.groupId !== group.id);
+        const groupName = (id) => s2.group(id)?.name || "مجموعة تانية";
+        const { close } = openSheet({
+          title: `إضافة لاعب لمجموعة ${group.name}`,
+          body: pool.length ? `<div class="list" id="pick-list">
+              ${pool.map((p) => `
+                <button class="row" data-pick="${p.id}" style="width:100%;text-align:right">
+                  <span class="avatar">${initials(p.fullName)}</span>
+                  <span class="row-main">
+                    <span class="row-title">${esc(p.fullName)}</span>
+                    <span class="row-meta"><span>${p.birthYear || ""}</span>${p.groupId ? `<span class="chip chip--muted">في ${esc(groupName(p.groupId))}</span>` : '<span class="chip chip--paid">بدون مجموعة</span>'}</span>
+                  </span>
+                </button>`).join("")}
+            </div>` : emptyState("كل لاعيبة الفرع في المجموعة", "مفيش حد تاني تضيفه.", "users"),
+          onMount(sheet) {
+            sheet.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", async () => {
+              b.disabled = true;
+              try {
+                await s2.assignPlayerGroup(b.dataset.pick, group.id);
+                toast("تم ضم اللاعب للمجموعة", "ok");
+                close();
+                ctx2.refresh();
+              } catch (err) {
+                toast(err.message, "error");
+                b.disabled = false;
+              }
+            }));
+          }
         });
+      };
+      root.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", async () => {
+        b.disabled = true;
+        try {
+          await s2.assignPlayerGroup(b.dataset.remove, "");
+          toast("تم إخراج اللاعب من المجموعة", "ok");
+          ctx2.refresh();
+        } catch (err) {
+          toast(err.message, "error");
+          b.disabled = false;
+        }
       }));
       const start = root.querySelector("#start-session");
       if (start) start.onclick = async () => {
@@ -3356,7 +3474,7 @@ function render5(ctx2) {
   };
 }
 
-// lyon-aim-app/js/screens/finance.js
+// js/screens/finance.js
 var finance_exports = {};
 __export(finance_exports, {
   render: () => render6
@@ -3370,7 +3488,7 @@ function render6(ctx2) {
   const s2 = ctx2.store;
   if (!s2.can("finance")) return { title: "المالية", html: emptyState("لا تملك صلاحية الوصول للحسابات", "الحسابات متاحة للمدير وإداري الفرع فقط", "shield") };
   const month2 = ctx2.state.month;
-  const isAdmin = s2.role === "admin";
+  const isAdmin = s2.can("allBranches");
   const branches = s2.state.branches.filter((b) => s2.scopeBranchIds().includes(b.id));
   const rows = s2.allBranches(month2).filter((b) => !ui4.branchId || b.branchId === ui4.branchId);
   const totals = rows.reduce((t, b) => ({
@@ -3476,7 +3594,7 @@ function entrySheet(ctx2, branchId) {
         <div id="cat-slot">${selectField({ label: "البند", name: "category", options: CATS.expense.map((c) => ({ value: c, label: c })) })}</div>
         ${field({ label: "المبلغ (ج.م)", name: "amount", type: "number", inputmode: "decimal", required: true, placeholder: "0" })}
         ${field({ label: "التاريخ", name: "date", type: "date", value: todayISO(), required: true })}
-        ${s2.role === "admin" ? selectField({ label: "الفرع", name: "branchId", value: branchId || branches[0].id, options: branches.map((b) => ({ value: b.id, label: b.name })) }) : `<input type="hidden" name="branchId" value="${s2.user.branchId}" />`}
+        ${s2.can("allBranches") ? selectField({ label: "الفرع", name: "branchId", value: branchId || branches[0].id, options: branches.map((b) => ({ value: b.id, label: b.name })) }) : `<input type="hidden" name="branchId" value="${s2.user.branchId}" />`}
         ${selectField({ label: "طريقة الدفع", name: "method", value: "نقدي", options: ["نقدي", "تحويل بنكي", "محفظة إلكترونية"].map((v) => ({ value: v, label: v })) })}
         ${field({ label: "الوصف", name: "description", placeholder: "مثال: إيجار ملعب شهر ديسمبر" })}
         <button class="btn btn--gold btn--block" type="submit">حفظ الحركة</button>
@@ -3505,7 +3623,7 @@ function entrySheet(ctx2, branchId) {
   });
 }
 
-// lyon-aim-app/js/screens/reports.js
+// js/screens/reports.js
 var reports_exports = {};
 __export(reports_exports, {
   render: () => render7
@@ -3516,7 +3634,7 @@ function render7(ctx2) {
   const month2 = ctx2.state.month;
   const rows = s2.allBranches(month2);
   const t = s2.totals(month2);
-  const isAdmin = s2.role === "admin";
+  const isAdmin = s2.can("allBranches");
   const income = t.collected + t.otherIncome;
   const entries = s2.finance(month2, {});
   const byCat = {};
@@ -3654,7 +3772,7 @@ function render7(ctx2) {
   };
 }
 
-// lyon-aim-app/js/screens/settings.js
+// js/screens/settings.js
 var settings_exports = {};
 __export(settings_exports, {
   render: () => render8
@@ -3669,6 +3787,7 @@ function render8(ctx2) {
   const prices = s2.prices || {};
   const perms = {
     admin: ["كل الفروع واللاعبين", "الاشتراكات والإيصالات", "المصروفات والإيرادات", "التقارير المجمّعة"],
+    area_manager: ["قايمة لاعبي كل الفروع (بيانات اللاعبين بس)", "إضافة وتعديل لاعبين في فرعه هو", "تسجيل حضور في فرعه", "بدون أي شاشات فلوس: لا اشتراكات ولا إيصالات ولا مصروفات"],
     branch_manager: ["لاعبو الفرع المحدد فقط", "تحصيل الاشتراكات وإصدار الإيصالات", "مصروفات وإيرادات الفرع", "تقرير الفرع"],
     coach: ["لاعبو الفرع المحدد", "تسجيل حضور التدريبات", "بدون شاشات الحسابات أو الاشتراكات"]
   }[settings.role];
@@ -3677,7 +3796,7 @@ function render8(ctx2) {
     <img class="logo-round" style="width:54px;height:54px" src="./assets/brand/logo.png" alt="Lyon Aim" />
     <div style="flex:1">
       <div style="font-size:16px;font-weight:800">${settings.name || "الإدارة"}</div>
-      <div class="row-meta"><span>${ROLE_LABEL[settings.role]}</span><span>${settings.role === "admin" ? "كل الفروع" : s2.branchName(settings.branchId)}</span></div>
+      <div class="row-meta"><span>${ROLE_LABEL[settings.role]}</span><span>${s2.can("allBranches") ? "كل الفروع" : s2.branchName(settings.branchId)}</span></div>
     </div>
     <span class="chip ${isSheets ? "chip--paid" : "chip--muted"}"><span class="status-dot ${isSheets ? "on" : ""}"></span>${isSheets ? "متصل" : "ديمو"}</span>
   </div>
@@ -3711,7 +3830,7 @@ function render8(ctx2) {
     <div class="segmented" id="role-seg">
       ${Object.entries(ROLE_LABEL).map(([k, v]) => `<button data-role="${k}" class="${settings.role === k ? "is-on" : ""}">${v}</button>`).join("")}
     </div>
-    ${settings.role !== "admin" ? `
+    ${!s2.can("allBranches") ? `
       <div class="field" style="margin-top:12px">
         <label for="branch-pick">الفرع</label>
         <select class="select" id="branch-pick">
@@ -3734,19 +3853,20 @@ function render8(ctx2) {
       </div>`).join("")}
   </div>
 
-  <div class="section-title">المجموعات ${isSheets ? "" : '<button class="link" id="add-group" style="font-size:12px">+ إضافة</button>'}</div>
+  <div class="section-title">المجموعات ${s2.role === "admin" ? '<button class="link" id="add-group" style="font-size:12px">+ إضافة</button>' : ""}</div>
   <div class="list">
     ${groups.map((g) => `
       <div class="row">
         <span class="avatar avatar--gold">${icon("users")}</span>
         <span class="row-main">
-          <span class="row-title">${g.name}</span>
-          <span class="row-meta"><span>${s2.branchName(g.branchId)}</span><span>${g.year || ""}</span><span>${g.days || ""}</span></span>
+          <span class="row-title">${esc(g.name)}</span>
+          <span class="row-meta"><span>${s2.branchName(g.branchId)}</span>${g.coach ? `<span>${esc(g.coach)}</span>` : '<span class="muted-note">بدون مدرب</span>'}${g.days ? `<span>${esc(g.days)}</span>` : ""}<span>${num(s2.state.players.filter((p) => p.groupId === g.id).length)} لاعب</span></span>
         </span>
-        <span class="row-end">${isSheets ? "" : `<button class="icon-btn" style="background:#F2F5FA;color:var(--navy-800);border-color:var(--line)" data-edit-group="${g.id}" aria-label="تعديل">${icon("edit")}</button>`}</span>
+        <span class="row-end">${s2.role === "admin" ? `<button class="icon-btn" style="background:#F2F5FA;color:var(--navy-800);border-color:var(--line)" data-edit-group="${g.id}" aria-label="تعديل">${icon("edit")}</button>` : ""}</span>
       </div>`).join("")}
   </div>
 
+  ${s2.role === "admin" ? `
   <div class="section-title">الأسعار الشهرية</div>
   <div class="card">
     <form id="price-form">
@@ -3766,7 +3886,7 @@ function render8(ctx2) {
       <button class="btn btn--gold btn--block" type="submit" style="margin-top:14px">حفظ الأسعار</button>
       <div class="hint" style="margin-top:8px">السعر بيتحدد من فرع اللاعب. نادي أكتوبر (٢) بس له فئتين (مدني/عسكري). بيتطبق على الاشتراكات الجديدة فقط.</div>
     </form>
-  </div>
+  </div>` : ""}
 
   ${ctx2.store.mode === "sheets" && ctx2.store.offline ? `
   <div class="info-strip info-strip--red" style="margin-top:12px">
@@ -3873,7 +3993,8 @@ function render8(ctx2) {
       const addGroup = root.querySelector("#add-group");
       if (addGroup) addGroup.onclick = () => groupSheet(ctx2, null);
       root.querySelectorAll("[data-edit-group]").forEach((b) => b.addEventListener("click", () => groupSheet(ctx2, s2.group(b.dataset.editGroup))));
-      root.querySelector("#price-form").addEventListener("submit", async (e) => {
+      const priceForm = root.querySelector("#price-form");
+      if (priceForm) priceForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const data = formData(e.target);
         const map = {};
@@ -3895,7 +4016,7 @@ function render8(ctx2) {
       });
       const usersList = root.querySelector("#users-list");
       if (usersList) {
-        const roleLabel = { manager: "مدير", branch_admin: "إداري فرع", coach: "مدرب" };
+        const roleLabel = { manager: "مدير", branch_manager: "مدير فروع", branch_admin: "إداري فرع", coach: "مدرب" };
         const paint = (users) => {
           usersList.innerHTML = users.map((u) => `
             <div class="row">
@@ -3926,17 +4047,29 @@ function render8(ctx2) {
               ${field({ label: "الاسم", name: "name", required: true })}
               ${field({ label: "الموبايل", name: "phone", type: "tel", inputmode: "tel", required: true, placeholder: "01xxxxxxxxx" })}
               ${field({ label: "الرقم السري", name: "password", type: "password", inputmode: "numeric", required: true, placeholder: "٤ أرقام على الأقل" })}
-              ${selectField({ label: "الدور", name: "role", value: "branch_admin", options: [{ value: "manager", label: "مدير" }, { value: "branch_admin", label: "إداري فرع" }, { value: "coach", label: "مدرب" }, { value: "player", label: "لاعب / ولي أمر" }] })}
+              ${selectField({ label: "الدور", name: "role", value: "branch_admin", options: [{ value: "manager", label: "مدير" }, { value: "branch_manager", label: "مدير فروع" }, { value: "branch_admin", label: "إداري فرع" }, { value: "coach", label: "مدرب" }, { value: "player", label: "لاعب / ولي أمر" }] })}
               ${selectField({ label: "الفرع", name: "branch_id", value: branches[0]?.id || "", options: branches.map((b) => ({ value: b.id, label: b.name })), hint: "مطلوب لإداري الفرع والمدرب — المدير بيشوف كل الفروع" })}
               ${selectField({ label: "اللاعب (لو الدور لاعب)", name: "player_id", value: "", options: [{ value: "", label: "— بدون —" }].concat((s2.state.players || []).slice().sort((a, b) => a.fullName.localeCompare(b.fullName, "ar")).map((p) => ({ value: p.id, label: `${p.fullName} — ${s2.branchName(p.branchId)}` }))), hint: "اللاعب هو اللي بيشوف حضوره واشتراكه وإيصالاته بس" })}
+              <div class="field">
+                <label>مجموعات المدرب (لو الدور مدرب)</label>
+                <div style="display:grid;gap:8px;margin-top:6px">
+                  ${(s2.state.groups || []).map((g) => `
+                    <label class="row" style="gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px">
+                      <input type="checkbox" name="group_ids" value="${g.id}" style="width:18px;height:18px" />
+                      <span class="row-main"><span class="row-title" style="font-size:13px">${esc(g.name)}</span><span class="row-meta"><span>${s2.branchName(g.branchId)}</span></span></span>
+                    </label>`).join("") || '<div class="muted-note">مفيش مجموعات لسه — اعملها من قسم «المجموعات».</div>'}
+                </div>
+                <div class="hint">المدرب يقدر يكون مسؤول عن أكتر من مجموعة.</div>
+              </div>
               <button class="btn btn--gold btn--block" type="submit">حفظ</button>
             </form>`,
             onMount(sheet) {
               sheet.querySelector("#user-form").addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const d = Object.fromEntries(new FormData(e.target));
+                const groupIds = Array.from(e.target.querySelectorAll("input[name=group_ids]:checked")).map((i) => i.value);
                 try {
-                  await s2.repo.saveUser({ name: d.name, phone: d.phone, password: d.password, role: d.role, branch_id: d.branch_id, player_id: d.player_id });
+                  await s2.repo.saveUser({ name: d.name, phone: d.phone, password: d.password, role: d.role, branch_id: d.branch_id, player_id: d.player_id, group_ids: groupIds });
                   toast("تم إضافة المستخدم", "ok");
                   close();
                   s2.repo.listUsers().then(paint);
@@ -4049,23 +4182,63 @@ function branchSheet(ctx2, branch) {
 function groupSheet(ctx2, group) {
   const s2 = ctx2.store;
   const branches = s2.state.branches;
+  const chosen = new Set(group && group.coaches || []);
   const { close } = openSheet({
     title: group ? "تعديل مجموعة" : "مجموعة جديدة",
     body: `<form id="gr-form">
       ${field({ label: "اسم المجموعة", name: "name", value: group?.name || "", required: true, placeholder: "مواليد 2016" })}
       ${selectField({ label: "الفرع", name: "branchId", value: group?.branchId || branches[0]?.id, options: branches.map((b) => ({ value: b.id, label: b.name })) })}
-      <div class="field-row">
-        ${field({ label: "سنة الميلاد", name: "year", value: group?.year || 2016, type: "number", inputmode: "numeric" })}
-        ${field({ label: "المدرب", name: "coach", value: group?.coach || "" })}
-      </div>
       ${field({ label: "أيام التدريب", name: "days", value: group?.days || "", placeholder: "السبت والثلاثاء" })}
+      ${field({ label: "ملاحظات", name: "note", value: group?.note || "", placeholder: "اختياري" })}
+      <div class="field">
+        <label>المدربين المسؤولين</label>
+        <div id="coach-picks" style="display:grid;gap:8px;margin-top:6px">
+          <div class="muted-note" id="coach-empty">جارٍ تحميل المدربين…</div>
+        </div>
+        <div class="hint">المدرب بيشوف لاعيبه في المجموعة دي بس ويسجل حضورهم. تقدر تختار أكتر من مدرب.</div>
+      </div>
       <button class="btn btn--gold btn--block" type="submit">حفظ</button>
+      ${group ? `<button class="btn btn--danger btn--block" type="button" id="gr-del" style="margin-top:8px">حذف المجموعة</button>` : ""}
     </form>`,
     onMount(sheet) {
+      const picks = sheet.querySelector("#coach-picks");
+      const empty = sheet.querySelector("#coach-empty");
+      const paint = (users) => {
+        const coaches = (users || []).filter((u) => u.role === "coach");
+        if (!coaches.length) {
+          empty.textContent = "مفيش مدربين متسجلين — أضف مدرب من «إضافة مستخدم» الأول.";
+          return;
+        }
+        empty.remove();
+        picks.innerHTML = coaches.map((u) => `
+          <label class="row" style="gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px">
+            <input type="checkbox" name="coach_ids" value="${u.id}" ${chosen.has(u.id) ? "checked" : ""} style="width:18px;height:18px" />
+            <span class="row-main"><span class="row-title" style="font-size:13px">${esc(u.name)}</span>
+            <span class="row-meta"><span>${esc(u.phone || "")}</span><span>${s2.branchName(u.branch_id)}</span></span></span>
+          </label>`).join("");
+      };
+      s2.repo.listUsers().then(paint).catch((err) => {
+        if (empty) empty.textContent = err.message;
+      });
+      const del = sheet.querySelector("#gr-del");
+      if (del) del.onclick = async () => {
+        del.disabled = true;
+        try {
+          await s2.deleteGroup(group.id);
+          close();
+          toast("تم حذف المجموعة", "ok");
+          ctx2.refresh();
+        } catch (err) {
+          toast(err.message, "error");
+          del.disabled = false;
+        }
+      };
       sheet.querySelector("#gr-form").addEventListener("submit", async (e) => {
         e.preventDefault();
+        const data = formData(e.target);
+        const coaches = Array.from(sheet.querySelectorAll("input[name=coach_ids]:checked")).map((i) => i.value);
         try {
-          await s2.saveGroup({ ...formData(e.target), id: group?.id });
+          await s2.saveGroup({ id: group?.id, name: data.name, branchId: data.branchId, days: data.days, note: data.note, coaches });
           close();
           toast("تم حفظ المجموعة", "ok");
           ctx2.refresh();
@@ -4077,13 +4250,13 @@ function groupSheet(ctx2, group) {
   });
 }
 
-// lyon-aim-app/js/screens/news.js
+// js/screens/news.js
 var news_exports = {};
 __export(news_exports, {
   render: () => render10
 });
 
-// lyon-aim-app/js/screens/photos.js
+// js/screens/photos.js
 var photos_exports = {};
 __export(photos_exports, {
   render: () => render9,
@@ -4204,7 +4377,7 @@ function render9(ctx2) {
   };
 }
 
-// lyon-aim-app/js/screens/news.js
+// js/screens/news.js
 function render10(ctx2) {
   const s2 = ctx2.store;
   const isManager = s2.role === "admin";
@@ -4359,7 +4532,7 @@ function openEventForm(s2, ev, branches) {
   });
 }
 
-// lyon-aim-app/js/screens/player.js
+// js/screens/player.js
 var player_exports = {};
 __export(player_exports, {
   render: () => render11
@@ -4570,7 +4743,7 @@ function render11(ctx2) {
   };
 }
 
-// lyon-aim-app/js/screens/registrations.js
+// js/screens/registrations.js
 var registrations_exports = {};
 __export(registrations_exports, {
   openRegisterForm: () => openRegisterForm,
@@ -4817,7 +4990,7 @@ function openRegisterForm(store2) {
   });
 }
 
-// lyon-aim-app/js/screens/claims.js
+// js/screens/claims.js
 var claims_exports = {};
 __export(claims_exports, {
   render: () => render13
@@ -4849,7 +5022,7 @@ function render13(ctx2) {
     <div class="field" style="margin-top:12px">
       <label for="branch-filter">الفرع</label>
       <select class="select" id="branch-filter">
-        ${s2.role === "admin" ? `<option value="">كل الفروع</option>` : ""}
+        ${s2.can("allBranches") ? `<option value="">كل الفروع</option>` : ""}
         ${branches.map((b) => `<option value="${b.id}" ${b.id === branchId ? "selected" : ""}>${esc(b.name)}</option>`).join("")}
       </select>
     </div>
@@ -4936,7 +5109,7 @@ function render13(ctx2) {
   };
 }
 
-// lyon-aim-app/js/app.js
+// js/app.js
 var SCREENS = { dashboard: dashboard_exports, players: players_exports, subs: subs_exports, receipt: receipt_exports, attendance: attendance_exports, finance: finance_exports, reports: reports_exports, settings: settings_exports, news: news_exports, photos: photos_exports, player: player_exports, registrations: registrations_exports, claims: claims_exports };
 var ctx = {
   store,
@@ -4963,6 +5136,7 @@ var NAV_PLAYER = [
 ];
 var navFor = (role) => {
   if (role === "player") return NAV_PLAYER;
+  if (role === "area_manager" || role === "coach") return NAV.filter((n2) => ["players", "attendance"].includes(n2.id));
   return NAV.filter((n2) => role === "coach" ? ["dashboard", "players", "attendance"].includes(n2.id) : true);
 };
 function parseHash() {
@@ -4977,7 +5151,7 @@ function actionBtn(nav, ic, label, aria, badge) {
   return `<button class="icon-btn" data-nav="${nav}" aria-label="${aria}">${b}<span class="icon-btn-glyph">${icon(ic)}</span><span class="icon-btn-label">${label}</span></button>`;
 }
 function header(view) {
-  const scope = store.role === "admin" ? "كل الفروع" : store.branchName(store.user.branchId);
+  const scope = store.can("allBranches") ? "كل الفروع" : store.branchName(store.user.branchId);
   let ribbon;
   if (store.mode === "sheets" && store.loading) {
     ribbon = `<div class="demo-ribbon">${icon("clock") || icon("info")} جارٍ تحديث البيانات…</div>`;
@@ -5003,7 +5177,7 @@ function header(view) {
         </div>
       </div>
       <div class="header-actions">
-        ${store.role === "admin" ? actionBtn("registrations", "users", "الطلبات", "طلبات التسجيل", store.pendingRegistrations) : ""}
+        ${store.can("registrations") ? actionBtn("registrations", "users", "الطلبات", "طلبات التسجيل", store.pendingRegistrations) : ""}
         ${store.role !== "player" ? actionBtn("news", "info", "الأخبار", "الأخبار") + actionBtn("photos", "star", "الصور", "الصور") : ""}
         ${store.can("reports") ? actionBtn("reports", "chart", "التقارير", "التقارير") : ""}
         ${store.can("collect") ? actionBtn("claims", "wallet", "إيصالات الشهر", "إيصالات الشهر") : ""}
@@ -5124,14 +5298,17 @@ function renderInner() {
     }
   } else {
     _regsRouteLoaded = false;
-    if (store.role === "admin" && !store.registrationsLoaded && oncePerRoute(route, "regs-bg")) store.loadRegistrations().catch(() => {
+    if (store.can("registrations") && !store.registrationsLoaded && oncePerRoute(route, "regs-bg")) store.loadRegistrations().catch(() => {
     });
   }
   if (route.name === "claims" && oncePerRoute(route, "claims")) store.loadClaims().catch(() => {
   });
   if ((store.role === "player" || route.name === "news") && oncePerRoute(route, "events")) store.loadEvents().catch(() => {
   });
-  const screen = SCREENS[route.name] || (store.role === "player" ? SCREENS.player : SCREENS.dashboard);
+  const NO_MONEY = ["dashboard", "subs", "receipt", "finance", "reports", "claims"];
+  const blocked = (store.role === "area_manager" || store.role === "coach") && NO_MONEY.includes(route.name);
+  const screenName = blocked ? "players" : route.name;
+  const screen = SCREENS[screenName] || (store.role === "player" ? SCREENS.player : SCREENS.dashboard);
   const view = screen.render(ctx, route);
   app.innerHTML = header(view) + `<main class="page">${view.html}</main>` + tabbar(route.name);
   if (view.mount) view.mount(app);
@@ -5184,7 +5361,7 @@ document.addEventListener("touchend", (e) => {
   if (store.mode === "sheets" && store.session) {
     store.loadRemote().catch(() => {
     });
-    if (store.role === "admin") store.loadRegistrations(true).catch(() => {
+    if (store.can("registrations")) store.loadRegistrations(true).catch(() => {
     });
     toast("بيتم التحديث…", "ok");
   }
@@ -5192,7 +5369,7 @@ document.addEventListener("touchend", (e) => {
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   if (store.mode !== "sheets" || !store.session) return;
-  if (store.role === "admin") store.loadRegistrations(true).catch(() => {
+  if (store.can("registrations")) store.loadRegistrations(true).catch(() => {
   });
 });
 (async function boot() {
