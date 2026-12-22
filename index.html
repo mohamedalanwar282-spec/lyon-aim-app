@@ -2,10 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Lyon Aim — نظام إدارة الأكاديمية</title>
 <meta name="description" content="نظام إدارة أكاديمية Lyon Aim: اللاعبون، الاشتراكات، الحضور، والحسابات." />
 <meta name="theme-color" content="#1C3D84" />
+<meta name="color-scheme" content="light" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -17,17 +18,18 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
 <script>
-/* مفيش Service Worker في التطبيق. السكربت ده بيشيل أي نسخة قديمة متسجّلة
-   على الجهاز (كانت بتخلي التحديثات ما توصلش) قبل ما التطبيق يحمّل. */
+/* service worker بسيط (network-first بدون كاش) — لازم لتثبيت التطبيق على أندرويد،
+   ومش بيخزّن أي ملف فالتحديثات بتوصل فورًا. بنمسح أي كاش قديم مرة واحدة. */
 (function () {
   try {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function (rs) {
-        rs.forEach(function (r) { r.unregister(); });
-      }).catch(function () {});
-    }
     if (window.caches && caches.keys) {
       caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
+    }
+    var secure = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    if ('serviceWorker' in navigator && secure) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
     }
   } catch (e) {}
 })();
@@ -136,7 +138,7 @@ img { max-width: 100%; display: block; }
 h1, h2, h3, h4, p { margin: 0; }
 ul { margin: 0; padding: 0; list-style: none; }
 
-.app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+.app-shell { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 
 /* ---------------- Header ---------------- */
 .app-header {
@@ -452,7 +454,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* ---------------- Login ---------------- */
 .login {
-  min-height: 100dvh; display: flex; flex-direction: column; color: #fff;
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; color: #fff;
   background:
     radial-gradient(90% 60% at 80% 0%, rgba(201,162,39,.26), transparent 60%),
     radial-gradient(70% 50% at 10% 20%, rgba(28,61,132,.55), transparent 70%),
@@ -604,6 +606,15 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 @media (max-width: 380px) { .card-img { height: 200px; } }
 
+/* حقول الإدخال 16px على الموبايل: أقل من كده iOS بيعمل زووم عند الكتابة،
+   وأندرويد بيكبّر الخط أوتوماتيك */
+@media (max-width: 560px) {
+  input.input, select.input, textarea.input, .input, input[type="date"], input[type="time"],
+  input[type="tel"], input[type="number"], input[type="text"], select, textarea {
+    font-size: 16px !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -663,7 +674,8 @@ __export(config_exports, {
   saveConnection: () => saveConnection,
   sessionToken: () => sessionToken,
   setDemoForced: () => setDemoForced,
-  setSession: () => setSession
+  setSession: () => setSession,
+  storageOk: () => storageOk
 });
 function readConnection() {
   try {
@@ -715,15 +727,25 @@ function sessionToken() {
   const s2 = getSession();
   return s2 && s2.token || "";
 }
-var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, saved, looksLikeExec, BAKED, ENV, isLinked, mode;
+var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, storageOk, saved, looksLikeExec, BAKED, ENV, isLinked, mode;
 var init_config = __esm({
   "lyon-aim-app/js/config.js"() {
     raw = typeof window !== "undefined" && window.LYONAIM_ENV || {};
-    APP_VERSION = "50";
+    APP_VERSION = "51";
     CONN_KEY = "lyonaim.connection";
     SESSION_KEY = "lyonaim.session";
     clean = (v) => String(v == null ? "" : v).replace(/[^\x21-\x7E]/g, "");
     DEMO_KEY = "lyonaim.forceDemo";
+    storageOk = (() => {
+      try {
+        const k = "__la_probe";
+        localStorage.setItem(k, "1");
+        localStorage.removeItem(k);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    })();
     saved = typeof localStorage !== "undefined" ? readConnection() : {};
     looksLikeExec = (u) => /\/macros\/s\/[A-Za-z0-9_-]+\/(exec|dev)\/?$/.test(String(u || ""));
     BAKED = Boolean(clean(raw.API_URL || ""));
@@ -2437,6 +2459,9 @@ var formData = (form) => {
 };
 var emptyState = (text, sub = "", iconName = "users") => `
   <div class="empty">${icon(iconName)}<p>${text}</p>${sub ? `<small>${sub}</small>` : ""}</div>`;
+
+// lyon-aim-app/js/app.js
+init_config();
 
 // lyon-aim-app/js/screens/dashboard.js
 var dashboard_exports = {};
@@ -4957,6 +4982,8 @@ function renderLogin() {
       <img class="aim-mark" src="./assets/brand/aim-logo-white-96.png" alt="AIM" width="176" height="48" />
     </div>
   </div>`;
+  const storageNote = document.getElementById("storage-note");
+  if (storageNote && !storageOk) storageNote.hidden = false;
   qs("#login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target));

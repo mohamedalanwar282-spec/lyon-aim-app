@@ -1,23 +1,9 @@
-/* Lyon Aim — Service Worker self-destruct.
-   التطبيق مبقاش بيستخدم Service Worker (كان بيخلي الأجهزة تعلق على نسخة قديمة).
-   الملف ده فاضل على نفس المسار عشان أي جهاز عنده نسخة قديمة يمسحها ويجيب النسخة الجديدة. */
-self.addEventListener('install', () => self.skipWaiting());
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil((async () => {
-    try {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k)));
-    } catch (e) { /* ignore */ }
-    try { await self.registration.unregister(); } catch (e) { /* ignore */ }
-    try {
-      const clients = await self.clients.matchAll({ type: 'window' });
-      clients.forEach((c) => { try { c.navigate(c.url); } catch (e) { /* ignore */ } });
-    } catch (e) { /* ignore */ }
-  })());
-});
-
-/* لو لسه بيتحكم في أي طلب: يروح للشبكة على طول، ومن غير كاش. */
-self.addEventListener('fetch', (event) => {
-  event.respondWith(fetch(event.request, { cache: 'no-store' }).catch(() => new Response('', { status: 504 })));
+/* Service worker بسيط: مطلوب عشان كروم على أندرويد يعرض «تثبيت التطبيق».
+   بيشتغل network-first من غير أي كاش — يعني التحديثات بتوصل فورًا ومفيش نسخة قديمة. */
+self.addEventListener('install', (e) => { self.skipWaiting(); });
+self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  e.respondWith(fetch(req).catch(() => caches.match(req)));
 });
