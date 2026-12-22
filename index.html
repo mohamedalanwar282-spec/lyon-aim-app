@@ -731,7 +731,7 @@ var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, storageOk, saved, 
 var init_config = __esm({
   "lyon-aim-app/js/config.js"() {
     raw = typeof window !== "undefined" && window.LYONAIM_ENV || {};
-    APP_VERSION = "51";
+    APP_VERSION = "52";
     CONN_KEY = "lyonaim.connection";
     SESSION_KEY = "lyonaim.session";
     clean = (v) => String(v == null ? "" : v).replace(/[^\x21-\x7E]/g, "");
@@ -2435,13 +2435,17 @@ function confirmSheet({ title = "تأكيد", message, confirmText = "تأكيد
     });
   });
 }
-var field = ({ label, name, value = "", type = "text", placeholder = "", hint = "", required = false, inputmode = "" }) => `
+var field = ({ label, name, value = "", type = "text", placeholder = "", hint = "", required = false, inputmode = "" }) => {
+  const native = type === "date" || type === "time" || type === "datetime-local";
+  const extra = native ? ' dir="ltr" lang="en-GB" style="text-align:right"' : "";
+  return `
   <div class="field">
     <label for="f-${name}">${label}${required ? " *" : ""}</label>
-    <input class="input" id="f-${name}" name="${name}" type="${type}" value="${value ?? ""}" placeholder="${placeholder}"
+    <input class="input" id="f-${name}" name="${name}" type="${type}" value="${value ?? ""}" placeholder="${placeholder}"${extra}
       ${inputmode ? `inputmode="${inputmode}"` : ""} ${required ? "required" : ""} />
     ${hint ? `<div class="hint">${hint}</div>` : ""}
   </div>`;
+};
 var selectField = ({ label, name, options, value = "", required = false, hint = "" }) => `
   <div class="field">
     <label for="f-${name}">${label}${required ? " *" : ""}</label>
@@ -3207,7 +3211,7 @@ function render5(ctx2) {
     </div>
     <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
       <span style="font-size:11.5px;font-weight:700;color:var(--muted)">تاريخ التدريب</span>
-      <input type="date" id="date-input" lang="ar-EG" value="${ui3.date}" class="input" style="flex:1;padding:9px 10px;font-size:12.5px;font-weight:700" />
+      <input type="date" id="date-input" lang="en-GB" dir="ltr" value="${ui3.date}" class="input" style="flex:1;padding:9px 10px;font-weight:700;text-align:right" />
     </div>
   </div>
 
