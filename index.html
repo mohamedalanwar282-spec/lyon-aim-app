@@ -701,7 +701,7 @@ var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, saved, looksLikeEx
 var init_config = __esm({
   "lyon-aim-app/js/config.js"() {
     raw = typeof window !== "undefined" && window.LYONAIM_ENV || {};
-    APP_VERSION = "46";
+    APP_VERSION = "47";
     CONN_KEY = "lyonaim.connection";
     SESSION_KEY = "lyonaim.session";
     clean = (v) => String(v == null ? "" : v).replace(/[^\x21-\x7E]/g, "");
@@ -719,6 +719,7 @@ var init_config = __esm({
 
 // lyon-aim-app/js/util.js
 var AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+var TWO_TIER_BRANCH = "br-october";
 var AR_DAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 var pad2 = (n2) => String(n2).padStart(2, "0");
 var monthKey = (d = /* @__PURE__ */ new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
@@ -1596,8 +1597,8 @@ var SheetsRepository = class {
         const v = settings.prices[bid] || {};
         if (v.single) payload[`price_${bid}`] = String(v.single);
         else payload[`price_${bid}`] = "";
-        payload[`price_${bid}_civil`] = v.civil ? String(v.civil) : "";
-        payload[`price_${bid}_military`] = v.military ? String(v.military) : "";
+        payload[`price_${bid}_civil`] = bid === TWO_TIER_BRANCH && v.civil ? String(v.civil) : "";
+        payload[`price_${bid}_military`] = bid === TWO_TIER_BRANCH && v.military ? String(v.military) : "";
       });
     }
     if (settings.academyName !== void 0) payload.academy_name = settings.academyName;
@@ -2024,7 +2025,7 @@ var Store = class {
   priceFor(branchId, category) {
     const p = (this.prices || {})[branchId] || {};
     const cat = String(category || "").trim();
-    if (p.civil || p.military) {
+    if (String(branchId) === TWO_TIER_BRANCH && (p.civil || p.military)) {
       if (cat === "مدني" && p.civil) return { amount: p.civil, needsCategory: false };
       if (cat === "عسكري" && p.military) return { amount: p.military, needsCategory: false };
       return { amount: null, needsCategory: true, civil: p.civil || null, military: p.military || null };
@@ -2293,8 +2294,10 @@ var Store = class {
       const v = pricesMap[bid] || {};
       const entry = {};
       if (Number(v.single) > 0) entry.single = Number(v.single);
-      if (Number(v.civil) > 0) entry.civil = Number(v.civil);
-      if (Number(v.military) > 0) entry.military = Number(v.military);
+      if (String(bid) === TWO_TIER_BRANCH) {
+        if (Number(v.civil) > 0) entry.civil = Number(v.civil);
+        if (Number(v.military) > 0) entry.military = Number(v.military);
+      }
       clean2[bid] = entry;
     });
     this.prices = clean2;
@@ -2674,7 +2677,7 @@ function playerForm(ctx2, player) {
           ${selectField({ label: "صلة القرابة", name: "guardianRelation", value: player?.guardianRelation || "الأب", options: ["الأب", "الأم", "ولي الأمر"].map((v) => ({ value: v, label: v })) })}
         </div>
         ${field({ label: "هاتف ولي الأمر", name: "guardianPhone", value: player?.guardianPhone || "", type: "tel", inputmode: "tel", required: true, placeholder: "01xxxxxxxxx" })}
-        ${selectField({ label: "الفئة", name: "category", value: player?.category || "", options: [{ value: "", label: "— بدون —" }, { value: "مدني", label: "مدني" }, { value: "عسكري", label: "عسكري" }], hint: "بتفرق في السعر للفروع اللي لها فئتين (زي الفردوس)" })}
+        <div id="cat-slot">${branchId === TWO_TIER_BRANCH ? selectField({ label: "الفئة", name: "category", value: player?.category || "", options: [{ value: "", label: "— بدون —" }, { value: "مدني", label: "مدني" }, { value: "عسكري", label: "عسكري" }], hint: "بتفرق في السعر — نادي أكتوبر (٢) بس" }) : ""}</div>
         ${selectField({ label: "الحالة", name: "status", value: player?.status || "active", options: [{ value: "active", label: "نشط" }, { value: "archived", label: "مؤرشف" }] })}
         <div class="field">
           <label for="f-note">ملاحظات</label>
@@ -2691,6 +2694,8 @@ function playerForm(ctx2, player) {
         branchSelect.addEventListener("change", () => {
           const gs = groupsFor(branchSelect.value);
           sheet.querySelector("#group-slot").innerHTML = selectField({ label: "المجموعة", name: "groupId", value: gs[0]?.id || "", options: gs.map((g) => ({ value: g.id, label: g.name })), required: true });
+          const catSlot = sheet.querySelector("#cat-slot");
+          if (catSlot) catSlot.innerHTML = branchSelect.value === TWO_TIER_BRANCH ? selectField({ label: "الفئة", name: "category", value: "", options: [{ value: "", label: "— بدون —" }, { value: "مدني", label: "مدني" }, { value: "عسكري", label: "عسكري" }], hint: "بتفرق في السعر — نادي أكتوبر (٢) بس" }) : "";
         });
       }
       const delBtn = form.querySelector("#del-player");
@@ -2721,6 +2726,7 @@ function playerForm(ctx2, player) {
         e.preventDefault();
         if (submitBtn.disabled) return;
         const data = formData(form);
+        if (data.branchId !== TWO_TIER_BRANCH) data.category = "";
         data.birthYear = Number(data.birthYear);
         data.jerseyNo = data.jerseyNo ? Number(data.jerseyNo) : "";
         submitBtn.disabled = true;
@@ -3667,20 +3673,19 @@ function render8(ctx2) {
     <form id="price-form">
       ${(s2.state.branches || []).map((b) => {
     const p = prices[b.id] || {};
-    const twoTier = !!(p.civil || p.military);
+    const twoTier = b.id === TWO_TIER_BRANCH;
     return `<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
           <div style="font-weight:800;font-size:13px;margin-bottom:8px">${b.name || b.short}</div>
           ${twoTier ? `<div class="field-row">
                  ${field({ label: "مدني", name: `p_${b.id}_civil`, value: p.civil || "", type: "number", inputmode: "numeric" })}
                  ${field({ label: "عسكري", name: `p_${b.id}_military`, value: p.military || "", type: "number", inputmode: "numeric" })}
-               </div>` : `<div class="field-row">
-                 ${field({ label: "السعر الشهري", name: `p_${b.id}`, value: p.single || "", type: "number", inputmode: "numeric" })}
-                 <button type="button" class="btn btn--ghost btn--sm" data-two-tier="${b.id}" style="align-self:flex-end;margin-bottom:6px">فئتين (مدني/عسكري)</button>
+               </div>` : `<div class="field-row" style="grid-template-columns:1fr">
+                 ${field({ label: "السعر الشهري", name: `p_${b.id}`, value: p.single || p.civil || p.military || "", type: "number", inputmode: "numeric" })}
                </div>`}
         </div>`;
   }).join("")}
       <button class="btn btn--gold btn--block" type="submit" style="margin-top:14px">حفظ الأسعار</button>
-      <div class="hint" style="margin-top:8px">السعر بيتحدد من فرع اللاعب، ولو الفرع له فئتين من فئة اللاعب. بيتطبق على الاشتراكات الجديدة فقط.</div>
+      <div class="hint" style="margin-top:8px">السعر بيتحدد من فرع اللاعب. نادي أكتوبر (٢) بس له فئتين (مدني/عسكري). بيتطبق على الاشتراكات الجديدة فقط.</div>
     </form>
   </div>
 
@@ -3789,17 +3794,6 @@ function render8(ctx2) {
       const addGroup = root.querySelector("#add-group");
       if (addGroup) addGroup.onclick = () => groupSheet(ctx2, null);
       root.querySelectorAll("[data-edit-group]").forEach((b) => b.addEventListener("click", () => groupSheet(ctx2, s2.group(b.dataset.editGroup))));
-      root.querySelectorAll("[data-two-tier]").forEach((btn) => btn.addEventListener("click", () => {
-        const bid = btn.dataset.twoTier;
-        const p = { ...s2.prices[bid] || {} };
-        if (!p.civil && !p.military) {
-          p.civil = p.single || "";
-          p.military = "";
-          delete p.single;
-        }
-        s2.prices = { ...s2.prices, [bid]: p };
-        ctx2.refresh();
-      }));
       root.querySelector("#price-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const data = formData(e.target);
@@ -3809,6 +3803,10 @@ function render8(ctx2) {
           const rest = k.slice(2);
           const m = rest.match(/^(.*)_(civil|military)$/);
           const bid = m ? m[1] : rest;
+          if (bid !== TWO_TIER_BRANCH) {
+            if (!m) map[bid] = { single: data[k] };
+            return;
+          }
           map[bid] = map[bid] || {};
           if (m) map[bid][m[2]] = data[k];
           else map[bid].single = data[k];
@@ -4554,7 +4552,7 @@ function render12(ctx2) {
             body: `<form id="accept-form">
               <div class="info-strip" style="margin-bottom:12px">${icon("info")} هيتضاف اللاعب في تاب ${esc(branchName(reg.branch_id))} ويتعمل له حساب دخول.</div>
               ${field({ label: "الرقم السري للحساب", name: "password", value: "", placeholder: "سيبه فاضي ويتولد تلقائيًا" })}
-              ${selectField({ label: "الفئة", name: "category", value: "", options: [{ value: "", label: "— بدون —" }, { value: "مدني", label: "مدني" }, { value: "عسكري", label: "عسكري" }] })}
+              ${reg.branch_id === TWO_TIER_BRANCH ? selectField({ label: "الفئة", name: "category", value: "", options: [{ value: "", label: "— بدون —" }, { value: "مدني", label: "مدني" }, { value: "عسكري", label: "عسكري" }] }) : ""}
               <button class="btn btn--gold btn--block" type="submit">قبول وإضافة اللاعب</button>
             </form>`,
             onMount(sheet) {
@@ -4562,7 +4560,7 @@ function render12(ctx2) {
                 e.preventDefault();
                 const d = Object.fromEntries(new FormData(e.target));
                 try {
-                  const res = await s22.repo.acceptRegistration({ id: reg.id, password: d.password || "", category: d.category || "" });
+                  const res = await s22.repo.acceptRegistration({ id: reg.id, password: d.password || "", category: reg.branch_id === TWO_TIER_BRANCH ? d.category || "" : "" });
                   close();
                   openSheet({
                     title: "تم قبول الطلب",
