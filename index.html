@@ -575,7 +575,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .reg-photo__empty span { font-size:9px; font-weight:700; }
 
 /* شريط التنقّل المختصر في الشاشات غير الرئيسية */
-.app-header--compact .header-actions { display:flex; flex-wrap:nowrap; overflow-x:auto; justify-content:flex-end; gap:6px; padding-bottom:2px; scrollbar-width:none; }
+.app-header--compact .header-actions { display:flex; flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; gap:6px; padding-bottom:2px; scrollbar-width:none; }
 .app-header--compact .header-actions::-webkit-scrollbar { display:none; }
 .app-header--compact .icon-btn { width:44px; min-width:44px; max-width:44px; height:44px; min-height:44px; grid-template-rows: 1fr; }
 .app-header--compact .icon-btn-label { display:none; }
@@ -585,6 +585,17 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* أزرار شاشة الدخول على الخلفية الكحلية: الكلاس btn--outline معمول لخلفية بيضاء */
 .login .btn--outline { color:#fff; border-color: rgba(255,255,255,.55); background: rgba(255,255,255,.07); }
 .login .btn--outline:active { background: rgba(255,255,255,.16); }
+
+/* موبايلات ضيقة: نصغّر أزرار الشريط عشان تبان كلها من غير قطع */
+@media (max-width: 400px) {
+  .app-header--compact .header-actions { gap: 5px; }
+  .app-header--compact .icon-btn { width: 40px; min-width: 40px; max-width: 40px; height: 40px; min-height: 40px; }
+}
+@media (max-width: 345px) {
+  .app-header--compact .header-actions { gap: 4px; }
+  .app-header--compact .icon-btn { width: 35px; min-width: 35px; max-width: 35px; height: 36px; min-height: 36px; border-radius: 10px; }
+  .app-header--compact .icon-btn-glyph, .app-header--compact .icon-btn svg { width: 17px; height: 17px; }
+}
 
 </style>
 </head>
@@ -701,7 +712,7 @@ var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, saved, looksLikeEx
 var init_config = __esm({
   "lyon-aim-app/js/config.js"() {
     raw = typeof window !== "undefined" && window.LYONAIM_ENV || {};
-    APP_VERSION = "47";
+    APP_VERSION = "49";
     CONN_KEY = "lyonaim.connection";
     SESSION_KEY = "lyonaim.session";
     clean = (v) => String(v == null ? "" : v).replace(/[^\x21-\x7E]/g, "");
@@ -4133,13 +4144,14 @@ function render10(ctx2) {
   const branches = s2.state.branches || [];
   const branchName = (id) => id ? branches.find((b) => b.id === id)?.short || id : "كل الفروع";
   const nextEvent = pickNextEvent(s2.events, "");
+  const evImage = nextEvent && nextEvent.image_url ? `<img src="${esc(driveImg(nextEvent.image_url))}" alt="" loading="lazy" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:12px;margin-bottom:10px;background:#EEF2F8" onerror="this.style.display='none'" />` : "";
   const eventCard = isManager ? `
   <div class="card" style="margin-bottom:12px">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div style="font-size:14px;font-weight:800">${icon("star")} الإيفنت القادم</div>
       <button class="btn btn--ghost btn--sm" id="edit-event">${nextEvent ? "تعديل" : "إضافة"}</button>
     </div>
-    ${nextEvent ? `<div style="margin-top:8px;font-size:13px"><strong>${esc(nextEvent.title)}</strong>${eventMeta(nextEvent) ? `<div class="row-meta">${esc(eventMeta(nextEvent))}</div>` : ""}</div>
+    ${nextEvent ? `${evImage}<div style="font-size:13px"><strong>${esc(nextEvent.title)}</strong>${eventMeta(nextEvent) ? `<div class="row-meta">${esc(eventMeta(nextEvent))}</div>` : ""}</div>
       <button class="btn btn--danger btn--sm" id="del-event" style="margin-top:8px">حذف الإيفنت</button>` : `<p class="muted-note" style="margin-top:6px">مفيش إيفنت — أضف واحد يظهر للاعبين.</p>`}
   </div>` : "";
   const html = `
@@ -4147,7 +4159,7 @@ function render10(ctx2) {
   ${isManager ? `<button class="btn btn--gold btn--block" id="new-post" style="margin-bottom:12px">${icon("plus")} خبر جديد</button>` : ""}
   ${posts.length ? posts.map((n2) => `
     <div class="card" style="margin-bottom:12px">
-      ${n2.image_url ? `<img src="${esc(driveImg(n2.image_url))}" alt="" style="width:100%;border-radius:14px;margin-bottom:10px;display:block" loading="lazy" />` : ""}
+      ${n2.image_url ? `<img src="${esc(driveImg(n2.image_url))}" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-bottom:10px;display:block;background:#EEF2F8" loading="lazy" decoding="async" onerror="this.style.display='none'" />` : ""}
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
         <div>
           <div style="font-size:15.5px;font-weight:800">${esc(n2.title || "")}</div>
@@ -4329,7 +4341,7 @@ function render11(ctx2) {
   const html = `
   ${upcoming ? `
   <div class="card" style="padding:0;overflow:hidden;margin-bottom:12px">
-    ${upcoming.image_url ? `<img src="${esc(driveImg(upcoming.image_url))}" alt="" style="width:100%;height:150px;object-fit:cover;display:block" loading="lazy" />` : ""}
+    ${upcoming.image_url ? `<img src="${esc(driveImg(upcoming.image_url))}" alt="" style="width:100%;aspect-ratio:16/9;max-height:200px;object-fit:cover;display:block;background:#EEF2F8" loading="lazy" decoding="async" onerror="this.style.display='none'" />` : ""}
     <div style="padding:13px 14px">
       <div class="pill pill--gold" style="margin-bottom:8px">الإيفنت القادم</div>
       <div style="font-size:16.5px;font-weight:800">${esc(upcoming.title || "")}</div>
