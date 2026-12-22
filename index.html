@@ -743,7 +743,7 @@ var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, storageOk, saved, 
 var init_config = __esm({
   "js/config.js"() {
     raw = typeof window !== "undefined" && window.LYONAIM_ENV || {};
-    APP_VERSION = "57";
+    APP_VERSION = "58";
     CONN_KEY = "lyonaim.connection";
     SESSION_KEY = "lyonaim.session";
     clean = (v) => String(v == null ? "" : v).replace(/[^\x21-\x7E]/g, "");
@@ -4881,12 +4881,15 @@ function render12(ctx2) {
       });
       root.querySelectorAll("[data-reject]").forEach((b) => {
         b.onclick = async () => {
-          const ok = await confirmSheet({ title: "رفض الطلب", message: "مش هيتضاف لاعب ولا هيتعمل حساب.", confirmText: "رفض", danger: true });
+          const ok = await confirmSheet({ title: "رفض الطلب", message: "الطلب هيتمسح خالص هو وصورته. مش هيتضاف لاعب ولا هيتعمل حساب.", confirmText: "رفض ومسح", danger: true });
           if (!ok) return;
+          const id = b.dataset.reject;
           try {
-            await s22.repo.rejectRegistration({ id: b.dataset.reject, note: "" });
-            toast("تم الرفض", "ok");
-            s22.loadRegistrations();
+            await s22.repo.rejectRegistration({ id, note: "" });
+            s22.registrations = (s22.registrations || []).filter((r) => String(r.id) !== String(id));
+            s22.emit();
+            toast("تم رفض الطلب ومسحه", "ok");
+            s22.loadRegistrations(true);
           } catch (err) {
             toast(err.message, "error");
           }
