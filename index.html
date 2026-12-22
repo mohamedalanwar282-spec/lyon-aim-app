@@ -142,7 +142,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* ---------------- Header ---------------- */
 .app-header {
-  position: sticky; top: 0; z-index: 40;
+  /* الرئيسية: الهيدر بيمشي مع الصفحة (مش ثابت) عشان المحتوى ما يتقصش تحته */
+  position: relative; z-index: 40;
   background:
     radial-gradient(120% 90% at 85% -20%, rgba(195, 159, 81, .24), transparent 60%),
     linear-gradient(160deg, var(--navy-900) 0%, var(--navy-850) 55%, var(--navy-800) 100%);
@@ -595,6 +596,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 .app-header--compact .icon-btn-label { display:none; }
 .app-header--compact .icon-btn-glyph, .app-header--compact .icon-btn svg { width:19px; height:19px; }
 .app-header--compact { padding-bottom:10px; }
+/* الهيدر بيمشي مع الصفحة في كل الشاشات — مفيش محتوى بيتقص تحته */
+.app-header, .app-header--compact { position: relative; }
 
 /* أزرار شاشة الدخول على الخلفية الكحلية: الكلاس btn--outline معمول لخلفية بيضاء */
 .login .btn--outline { color:#fff; border-color: rgba(255,255,255,.55); background: rgba(255,255,255,.07); }
@@ -672,7 +675,7 @@ var __export = (target, all) => {
 };
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
-// js/config.js
+// lyon-aim-app/js/config.js
 var config_exports = {};
 __export(config_exports, {
   APP_VERSION: () => APP_VERSION,
@@ -741,9 +744,9 @@ function sessionToken() {
 }
 var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, storageOk, saved, looksLikeExec, BAKED, ENV, isLinked, mode;
 var init_config = __esm({
-  "js/config.js"() {
+  "lyon-aim-app/js/config.js"() {
     raw = typeof window !== "undefined" && window.LYONAIM_ENV || {};
-    APP_VERSION = "58";
+    APP_VERSION = "59";
     CONN_KEY = "lyonaim.connection";
     SESSION_KEY = "lyonaim.session";
     clean = (v) => String(v == null ? "" : v).replace(/[^\x21-\x7E]/g, "");
@@ -769,7 +772,7 @@ var init_config = __esm({
   }
 });
 
-// js/util.js
+// lyon-aim-app/js/util.js
 var AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 var normalizePhone = (v) => {
   let d = String(v || "").replace(/[^\d]/g, "");
@@ -877,7 +880,7 @@ function driveImg(url, size = "w1200") {
   return u;
 }
 
-// js/db.js
+// lyon-aim-app/js/db.js
 var DB_NAME = "lyonaim-local";
 var DB_VERSION = 1;
 var STORES = ["meta", "branches", "groups", "players", "subs", "receipts", "sessions", "attendance", "finance"];
@@ -953,7 +956,7 @@ var idb = {
   }
 };
 
-// js/seed.js
+// lyon-aim-app/js/seed.js
 var BRANCHES = [
   { id: "br-modern", name: "مدرسة مودرن", short: "مودرن", code: "MOD", address: "المريوطية، هرم", days: "الأحد والثلاثاء" },
   { id: "br-future", name: "مدرسة فيوتشر بيونيرز", short: "فيوتشر", code: "FUT", address: "حدائق الأهرام", days: "السبت والاثنين والأربعاء" },
@@ -1102,7 +1105,7 @@ function seedData() {
   };
 }
 
-// js/repository.js
+// lyon-aim-app/js/repository.js
 var LocalRepository = class {
   constructor() {
     this.kind = "local";
@@ -1207,7 +1210,7 @@ var LocalRepository = class {
   }
 };
 
-// js/sheets.js
+// lyon-aim-app/js/sheets.js
 init_config();
 var s = (v) => v === void 0 || v === null ? "" : String(v);
 var n = (v) => v === "" || v === null || v === void 0 ? 0 : Number(v);
@@ -1722,7 +1725,7 @@ var SheetsRepository = class {
   }
 };
 
-// js/data.js
+// lyon-aim-app/js/data.js
 init_config();
 var EMPTY_STATE = { branches: BRANCHES, groups: GROUP_DEFS, players: [], subs: [], receipts: [], sessions: [], attendance: [], finance: [] };
 var Store = class {
@@ -2445,7 +2448,7 @@ var Store = class {
 };
 var store = new Store();
 
-// js/ui.js
+// lyon-aim-app/js/ui.js
 function toast(message, type = "") {
   const root = qs("#toast-root");
   if (!root) return;
@@ -2508,20 +2511,20 @@ function confirmSheet({ title = "تأكيد", message, confirmText = "تأكيد
     });
   });
 }
-var field = ({ label, name, value = "", type = "text", placeholder = "", hint = "", required = false, inputmode = "" }) => {
+var field = ({ label, name, value = "", type = "text", placeholder = "", hint = "", required = false, softRequired = false, inputmode = "" }) => {
   const native = type === "date" || type === "time" || type === "datetime-local";
   const extra = native ? ' dir="ltr" lang="en-GB" style="text-align:right"' : "";
   return `
   <div class="field">
-    <label for="f-${name}">${label}${required ? " *" : ""}</label>
+    <label for="f-${name}">${label}${required || softRequired ? " *" : ""}</label>
     <input class="input" id="f-${name}" name="${name}" type="${type}" value="${value ?? ""}" placeholder="${placeholder}"${extra}
       ${inputmode ? `inputmode="${inputmode}"` : ""} ${required ? "required" : ""} />
     ${hint ? `<div class="hint">${hint}</div>` : ""}
   </div>`;
 };
-var selectField = ({ label, name, options, value = "", required = false, hint = "" }) => `
+var selectField = ({ label, name, options, value = "", required = false, softRequired = false, hint = "" }) => `
   <div class="field">
-    <label for="f-${name}">${label}${required ? " *" : ""}</label>
+    <label for="f-${name}">${label}${required || softRequired ? " *" : ""}</label>
     <select class="select" id="f-${name}" name="${name}" ${required ? "required" : ""}>
       ${options.map((o) => `<option value="${o.value}" ${String(o.value) === String(value) ? "selected" : ""}>${o.label}</option>`).join("")}
     </select>
@@ -2537,10 +2540,10 @@ var formData = (form) => {
 var emptyState = (text, sub = "", iconName = "users") => `
   <div class="empty">${icon(iconName)}<p>${text}</p>${sub ? `<small>${sub}</small>` : ""}</div>`;
 
-// js/app.js
+// lyon-aim-app/js/app.js
 init_config();
 
-// js/screens/dashboard.js
+// lyon-aim-app/js/screens/dashboard.js
 var dashboard_exports = {};
 __export(dashboard_exports, {
   render: () => render
@@ -2684,7 +2687,7 @@ function render(ctx2) {
   };
 }
 
-// js/screens/players.js
+// lyon-aim-app/js/screens/players.js
 var players_exports = {};
 __export(players_exports, {
   playerForm: () => playerForm,
@@ -2784,27 +2787,26 @@ function playerForm(ctx2, player) {
     title: player ? "تعديل بيانات اللاعب" : "تسجيل لاعب جديد",
     body: `
       <form id="player-form">
-        ${field({ label: "اسم اللاعب", name: "fullName", value: player?.fullName || "", required: true, placeholder: "الاسم كما في شهادة الميلاد" })}
+        ${field({ label: "اسم اللاعب", name: "fullName", value: player?.fullName || "", softRequired: true, placeholder: "الاسم كما في شهادة الميلاد" })}
         <div class="field-row">
-          ${field({ label: "سنة الميلاد", name: "birthYear", value: player?.birthYear || 2016, type: "number", inputmode: "numeric", required: true })}
+          ${field({ label: "سنة الميلاد", name: "birthYear", value: player?.birthYear || 2016, type: "number", inputmode: "numeric", softRequired: true })}
           ${field({ label: "رقم القميص", name: "jerseyNo", value: player?.jerseyNo || "", type: "number", inputmode: "numeric" })}
         </div>
         ${allBranches ? selectField({ label: "الفرع", name: "branchId", value: branchId, options: branches.map((b) => ({ value: b.id, label: b.address ? `${b.name} — ${b.address}` : b.name })) }) : `<input type="hidden" name="branchId" value="${branchId}" />`}
         <div id="group-slot">
-          ${selectField({ label: "المجموعة", name: "groupId", value: player?.groupId || "", options: groupsFor(branchId).map((g) => ({ value: g.id, label: g.name })), required: true })}
+          ${selectField({ label: "المجموعة", name: "groupId", value: player?.groupId || "", options: [{ value: "", label: "— بدون مجموعة —" }, ...groupsFor(branchId).map((g) => ({ value: g.id, label: g.name }))], hint: "اختياري — تقدر تضيفه في أي وقت" })}
         </div>
         <div class="field-row">
-          ${field({ label: "اسم ولي الأمر", name: "guardianName", value: player?.guardianName || "", required: true })}
+          ${field({ label: "اسم ولي الأمر", name: "guardianName", value: player?.guardianName || "", softRequired: true })}
           ${selectField({ label: "صلة القرابة", name: "guardianRelation", value: player?.guardianRelation || "الأب", options: ["الأب", "الأم", "ولي الأمر"].map((v) => ({ value: v, label: v })) })}
         </div>
-        ${field({ label: "هاتف ولي الأمر", name: "guardianPhone", value: player?.guardianPhone || "", type: "tel", inputmode: "tel", required: true, placeholder: "01xxxxxxxxx" })}
+        ${field({ label: "هاتف ولي الأمر", name: "guardianPhone", value: player?.guardianPhone || "", type: "tel", inputmode: "tel", hint: "اختياري", placeholder: "01xxxxxxxxx" })}
         <div id="cat-slot">${branchId === TWO_TIER_BRANCH ? selectField({ label: "الفئة", name: "category", value: player?.category || "", options: [{ value: "", label: "— بدون —" }, { value: "مدني", label: "مدني" }, { value: "عسكري", label: "عسكري" }], hint: "بتفرق في السعر — نادي أكتوبر (٢) بس" }) : ""}</div>
         ${selectField({ label: "الحالة", name: "status", value: player?.status || "active", options: [{ value: "active", label: "نشط" }, { value: "archived", label: "مؤرشف" }] })}
         <div class="field">
           <label for="f-note">ملاحظات</label>
           <textarea class="input" id="f-note" name="note" rows="2" placeholder="اختياري">${player?.note || ""}</textarea>
         </div>
-        <div class="info-strip" style="margin-bottom:12px">${icon("info")} البيانات تجريبية في هذه المرحلة — لا تُدخل بيانات لاعبين حقيقيين قبل ربط قاعدة البيانات.</div>
         <button class="btn btn--gold btn--block" type="submit">${player ? "حفظ التعديلات" : "تسجيل اللاعب"}</button>
         ${player && isAdmin ? `<button class="btn btn--danger btn--block" type="button" id="del-player" style="margin-top:8px">حذف نهائي</button>` : ""}
       </form>`,
@@ -2814,7 +2816,7 @@ function playerForm(ctx2, player) {
       if (branchSelect && branchSelect.tagName === "SELECT") {
         branchSelect.addEventListener("change", () => {
           const gs = groupsFor(branchSelect.value);
-          sheet.querySelector("#group-slot").innerHTML = selectField({ label: "المجموعة", name: "groupId", value: gs[0]?.id || "", options: gs.map((g) => ({ value: g.id, label: g.name })), required: true });
+          sheet.querySelector("#group-slot").innerHTML = selectField({ label: "المجموعة", name: "groupId", value: "", options: [{ value: "", label: "— بدون مجموعة —" }, ...gs.map((g) => ({ value: g.id, label: g.name }))], hint: "اختياري — تقدر تضيفه في أي وقت" });
           const catSlot = sheet.querySelector("#cat-slot");
           if (catSlot) catSlot.innerHTML = branchSelect.value === TWO_TIER_BRANCH ? selectField({ label: "الفئة", name: "category", value: "", options: [{ value: "", label: "— بدون —" }, { value: "مدني", label: "مدني" }, { value: "عسكري", label: "عسكري" }], hint: "بتفرق في السعر — نادي أكتوبر (٢) بس" }) : "";
         });
@@ -2848,8 +2850,22 @@ function playerForm(ctx2, player) {
         if (submitBtn.disabled) return;
         const data = formData(form);
         if (data.branchId !== TWO_TIER_BRANCH) data.category = "";
+        const missing = [];
+        if (String(data.fullName || "").trim().length < 3) missing.push(["fullName", "اسم اللاعب"]);
+        const by = Number(data.birthYear);
+        if (!by || by < 1980 || by > (/* @__PURE__ */ new Date()).getFullYear()) missing.push(["birthYear", "سنة الميلاد"]);
+        if (!String(data.guardianName || "").trim()) missing.push(["guardianName", "اسم ولي الأمر"]);
+        if (missing.length) {
+          toast("لازم تكمّل: " + missing.map((m) => m[1]).join(" + "), "error");
+          const first = form.querySelector(`[name="${missing[0][0]}"]`);
+          if (first) {
+            first.focus();
+            first.style.borderColor = "#DD2326";
+          }
+          return;
+        }
         data.guardianPhone = normalizePhone(data.guardianPhone || "");
-        if (!isValidMobile(data.guardianPhone)) {
+        if (data.guardianPhone && !isValidMobile(data.guardianPhone)) {
           toast(PHONE_MSG, "error");
           const pf = form.querySelector("input[name=guardianPhone]");
           if (pf) {
@@ -2973,7 +2989,7 @@ function detail(ctx2, id) {
   };
 }
 
-// js/screens/subs.js
+// lyon-aim-app/js/screens/subs.js
 var subs_exports = {};
 __export(subs_exports, {
   paySheet: () => paySheet,
@@ -3151,7 +3167,7 @@ function paySheet(ctx2, player, sub) {
   });
 }
 
-// js/screens/receipt.js
+// lyon-aim-app/js/screens/receipt.js
 var receipt_exports = {};
 __export(receipt_exports, {
   render: () => render4
@@ -3216,7 +3232,7 @@ function render4(ctx2, route) {
         <div><div class="line"></div>توقيع المستلم</div>
         <div><div class="line"></div>ختم الأكاديمية</div>
       </div>
-      <div class="receipt-watermark">صادر من نظام إدارة Lyon Aim · نسخة تجريبية (بيانات ديمو) · ${r.no}</div>
+      <div class="receipt-watermark">صادر من نظام إدارة Lyon Aim · إيصال رقم ${r.no}</div>
     </div>
   </div>
 
@@ -3253,7 +3269,7 @@ function render4(ctx2, route) {
   };
 }
 
-// js/screens/attendance.js
+// lyon-aim-app/js/screens/attendance.js
 var attendance_exports = {};
 __export(attendance_exports, {
   render: () => render5
@@ -3474,7 +3490,7 @@ function render5(ctx2) {
   };
 }
 
-// js/screens/finance.js
+// lyon-aim-app/js/screens/finance.js
 var finance_exports = {};
 __export(finance_exports, {
   render: () => render6
@@ -3623,7 +3639,7 @@ function entrySheet(ctx2, branchId) {
   });
 }
 
-// js/screens/reports.js
+// lyon-aim-app/js/screens/reports.js
 var reports_exports = {};
 __export(reports_exports, {
   render: () => render7
@@ -3772,7 +3788,7 @@ function render7(ctx2) {
   };
 }
 
-// js/screens/settings.js
+// lyon-aim-app/js/screens/settings.js
 var settings_exports = {};
 __export(settings_exports, {
   render: () => render8
@@ -4250,13 +4266,13 @@ function groupSheet(ctx2, group) {
   });
 }
 
-// js/screens/news.js
+// lyon-aim-app/js/screens/news.js
 var news_exports = {};
 __export(news_exports, {
   render: () => render10
 });
 
-// js/screens/photos.js
+// lyon-aim-app/js/screens/photos.js
 var photos_exports = {};
 __export(photos_exports, {
   render: () => render9,
@@ -4377,7 +4393,7 @@ function render9(ctx2) {
   };
 }
 
-// js/screens/news.js
+// lyon-aim-app/js/screens/news.js
 function render10(ctx2) {
   const s2 = ctx2.store;
   const isManager = s2.role === "admin";
@@ -4532,7 +4548,7 @@ function openEventForm(s2, ev, branches) {
   });
 }
 
-// js/screens/player.js
+// lyon-aim-app/js/screens/player.js
 var player_exports = {};
 __export(player_exports, {
   render: () => render11
@@ -4743,7 +4759,7 @@ function render11(ctx2) {
   };
 }
 
-// js/screens/registrations.js
+// lyon-aim-app/js/screens/registrations.js
 var registrations_exports = {};
 __export(registrations_exports, {
   openRegisterForm: () => openRegisterForm,
@@ -4993,7 +5009,7 @@ function openRegisterForm(store2) {
   });
 }
 
-// js/screens/claims.js
+// lyon-aim-app/js/screens/claims.js
 var claims_exports = {};
 __export(claims_exports, {
   render: () => render13
@@ -5112,7 +5128,7 @@ function render13(ctx2) {
   };
 }
 
-// js/app.js
+// lyon-aim-app/js/app.js
 var SCREENS = { dashboard: dashboard_exports, players: players_exports, subs: subs_exports, receipt: receipt_exports, attendance: attendance_exports, finance: finance_exports, reports: reports_exports, settings: settings_exports, news: news_exports, photos: photos_exports, player: player_exports, registrations: registrations_exports, claims: claims_exports };
 var ctx = {
   store,
@@ -5161,7 +5177,7 @@ function header(view) {
   } else if (store.mode === "sheets" && store.offline) {
     ribbon = `<button class="demo-ribbon demo-ribbon--warn" id="retry-ribbon" style="width:100%;border:0;font:inherit;cursor:pointer">${icon("alert")} تعذّر الوصول للبيانات — إعادة المحاولة</button>`;
   } else if (store.mode === "sheets") {
-    ribbon = `<div class="demo-ribbon demo-ribbon--ok">${icon("shield")} متصل — كل التعديلات بتتحفظ أونلاين<img class="aim-mini" src="./assets/brand/aim-logo-navy-96.png" alt="AIM" width="70" height="19" /></div>`;
+    ribbon = `<div class="demo-ribbon demo-ribbon--ok">${icon("shield")} متصل — كل التعديلات بتتحفظ أونلاين<img class="aim-mini" src="./assets/brand/aim-logo-navy-96.png" alt="AIM" width="70" height="19" onerror="this.style.display='none'" /></div>`;
   } else {
     ribbon = `<div class="demo-ribbon">${icon("info")} وضع تجريبي — بيانات محفوظة على هذا الجهاز</div>`;
   }
