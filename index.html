@@ -344,6 +344,18 @@ ul { margin: 0; padding: 0; list-style: none; }
 .input, .select, textarea.input {
   width: 100%; padding: 12px 13px; border-radius: 13px; border: 1px solid #D9E1EE;
   background: #fff; font-size: 15px; outline: none; transition: border-color .15s, box-shadow .15s;
+  /* لازم لون صريح: شاشة الدخول خلفيتها كحلية وبتورّث لون أبيض،
+     فكان النص بيتكتب أبيض على خلفية بيضاء = الخانة تبان فاضية */
+  color: var(--ink); -webkit-text-fill-color: var(--ink); caret-color: var(--ink);
+}
+.input::placeholder, .select::placeholder, textarea.input::placeholder { color: #9AA8BD; -webkit-text-fill-color: #9AA8BD; opacity: 1; }
+/* كروم لما بيملأ الحقول أوتوماتيك بيحط خلفية صفرا ونص ممكن يختفي */
+.input:-webkit-autofill, .input:-webkit-autofill:hover, .input:-webkit-autofill:focus,
+.select:-webkit-autofill, textarea.input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink) !important;
+  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  caret-color: var(--ink);
+  transition: background-color 9999s ease-out 0s;
 }
 .input:focus, .select:focus { border-color: var(--gold-400); box-shadow: 0 0 0 3px rgba(195,159,81,.18); }
 .select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7A90' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 12px center; background-size: 16px; padding-left: 34px; }
@@ -731,7 +743,7 @@ var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, storageOk, saved, 
 var init_config = __esm({
   "lyon-aim-app/js/config.js"() {
     raw = typeof window !== "undefined" && window.LYONAIM_ENV || {};
-    APP_VERSION = "52";
+    APP_VERSION = "53";
     CONN_KEY = "lyonaim.connection";
     SESSION_KEY = "lyonaim.session";
     clean = (v) => String(v == null ? "" : v).replace(/[^\x21-\x7E]/g, "");
@@ -4610,6 +4622,14 @@ function render12(ctx2) {
                 try {
                   const res = await s22.repo.acceptRegistration({ id: reg.id, password: d.password || "", category: reg.branch_id === TWO_TIER_BRANCH ? d.category || "" : "" });
                   close();
+                  const playerName = res.player && res.player.full_name || reg.name || "";
+                  const credText = `أهلاً ${playerName} 👋
+تم تفعيل حسابك في تطبيق Lyon Aim Academy.
+رقم الموبايل: ${res.phone}
+الرقم السري: ${res.password}
+⚠️ الرقم السري ده ليك إنت بس — متقولوش لأي حد.
+حمّل التطبيق من هنا: https://mohamedalanwar282-spec.github.io/lyon-aim-app/`;
+                  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
                   openSheet({
                     title: "تم قبول الطلب",
                     body: `<div class="card" style="margin-bottom:12px">
@@ -4618,19 +4638,43 @@ function render12(ctx2) {
                         <div style="margin-top:6px;font-size:13px">الرقم السري: <strong dir="ltr" style="font-size:17px">${esc(res.password)}</strong></div>
                         ${res.generated ? '<p class="muted-note" style="margin-top:10px">الرقم ده بيظهر مرة واحدة بس — ابعتله للاعب دلوقتي.</p>' : ""}
                       </div>
-                      <button class="btn btn--gold btn--block" id="copy-cred">نسخ بيانات الدخول</button>`,
+                      <button class="btn btn--gold btn--block" id="share-cred">${icon("users")} مشاركة بيانات الحساب</button>
+                      <button class="btn btn--outline btn--block" id="copy-cred" style="margin-top:8px">نسخ بيانات الحساب</button>`,
                     onMount(sheet2) {
-                      sheet2.querySelector("#copy-cred").onclick = async () => {
+                      const copyIt = async () => {
                         try {
-                          await navigator.clipboard.writeText(`Lyon Aim Academy
-الموبايل: ${res.phone}
-الرقم السري: ${res.password}
-https://mohamedalanwar282-spec.github.io/lyon-aim-app/`);
+                          if (navigator.clipboard && navigator.clipboard.writeText) {
+                            await navigator.clipboard.writeText(credText);
+                          } else {
+                            const ta = document.createElement("textarea");
+                            ta.value = credText;
+                            ta.style.position = "fixed";
+                            ta.style.opacity = "0";
+                            document.body.appendChild(ta);
+                            ta.select();
+                            document.execCommand("copy");
+                            ta.remove();
+                          }
                           toast("تم النسخ", "ok");
                         } catch (e2) {
-                          toast("تعذّر النسخ", "error");
+                          toast("تعذّر النسخ — علّم على النص وانسخه", "error");
                         }
                       };
+                      const shareBtn = sheet2.querySelector("#share-cred");
+                      if (shareBtn) shareBtn.onclick = async () => {
+                        if (!canShare) {
+                          await copyIt();
+                          toast("المشاركة مش متاحة هنا — اتنسخ، الصقه في واتساب", "ok");
+                          return;
+                        }
+                        try {
+                          await navigator.share({ title: "بيانات حسابك — Lyon Aim", text: credText });
+                        } catch (e2) {
+                          if (e2 && e2.name === "AbortError") return;
+                          await copyIt();
+                        }
+                      };
+                      sheet2.querySelector("#copy-cred").onclick = copyIt;
                     }
                   });
                   s22.loadRegistrations();
