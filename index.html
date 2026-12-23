@@ -5313,7 +5313,7 @@ function renderLogin() {
       <p class="sub">${setup ? "أول تشغيل — اعمل حساب المدير" : "تسجيل الدخول"}</p>
       <form id="login-form" class="card" style="margin-top:18px;text-align:right">
         ${setup ? field({ label: "الاسم", name: "name", required: true, placeholder: "اسمك" }) : ""}
-        ${field({ label: "الموبايل", name: "phone", type: "tel", inputmode: "tel", required: true, placeholder: "01xxxxxxxxx" })}
+        ${field({ label: "الموبايل", name: "phone", type: "tel", inputmode: "tel", required: true, placeholder: "01xxxxxxxxx", hint: "ادخل برقم الموبايل اللي سجلت بيه" })}
         ${field({ label: "الرقم السري", name: "password", type: "password", inputmode: "numeric", required: true, placeholder: "٤ أرقام على الأقل" })}
         <button class="btn btn--gold btn--block" type="submit" style="margin-top:6px">${setup ? "إنشاء حساب المدير" : "دخول"}</button>
       </form>
