@@ -490,7 +490,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .role-card .rc-icon svg { width: 20px; height: 20px; }
 .role-card .rc-title { font-weight: 800; font-size: 14px; }
 .role-card .rc-sub { font-size: 11px; color: #B9C6DA; margin-top: 1px; }
-.login-note { margin-top: 16px; font-size: 11px; color: #94A5BC; text-align: center; line-height: 1.7; }
+.login-note { margin-top: 16px; font-size: 12.5px; color: #fff; text-align: center; line-height: 1.45;
+  padding: 10px 14px; border-radius: 14px; background: rgba(9,18,36,.80);
+  border: 1px solid rgba(255,255,255,.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .login .btn--gold { margin-top: 16px; padding: 14px; font-size: 15px; }
 
 /* ---------------- Receipt ---------------- */
@@ -630,6 +632,28 @@ ul { margin: 0; padding: 0; list-style: none; }
   }
 }
 
+
+/* ---------- Login hero background (Dec 23, 2026) ---------- */
+.login {
+  position: relative;
+  background-color: var(--navy-950);
+  background-image: url("./assets/brand/login-bg.webp");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  padding-top: calc(env(safe-area-inset-top) + 76px);
+}
+.login::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(300px 66px at 50% 232px, rgba(4,9,18,.88), rgba(4,9,18,.52) 58%, rgba(4,9,18,0) 82%),
+    radial-gradient(118px 77px at 50% 149px, rgba(4,9,18,.60), rgba(4,9,18,.24) 55%, rgba(4,9,18,0) 78%),
+    linear-gradient(180deg, rgba(6,12,24,.58) 0%, rgba(6,12,24,.26) 16%, rgba(6,12,24,.18) 30%, rgba(6,12,24,.45) 44%, rgba(8,16,32,.55) 56%, rgba(8,16,32,.64) 63%, rgba(8,16,32,.74) 70%, rgba(8,16,32,.80) 78%, rgba(9,18,36,.90) 100%);
+}
+.login > * { position: relative; z-index: 1; }
+.login h1 { text-shadow: 0 2px 12px rgba(0,0,0,.65); }
+.login .sub { text-shadow: 0 1px 9px rgba(0,0,0,.75); }
+.login .card { background: rgba(255,255,255,.97); }
 </style>
 </head>
 <body>
@@ -746,7 +770,7 @@ var raw, APP_VERSION, CONN_KEY, SESSION_KEY, clean, DEMO_KEY, storageOk, saved, 
 var init_config = __esm({
   "lyon-aim-app/js/config.js"() {
     raw = typeof window !== "undefined" && window.LYONAIM_ENV || {};
-    APP_VERSION = "60";
+    APP_VERSION = "61";
     CONN_KEY = "lyonaim.connection";
     SESSION_KEY = "lyonaim.session";
     clean = (v) => String(v == null ? "" : v).replace(/[^\x21-\x7E]/g, "");
@@ -5307,7 +5331,7 @@ function renderLogin() {
   const setup = store.needsAdminSetup;
   app.innerHTML = `
   <div class="login">
-    <div style="flex:1 1 auto">
+    <div style="flex:0 0 auto">
       ${crestSVG("login-crest")}
       <h1>Lyon Aim Academy</h1>
       <p class="sub">${setup ? "أول تشغيل — اعمل حساب المدير" : "تسجيل الدخول"}</p>
@@ -5419,7 +5443,7 @@ function renderError() {
   const app = qs("#app");
   app.innerHTML = `
   <div class="login">
-    <div style="flex:1 1 auto">
+    <div style="flex:0 0 auto">
       ${crestSVG("login-crest")}
       <h1>Lyon Aim Academy</h1>
       <p class="sub">تعذّر الوصول للبيانات</p>
