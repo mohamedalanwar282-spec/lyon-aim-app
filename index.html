@@ -655,9 +655,13 @@ ul { margin: 0; padding: 0; list-style: none; }
 .login .sub { text-shadow: 0 1px 9px rgba(0,0,0,.75); }
 .login .card { background: rgba(255,255,255,.97); }
 /* شاشة الدخول: كل حاجة في شاشة واحدة */
+/* أي فراغ خارج الشاشة يبقى كحلي مش أبيض (سفاري على الآيفون) */
+html, body { background-color: #0b1830; }
+.app-shell { background-color: var(--paper); }
 .login {
+  background-color: var(--navy-950);
   min-height: 100vh;
-  min-height: 100svh;
+  min-height: 100dvh;
   padding: calc(env(safe-area-inset-top) + clamp(6px, 3.4vh, 52px)) clamp(14px, 4vw, 22px) calc(env(safe-area-inset-bottom) + clamp(6px, 2.2vh, 20px));
   justify-content: space-evenly;
 }
