@@ -19,7 +19,7 @@ export function render(ctx) {
 
   const html = `
   <div class="card" style="display:flex;align-items:center;gap:13px">
-    <img class="logo-round" style="width:54px;height:54px" src="./assets/brand/logo.png" alt="Lyon Aim" />
+    <img class="logo-round" style="width:54px;height:54px" src="./assets/brand/logo-192.webp" alt="Lyon Aim" />
     <div style="flex:1">
       <div style="font-size:16px;font-weight:800">${settings.name || 'الإدارة'}</div>
       <div class="row-meta"><span>${ROLE_LABEL[settings.role]}</span><span>${settings.role === 'admin' ? 'كل الفروع' : s.branchName(settings.branchId)}</span></div>
