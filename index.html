@@ -920,7 +920,7 @@ var I = {
   star: '<path d="m12 3 2.7 5.7 6.3.9-4.6 4.4 1.1 6.2-5.5-3-5.5 3 1.1-6.2L3 9.6l6.3-.9z"/>'
 };
 var icon = (name, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name] || ""}</svg>`;
-var crestSVG = (cls = "crest") => `<img class="${cls}" src="./assets/brand/logo.png" alt="Lyon Aim Academy" />`;
+var crestSVG = (cls = "crest", small = false) => `<img class="${cls}" src="./assets/brand/${small ? "logo-192.webp" : "logo.png"}" alt="Lyon Aim Academy" />`;
 function driveImg(url, size = "w1200") {
   const u = String(url || "");
   if (!u) return "";
@@ -3300,7 +3300,7 @@ function render4(ctx2, route) {
   <div class="receipt-page">
     <div class="receipt-wrap">
       <div class="receipt-head">
-        ${crestSVG()}
+        ${crestSVG("crest", true)}
         <div style="flex:1">
           <div class="rh-name">Lyon Aim Academy</div>
           <div class="rh-sub">أكاديمية ليون إيم · كرة القدم</div>
@@ -3908,7 +3908,7 @@ function render8(ctx2) {
   }[settings.role];
   const html = `
   <div class="card" style="display:flex;align-items:center;gap:13px">
-    <img class="logo-round" style="width:54px;height:54px" src="./assets/brand/logo.png" alt="Lyon Aim" />
+    <img class="logo-round" style="width:54px;height:54px" src="./assets/brand/logo-192.webp" alt="Lyon Aim" />
     <div style="flex:1">
       <div style="font-size:16px;font-weight:800">${settings.name || "الإدارة"}</div>
       <div class="row-meta"><span>${ROLE_LABEL[settings.role]}</span><span>${s2.can("allBranches") ? "كل الفروع" : s2.branchName(settings.branchId)}</span></div>
@@ -5357,7 +5357,7 @@ function renderLogin() {
   app.innerHTML = `
   <div class="login">
     <div style="flex:0 0 auto">
-      ${crestSVG("login-crest")}
+      ${crestSVG("login-crest", true)}
       <h1>Lyon Aim Academy</h1>
       <p class="sub">${setup ? "أول تشغيل — اعمل حساب المدير" : "تسجيل الدخول"}</p>
       <form id="login-form" class="card" style="margin-top:18px;text-align:right">
@@ -5469,7 +5469,7 @@ function renderError() {
   app.innerHTML = `
   <div class="login">
     <div style="flex:0 0 auto">
-      ${crestSVG("login-crest")}
+      ${crestSVG("login-crest", true)}
       <h1>Lyon Aim Academy</h1>
       <p class="sub">تعذّر الوصول للبيانات</p>
       <div class="card" style="margin-top:18px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#fff">
