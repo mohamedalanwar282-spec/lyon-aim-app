@@ -243,6 +243,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .branch-head:first-child{margin-top:0}
 .hint{font-size:11px;color:var(--muted-2);line-height:1.5}
 .confirm{background:rgba(195,159,81,.08);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
+.quick .btn{min-height:40px;font-size:12.5px}
 
 </style>
 </head>
@@ -589,7 +591,8 @@ function save() {
 }
 function normalizeRole(raw) {
   const v = String(raw || "").trim().toLowerCase();
-  if (v === "admin" || v === "manager" || v === "branch_manager" || v === "branch_admin" || v === "area_manager") return "admin";
+  if (v === "branch_manager") return "branch";
+  if (v === "admin" || v === "manager" || v === "branch_admin" || v === "area_manager") return "admin";
   if (v === "player") return "player";
   return "coach";
 }
@@ -603,6 +606,7 @@ var store = {
         name: u.name || u.full_name || "مستخدم",
         role: normalizeRole(u.role),
         branchId: u.branch_id || u.branchId || null,
+        branchIds: u.branch_ids && u.branch_ids.length ? u.branch_ids : u.branch_id || u.branchId ? [u.branch_id || u.branchId] : [],
         playerId: u.player_id || u.playerId || null,
         remote: true
       };
@@ -755,6 +759,12 @@ var TABS = {
     { id: "attendance", label: "الحضور", icon: ICONS.check },
     { id: "ratings", label: "التقييمات", icon: ICONS.star }
   ],
+  branch: [
+    { id: "branches", label: "الفروع", icon: ICONS.branch },
+    { id: "players", label: "اللاعبون", icon: ICONS.players },
+    { id: "attendance", label: "الحضور", icon: ICONS.check },
+    { id: "ratings", label: "التقييمات", icon: ICONS.star }
+  ],
   player: [
     { id: "me", label: "حسابي", icon: ICONS.me },
     { id: "my-ratings", label: "تقييمي", icon: ICONS.star }
@@ -784,7 +794,7 @@ function crest() {
   return `<img class="crest" src="${window.__CREST__ || ""}" alt="Lyon Aim" />`;
 }
 function header(screen, user) {
-  const roleLabel = user.role === "admin" ? "إدارة الأكاديمية · مدير النظام" : user.role === "coach" ? "لوحة المدرب" : "حساب اللاعب";
+  const roleLabel = user.role === "admin" ? "إدارة الأكاديمية · مدير النظام" : user.role === "branch" ? "مدير فرع" : user.role === "coach" ? "لوحة المدرب" : "حساب اللاعب";
   return `<header class="appbar"><div class="appbar-in">
     ${crest()}
     <div class="appbar-title">
@@ -880,7 +890,8 @@ function registerView() {
   </div>`;
 }
 function branchesView(user) {
-  const cards = db.branches.map((b) => {
+  const list = user.role === "branch" ? db.branches.filter((b) => (user.branchIds || []).includes(b.id)) : db.branches;
+  const cards = list.map((b) => {
     const groups = db.groups.filter((g) => g.branchId === b.id);
     const players = db.players.filter((p) => p.branchId === b.id && p.status !== "pending");
     return `<div class="card" data-branch="${b.id}" style="cursor:pointer">
@@ -894,8 +905,11 @@ function branchesView(user) {
     </div>`;
   }).join("");
   return `<div class="wrap">
-    ${user.remote && user.role === "admin" ? `<button class="btn btn--ghost btn--block" data-nav="coaches" style="margin:4px 0 2px">المدربين</button>` : ""}
-    <div class="section-title">الفروع (${num(db.branches.length)})</div>
+    ${user.remote && (user.role === "admin" || user.role === "branch") ? `<div class="quick">
+      <button class="btn btn--ghost btn--sm" data-nav="coaches">المدربين</button>
+      ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-nav="managers">مديرين الفروع</button>` : ""}
+    </div>` : ""}
+    <div class="section-title">الفروع (${num(list.length)})</div>
     ${cards}
 
   </div>`;
@@ -939,7 +953,8 @@ function branchDetailView(branchId, user) {
 function playersView(user) {
   const branchId = ui.branchId;
   const q = (ui.q || "").trim();
-  let list = db.players.filter((p) => (!branchId || p.branchId === branchId) && (!q || p.name.includes(q)));
+  const mine = user.role === "branch" ? user.branchIds || [] : null;
+  let list = db.players.filter((p) => (!mine || mine.includes(p.branchId)) && (!branchId || p.branchId === branchId) && (!q || p.name.includes(q)));
   if (user.role === "coach") {
     const myGroups2 = db.groups.filter((g) => (g.coachIds || []).includes(user.id) || g.coachId === user.id).map((g) => g.id);
     list = list.filter((p) => myGroups2.includes(p.groupId));
@@ -966,7 +981,7 @@ function playersView(user) {
       </select>
       <input class="input" id="filter-q" placeholder="بحث بالاسم" value="${esc(q)}" />
     </div>
-    ${user.remote && user.role === "admin" ? `<button class="btn btn--ghost btn--block" id="open-requests" style="margin-bottom:10px">طلبات التسجيل</button>` : ""}
+    ${user.remote && (user.role === "admin" || user.role === "branch") ? `<button class="btn btn--ghost btn--block" id="open-requests" style="margin-bottom:10px">طلبات التسجيل</button>` : ""}
     ${unassigned.length ? `<div class="card card--flat" style="margin-bottom:10px">
       <div class="card-title" style="font-size:13.5px">من غير مجموعة (${num(unassigned.length)})</div>
       <p class="note" style="margin-top:4px">الفرع مش فيه مجموعة للمواليد بتاعتهم، فمش ظاهرين في الحضور ولا التقييمات.</p>
@@ -1054,7 +1069,12 @@ function render() {
   const route = parseHash();
   const role = TABS[user.role] ? user.role : "coach";
   const allowed = TABS[role].map((t) => t.id);
-  const EXTRA = { admin: ["groups", "new-player", "requests", "coaches", "coach"], coach: [], player: [] };
+  const EXTRA = {
+    admin: ["groups", "new-player", "requests", "coaches", "coach", "managers", "manager"],
+    branch: ["groups", "requests", "coaches", "coach"],
+    coach: [],
+    player: []
+  };
   const permitted = allowed.concat(EXTRA[role] || []);
   const fallback = allowed.filter((id) => screens[id])[0] || Object.keys(screens)[0] || "";
   const name = route.name && permitted.includes(route.name) && screens[route.name] ? route.name : fallback;
@@ -1230,6 +1250,7 @@ var SKILLS = [
 function myGroups(user) {
   if (user.role === "admin") return db.groups;
   if (user.role === "coach") return db.groups.filter((g) => (g.coachIds || []).includes(user.id) || g.coachId === user.id);
+  if (user.role === "branch") return db.groups.filter((g) => (user.branchIds || []).includes(g.branchId));
   return db.groups.filter((g) => g.id === user.groupId);
 }
 function branchesOf(groups) {
@@ -2110,10 +2131,11 @@ var coachScreen = {
     if (id && !c) {
       return { title: "مدرب", html: `<div class="wrap"><button class="btn btn--ghost btn--sm" data-nav="coaches" style="margin-bottom:10px">→ المدربين</button><div class="empty">المدرب مش موجود</div></div>` };
     }
-    const branchId = ui.coachBranch || c && c.branch_id || (db.branches[0] || {}).id || "";
+    const visibleBranches = user.role === "branch" ? db.branches.filter((x) => (user.branchIds || []).includes(x.id)) : db.branches;
+    const branchId = ui.coachBranch || c && c.branch_id || (visibleBranches[0] || {}).id || "";
     const owned = new Set(c ? coachGroupsOf(c.id).map((g) => String(g.id)) : []);
-    const branchOpts = db.branches.map((b) => `<option value="${b.id}" ${b.id === branchId ? "selected" : ""}>${esc(b.name)}</option>`).join("");
-    const byBranch = db.branches.map((b) => ({ b, list: db.groups.filter((g) => g.branchId === b.id) })).filter((x) => x.list.length);
+    const branchOpts = visibleBranches.map((b) => `<option value="${b.id}" ${b.id === branchId ? "selected" : ""}>${esc(b.name)}</option>`).join("");
+    const byBranch = visibleBranches.map((b) => ({ b, list: db.groups.filter((g) => g.branchId === b.id) })).filter((x) => x.list.length);
     const groupBoxes = byBranch.length ? byBranch.map(({ b, list }) => `<div class="branch-head">
             <span>${esc(b.name)}</span>
             <button type="button" class="mini" data-all="${esc(b.id)}">تحديد الكل</button>
@@ -2271,6 +2293,192 @@ var coachScreen = {
     };
   }
 };
+var managerBranchesOf = (u) => u.branch_ids && u.branch_ids.length ? u.branch_ids : u.branch_id ? [u.branch_id] : [];
+var managersScreen = {
+  render(route, user) {
+    if (!db.usersLoaded) {
+      db.usersLoaded = true;
+      api.listUsers().then((list) => {
+        db.remoteUsers = list || [];
+        render();
+      }).catch((err) => {
+        db.usersLoaded = false;
+        toast(err && err.message || "تعذّر تحميل مديرين الفروع", "bad");
+      });
+    }
+    const managers = (db.remoteUsers || []).filter((u) => normalizeRole(u.role) === "branch").sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
+    const card = (m) => {
+      const names = managerBranchesOf(m).map((id) => store.branchName(id)).join(" · ") || "—";
+      return `<div class="card" data-manager="${esc(m.id)}" style="cursor:pointer">
+        <div class="card-head">
+          <div style="min-width:0">
+            <div class="card-title">${esc(m.name)}</div>
+            <div class="card-sub" dir="ltr" style="text-align:right">${esc(m.phone || "")}</div>
+          </div>
+          <span class="pill ${m.active === false ? "pill--bad" : "pill--ok"}">${m.active === false ? "موقوف" : "مفعّل"}</span>
+        </div>
+        <div class="row-meta" style="margin-top:6px">${esc(names)}</div>
+      </div>`;
+    };
+    const html = `<div class="wrap">
+      <button class="btn btn--ghost btn--sm" data-nav="branches" style="margin-bottom:10px">→ الفروع</button>
+      <button class="btn btn--gold btn--block" id="add-manager" style="margin-bottom:10px">+ إضافة مدير فرع</button>
+      <div class="section-title">مديرين الفروع (${num(managers.length)})</div>
+      ${managers.length ? managers.map(card).join("") : `<div class="empty">${db.usersLoaded ? "مفيش مديرين فروع لسه" : "بيتم التحميل…"}</div>`}
+    </div>`;
+    return {
+      title: "مديرين الفروع",
+      html,
+      mount() {
+        const add = document.getElementById("add-manager");
+        if (add) add.onclick = () => go("manager/new");
+        document.querySelectorAll("[data-manager]").forEach((c) => {
+          c.onclick = () => go("manager/" + c.dataset.manager);
+        });
+      }
+    };
+  }
+};
+var managerScreen = {
+  render(route, user) {
+    const id = route.param && route.param !== "new" ? String(route.param) : "";
+    if (!db.usersLoaded) {
+      db.usersLoaded = true;
+      api.listUsers().then((list) => {
+        db.remoteUsers = list || [];
+        render();
+      }).catch((err) => {
+        db.usersLoaded = false;
+        toast(err && err.message || "تعذّر تحميل مديرين الفروع", "bad");
+      });
+    }
+    const m = id ? (db.remoteUsers || []).find((u) => String(u.id) === id) : null;
+    if (id && !m && !(db.remoteUsers || []).length) {
+      return { title: "مدير فرع", html: `<div class="wrap"><div class="empty">بيتم التحميل…</div></div>` };
+    }
+    if (id && !m) {
+      return { title: "مدير فرع", html: `<div class="wrap"><button class="btn btn--ghost btn--sm" data-nav="managers" style="margin-bottom:10px">→ مديرين الفروع</button><div class="empty">مدير الفرع مش موجود</div></div>` };
+    }
+    const picked = new Set((m ? managerBranchesOf(m) : []).map(String));
+    const boxes = db.branches.map((b) => `<label class="checkrow">
+        <input type="checkbox" data-bid="${esc(b.id)}" ${picked.has(String(b.id)) ? "checked" : ""} />
+        <span>${esc(b.name)}</span>
+      </label>`).join("");
+    const html = `<div class="wrap">
+      <button class="btn btn--ghost btn--sm" data-nav="managers" style="margin-bottom:10px">→ مديرين الفروع</button>
+      <div class="card">
+        <div class="card-title">${id ? "تعديل مدير فرع" : "إضافة مدير فرع"}</div>
+        <form id="manager-form" style="margin-top:10px">
+          <div class="field"><label>الاسم</label><input class="input" name="name" required value="${esc(m ? m.name : "")}" placeholder="اسم مدير الفرع" /></div>
+          <div class="field"><label>الموبايل</label><input class="input" name="phone" type="tel" inputmode="tel" required value="${esc(m ? m.phone : "")}" placeholder="01xxxxxxxxx" dir="ltr" /></div>
+          <div class="field"><label>الرقم السري${id ? " (اختياري)" : ""}</label><input class="input" name="password" type="password" inputmode="numeric" ${id ? "" : "required"} placeholder="${id ? "سيبها فاضية لو مش عايز تغيّرها" : "4 أرقام على الأقل"}" /></div>
+          <div id="manager-error" class="lg-error hidden" style="margin:2px 0 10px"></div>
+          <button class="btn btn--gold btn--block" type="submit" id="manager-save">${id ? "حفظ التعديلات" : "إضافة مدير الفرع"}</button>
+        </form>
+        ${id ? `<button class="btn btn--ghost btn--block" id="manager-toggle" style="margin-top:10px">${m.active === false ? "تفعيل الحساب" : "إيقاف الحساب"}</button>` : ""}
+      </div>
+      <div class="card">
+        <div class="branch-head">
+          <span>فروع مدير الفرع</span>
+          <button type="button" class="mini" id="all-branches">تحديد الكل</button>
+        </div>
+        <p class="note" style="margin:2px 0 8px">علّم الفروع اللي هو مسؤول عنها، وممكن يكون أكتر من فرع.</p>
+        ${boxes}
+      </div>
+    </div>`;
+    return {
+      title: id ? "تعديل مدير فرع" : "إضافة مدير فرع",
+      html,
+      mount() {
+        const form = document.getElementById("manager-form");
+        const errEl = document.getElementById("manager-error");
+        const showErr = (msg) => {
+          if (errEl) {
+            errEl.textContent = msg;
+            errEl.classList.remove("hidden");
+          }
+        };
+        const boxesOf = () => [...document.querySelectorAll("[data-bid]")];
+        const allBtn = document.getElementById("all-branches");
+        const syncAll = () => {
+          if (!allBtn) return;
+          const list = boxesOf();
+          const on = list.length > 0 && list.every((x) => x.checked);
+          allBtn.textContent = on ? "إلغاء الكل" : "تحديد الكل";
+        };
+        if (allBtn) {
+          allBtn.onclick = () => {
+            const list = boxesOf();
+            const on = list.length > 0 && list.every((x) => x.checked);
+            list.forEach((x) => {
+              x.checked = !on;
+            });
+            syncAll();
+          };
+        }
+        boxesOf().forEach((x) => {
+          x.onchange = syncAll;
+        });
+        syncAll();
+        const tg = document.getElementById("manager-toggle");
+        if (tg) {
+          tg.onclick = async () => {
+            tg.disabled = true;
+            try {
+              await api.setUserActive(m.id, m.active === false);
+              db.usersLoaded = false;
+              toast(m.active === false ? "تم تفعيل الحساب ✓" : "تم إيقاف الحساب ✓", "ok");
+              go("managers");
+            } catch (err) {
+              showErr(err && err.message || "تعذّر تغيير حالة الحساب");
+              tg.disabled = false;
+            }
+          };
+        }
+        if (form) form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const d = Object.fromEntries(new FormData(form));
+          const btn = document.getElementById("manager-save");
+          if (errEl) {
+            errEl.textContent = "";
+            errEl.classList.add("hidden");
+          }
+          const branchIds = boxesOf().filter((x) => x.checked).map((x) => x.dataset.bid);
+          if (!branchIds.length) {
+            showErr("اختار فرع واحد على الأقل");
+            return;
+          }
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = "بيتم الحفظ…";
+          }
+          try {
+            const payload = {
+              name: String(d.name || "").trim(),
+              phone: String(d.phone || "").trim(),
+              role: "branch_manager",
+              branch_ids: branchIds,
+              branch_id: branchIds[0]
+            };
+            if (id) payload.id = id;
+            if (String(d.password || "")) payload.password = String(d.password);
+            await api.saveUser(payload);
+            db.usersLoaded = false;
+            await refreshRemote();
+            toast(id ? "تم حفظ مدير الفرع ✓" : "تمت إضافة مدير الفرع ✓", "ok");
+            go("managers");
+          } catch (err) {
+            showErr(err && err.message || "تعذّر الحفظ — جرّب تاني");
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = id ? "حفظ التعديلات" : "إضافة مدير الفرع";
+            }
+          }
+        });
+      }
+    };
+  }
+};
 registerScreens({
   branches: branchesScreen,
   groups: groupScreen,
@@ -2279,6 +2487,8 @@ registerScreens({
   requests: requestsScreen,
   coaches: coachesScreen,
   coach: coachScreen,
+  managers: managersScreen,
+  manager: managerScreen,
   attendance,
   ratings,
   me,
