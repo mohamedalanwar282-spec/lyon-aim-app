@@ -420,12 +420,13 @@ var api = {
   rejectRegistration: (payload) => call("rejectRegistration", payload)
 };
 function mapBootstrap(d) {
-  const branches = (d.branches || []).map((b) => ({ id: b.id, name: b.name, short: b.short || b.name, days: "" }));
+  const branches = (d.branches || []).map((b) => ({ id: b.id, name: b.name, short: b.short || b.name, days: b.days || "" }));
   const groups = (d.groups || []).map((g) => ({
     id: g.id,
     name: g.name,
     branchId: g.branch_id,
-    coachId: null,
+    coachId: (g.coaches || [])[0] || null,
+    coachIds: g.coaches || [],
     coachName: g.coach || "",
     days: g.days || ""
   }));
@@ -529,6 +530,12 @@ function save() {
     return false;
   }
 }
+function normalizeRole(raw) {
+  const v = String(raw || "").trim().toLowerCase();
+  if (v === "admin" || v === "manager" || v === "branch_manager" || v === "branch_admin" || v === "area_manager") return "admin";
+  if (v === "player") return "player";
+  return "coach";
+}
 var store = {
   get user() {
     const remote = getSession();
@@ -537,7 +544,7 @@ var store = {
       return {
         id: u.id || "me",
         name: u.name || u.full_name || "\u0645\u0633\u062A\u062E\u062F\u0645",
-        role: u.role || "coach",
+        role: normalizeRole(u.role),
         branchId: u.branch_id || u.branchId || null,
         playerId: u.player_id || u.playerId || null,
         remote: true
@@ -837,7 +844,7 @@ function playersView(user) {
   const q = (ui.q || "").trim();
   let list = db.players.filter((p) => (!branchId || p.branchId === branchId) && (!q || p.name.includes(q)));
   if (user.role === "coach") {
-    const myGroups2 = db.groups.filter((g) => g.coachId === user.id).map((g) => g.id);
+    const myGroups2 = db.groups.filter((g) => (g.coachIds || []).includes(user.id) || g.coachId === user.id).map((g) => g.id);
     list = list.filter((p) => myGroups2.includes(p.groupId));
   }
   const pending = list.filter((p) => p.status === "pending");
@@ -937,12 +944,20 @@ function render() {
     return;
   }
   const route = parseHash();
-  const allowed = (TABS[user.role] || []).map((t) => t.id);
-  let name = route.name || allowed[0];
-  if (!allowed.includes(name) && !screens[name]) name = allowed[0];
-  const view = (screens[name] || screens[allowed[0]]).render(route, user);
+  const role = TABS[user.role] ? user.role : "coach";
+  const allowed = TABS[role].map((t) => t.id);
+  const EXTRA = { admin: ["groups", "new-player", "requests"], coach: ["groups", "new-player"], player: [] };
+  const permitted = allowed.concat(EXTRA[role] || []);
+  const fallback = allowed.filter((id) => screens[id])[0] || Object.keys(screens)[0] || "";
+  const name = route.name && permitted.includes(route.name) && screens[route.name] ? route.name : fallback;
+  const screen = screens[name] || screens[fallback];
+  if (!screen) {
+    app.innerHTML = header({ title: "\u0627\u0644\u062A\u0637\u0628\u064A\u0642" }, user) + `<main style="padding-top:12px"><div class="wrap"><div class="empty">\u0645\u0641\u064A\u0634 \u0634\u0627\u0634\u0629 \u0645\u062A\u0627\u062D\u0629 \u0644\u0644\u062D\u0633\u0627\u0628 \u062F\u0647. \u0643\u0644\u0651\u0645 \u0627\u0644\u0625\u062F\u0627\u0631\u0629.</div></div></main>`;
+    return;
+  }
+  const view = screen.render(route, user);
   const ribbon = user.remote ? "" : `<div style="max-width:520px;margin:0 auto;padding:8px 14px 0"><div class="pill pill--gold" style="width:100%;justify-content:center;font-weight:800">\u0648\u0636\u0639 \u062A\u062C\u0631\u064A\u0628\u064A \u2014 \u0628\u064A\u0627\u0646\u0627\u062A \u0648\u0647\u0645\u064A\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632\u060C \u0645\u0634 \u0645\u0646 \u0627\u0644\u0634\u064A\u062A</div></div>`;
-  app.innerHTML = header(view, user) + ribbon + `<main style="padding-top:12px">${view.html}${aimFoot()}</main>` + tabbar(user.role, name);
+  app.innerHTML = header(view, user) + ribbon + `<main style="padding-top:12px">${view.html}${aimFoot()}</main>` + tabbar(role, name);
   const lo = document.getElementById("logout");
   if (lo) lo.onclick = () => {
     store.logout();
@@ -1091,7 +1106,7 @@ var SKILLS = [
 ];
 function myGroups(user) {
   if (user.role === "admin") return db.groups;
-  if (user.role === "coach") return db.groups.filter((g) => g.coachId === user.id);
+  if (user.role === "coach") return db.groups.filter((g) => (g.coachIds || []).includes(user.id) || g.coachId === user.id);
   return db.groups.filter((g) => g.id === user.groupId);
 }
 function groupPicker(user, current) {
