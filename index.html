@@ -232,6 +232,18 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .datefield--sm{min-height:46px;padding:0 11px;gap:6px}
 .datefield--sm .datefield-val{font-size:13.5px}
 
+/* ---------- coach group checkboxes ---------- */
+.checkrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);
+  background:var(--panel-3);border:1px solid rgba(255,255,255,.08);margin-bottom:8px;cursor:pointer}
+.checkrow input{width:20px;height:20px;accent-color:var(--gold-500);flex:0 0 auto;margin:0}
+.checkrow span{font-size:13.5px;font-weight:700}
+.branch-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:11.5px;font-weight:800;color:#C9B583;margin:12px 2px 6px;letter-spacing:.02em}
+.mini{background:none;border:0;padding:2px 4px;color:var(--gold-300);font-size:11px;font-weight:800;cursor:pointer}
+.branch-head:first-child{margin-top:0}
+.hint{font-size:11px;color:var(--muted-2);line-height:1.5}
+.confirm{background:rgba(195,159,81,.08);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
+
 </style>
 </head>
 <body>
@@ -252,21 +264,21 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 <script type="module">
 // src/seed.js
 var BRANCHES = [
-  { id: "br-modern", name: "\u0645\u062F\u0631\u0633\u0629 \u0645\u0648\u062F\u0631\u0646", short: "\u0645\u0648\u062F\u0631\u0646", days: "\u0627\u0644\u0623\u062D\u062F \u0648\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621" },
-  { id: "br-future", name: "\u0645\u062F\u0631\u0633\u0629 \u0641\u064A\u0648\u062A\u0634\u0631 \u0628\u064A\u0648\u0646\u064A\u0631\u0632", short: "\u0641\u064A\u0648\u062A\u0634\u0631", days: "\u0627\u0644\u0633\u0628\u062A \u0648\u0627\u0644\u0627\u062B\u0646\u064A\u0646 \u0648\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621" },
-  { id: "br-insight", name: "\u0645\u062F\u0631\u0633\u0629 \u0627\u0646\u0633\u0627\u064A\u062A", short: "\u0627\u0646\u0633\u0627\u064A\u062A", days: "\u0627\u0644\u0633\u0628\u062A \u0648\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621" },
-  { id: "br-october", name: "\u0646\u0627\u062F\u064A \u0623\u0643\u062A\u0648\u0628\u0631 (\u0662)", short: "\u0627\u0644\u0641\u0631\u062F\u0648\u0633", days: "\u0627\u0644\u0627\u062B\u0646\u064A\u0646 \u0648\u0627\u0644\u062E\u0645\u064A\u0633" },
-  { id: "br-pyramids", name: "\u0646\u0627\u062F\u064A \u0628\u064A\u0631\u0627\u0645\u064A\u062F\u0632 \u0628\u0627\u0631\u0643", short: "\u0628\u064A\u0631\u0627\u0645\u064A\u062F\u0632", days: "\u0627\u0644\u062E\u0645\u064A\u0633" }
+  { id: "br-modern", name: "مدرسة مودرن", short: "مودرن", days: "الأحد والثلاثاء" },
+  { id: "br-future", name: "مدرسة فيوتشر بيونيرز", short: "فيوتشر", days: "السبت والاثنين والأربعاء" },
+  { id: "br-insight", name: "مدرسة انسايت", short: "انسايت", days: "السبت والأربعاء" },
+  { id: "br-october", name: "نادي أكتوبر (٢)", short: "الفردوس", days: "الاثنين والخميس" },
+  { id: "br-pyramids", name: "نادي بيراميدز بارك", short: "بيراميدز", days: "الخميس" }
 ];
 var YEARS = [2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011];
 var COACHES = [
-  { id: "u-coach-1", name: "\u0643\u0627\u0628\u062A\u0646 \u0623\u062D\u0645\u062F", phone: "01011111111", password: "1234", role: "coach", branchId: "br-october" },
-  { id: "u-coach-2", name: "\u0643\u0627\u0628\u062A\u0646 \u0645\u0635\u0637\u0641\u0649", phone: "01022222222", password: "1234", role: "coach", branchId: "br-future" },
-  { id: "u-coach-3", name: "\u0643\u0627\u0628\u062A\u0646 \u0633\u0627\u0631\u0629", phone: "01033333333", password: "1234", role: "coach", branchId: "br-modern" }
+  { id: "u-coach-1", name: "كابتن أحمد", phone: "01011111111", password: "1234", role: "coach", branchId: "br-october" },
+  { id: "u-coach-2", name: "كابتن مصطفى", phone: "01022222222", password: "1234", role: "coach", branchId: "br-future" },
+  { id: "u-coach-3", name: "كابتن سارة", phone: "01033333333", password: "1234", role: "coach", branchId: "br-modern" }
 ];
-var ADMIN = { id: "u-admin", name: "\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0623\u0643\u0627\u062F\u064A\u0645\u064A\u0629", phone: "01000000000", password: "1234", role: "admin", branchId: null };
-var FIRST = ["\u064A\u0648\u0633\u0641", "\u0639\u0645\u0631", "\u0623\u062D\u0645\u062F", "\u0645\u0627\u0644\u0643", "\u062D\u0645\u0632\u0629", "\u0632\u064A\u0627\u062F", "\u0633\u064A\u0641", "\u0645\u0631\u0648\u0627\u0646", "\u0622\u062F\u0645", "\u0637\u0647", "\u062E\u0627\u0644\u062F", "\u0623\u0646\u0633", "\u0628\u0644\u0627\u0644", "\u064A\u0627\u0633\u064A\u0646", "\u0645\u0624\u0645\u0646", "\u0631\u0627\u0645\u064A", "\u0643\u0631\u064A\u0645", "\u0647\u0634\u0627\u0645", "\u0645\u0627\u0632\u0646", "\u0641\u0624\u0627\u062F", "\u0625\u064A\u0627\u062F", "\u062A\u064A\u0645", "\u0645\u0631\u064A\u0645", "\u062C\u0646\u0649", "\u0644\u064A\u0627\u0646", "\u062D\u0644\u0627", "\u0633\u0644\u0645\u0649", "\u0645\u0644\u0643", "\u0631\u064A\u062A\u0627\u0644", "\u062A\u0627\u0644\u0627", "\u0644\u0627\u0631\u0627", "\u064A\u0627\u0633\u0645\u064A\u0646", "\u0646\u0648\u0631", "\u0647\u0646\u0627", "\u0645\u064A"];
-var FAMILY = ["\u0639\u0628\u062F \u0627\u0644\u0631\u062D\u0645\u0646", "\u0627\u0644\u0634\u0631\u064A\u0641", "\u0645\u0635\u0637\u0641\u0649", "\u062D\u0633\u0646", "\u0625\u0628\u0631\u0627\u0647\u064A\u0645", "\u0633\u0627\u0645\u064A", "\u0641\u062A\u062D\u064A", "\u0639\u0627\u062F\u0644", "\u0631\u0645\u0636\u0627\u0646", "\u0627\u0644\u062C\u0646\u062F\u064A", "\u0634\u0639\u0628\u0627\u0646", "\u0627\u0644\u0642\u0627\u0636\u064A", "\u0645\u0646\u0635\u0648\u0631", "\u0639\u0628\u062F \u0627\u0644\u0644\u0647", "\u0635\u0628\u0631\u064A", "\u063A\u0627\u0646\u0645", "\u0627\u0644\u0634\u0627\u0645\u064A", "\u062A\u0648\u0641\u064A\u0642"];
+var ADMIN = { id: "u-admin", name: "إدارة الأكاديمية", phone: "01000000000", password: "1234", role: "admin", branchId: null };
+var FIRST = ["يوسف", "عمر", "أحمد", "مالك", "حمزة", "زياد", "سيف", "مروان", "آدم", "طه", "خالد", "أنس", "بلال", "ياسين", "مؤمن", "رامي", "كريم", "هشام", "مازن", "فؤاد", "إياد", "تيم", "مريم", "جنى", "ليان", "حلا", "سلمى", "ملك", "ريتال", "تالا", "لارا", "ياسمين", "نور", "هنا", "مي"];
+var FAMILY = ["عبد الرحمن", "الشريف", "مصطفى", "حسن", "إبراهيم", "سامي", "فتحي", "عادل", "رمضان", "الجندي", "شعبان", "القاضي", "منصور", "عبد الله", "صبري", "غانم", "الشامي", "توفيق"];
 var rnd = (seed) => () => {
   seed = seed + 1831565813 | 0;
   let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
@@ -278,15 +290,15 @@ function buildSeed() {
   const groups = [];
   BRANCHES.forEach((b) => {
     if (b.id === "br-pyramids") {
-      groups.push({ id: "g-pyr-prep", branchId: b.id, name: "\u0645\u0648\u0627\u0644\u064A\u062F 2018-2019 \u0627\u0644\u062A\u062C\u0647\u064A\u0632\u064A", coachId: "u-coach-2" });
-      [2017, 2016, 2015].forEach((y) => groups.push({ id: `g-pyr-${y}`, branchId: b.id, name: `\u0645\u0648\u0627\u0644\u064A\u062F ${y}`, coachId: "u-coach-2" }));
+      groups.push({ id: "g-pyr-prep", branchId: b.id, name: "مواليد 2018-2019 التجهيزي", coachId: "u-coach-2" });
+      [2017, 2016, 2015].forEach((y) => groups.push({ id: `g-pyr-${y}`, branchId: b.id, name: `مواليد ${y}`, coachId: "u-coach-2" }));
       return;
     }
     YEARS.forEach((y, i) => {
       const coachId = i % 3 === 0 ? "u-coach-1" : i % 3 === 1 ? "u-coach-2" : "u-coach-3";
-      groups.push({ id: `g-${b.id.slice(3)}-${y}`, branchId: b.id, name: `\u0645\u0648\u0627\u0644\u064A\u062F ${y}`, coachId });
+      groups.push({ id: `g-${b.id.slice(3)}-${y}`, branchId: b.id, name: `مواليد ${y}`, coachId });
     });
-    groups.push({ id: `g-${b.id.slice(3)}-girls`, branchId: b.id, name: "\u0628\u0646\u0627\u062A", coachId: "u-coach-3" });
+    groups.push({ id: `g-${b.id.slice(3)}-girls`, branchId: b.id, name: "بنات", coachId: "u-coach-3" });
   });
   const players = [];
   let n = 0;
@@ -340,14 +352,14 @@ function buildSeed() {
       shooting: Math.min(99, base - 4 + Math.round(r() * 10)),
       passing: Math.min(99, base + Math.round(r() * 6)),
       stamina: Math.min(99, base - 2 + Math.round(r() * 9)),
-      note: i % 3 === 0 ? "\u062A\u062D\u0633\u0646 \u0648\u0627\u0636\u062D \u0641\u064A \u0627\u0644\u062A\u0645\u0631\u064A\u0631\u060C \u0645\u062D\u062A\u0627\u062C \u0634\u063A\u0644 \u0639\u0644\u0649 \u0627\u0644\u062A\u0633\u062F\u064A\u062F \u0628\u0627\u0644\u0642\u062F\u0645 \u0627\u0644\u0636\u0639\u064A\u0641\u0629." : "",
+      note: i % 3 === 0 ? "تحسن واضح في التمرير، محتاج شغل على التسديد بالقدم الضعيفة." : "",
       by: "u-coach-1",
       at: "2026-11-28T20:00:00"
     });
   });
   const registrations = [
-    { id: "reg-demo-1", name: "\u064A\u0648\u0633\u0641 \u0623\u062D\u0645\u062F \u0639\u0628\u062F \u0627\u0644\u0631\u062D\u0645\u0646", birth_date: "2016-03-11", whatsapp: "01001234567", branch_id: BRANCHES[0].id, status: "pending", created_at: "2026-12-23T18:20:00" },
-    { id: "reg-demo-2", name: "\u0645\u0627\u0644\u0643 \u0639\u0645\u0631\u0648 \u0627\u0644\u0633\u064A\u062F", birth_date: "2017-09-02", whatsapp: "01112223334", branch_id: BRANCHES[1].id, status: "pending", created_at: "2026-12-24T10:05:00" }
+    { id: "reg-demo-1", name: "يوسف أحمد عبد الرحمن", birth_date: "2016-03-11", whatsapp: "01001234567", branch_id: BRANCHES[0].id, status: "pending", created_at: "2026-12-23T18:20:00" },
+    { id: "reg-demo-2", name: "مالك عمرو السيد", birth_date: "2017-09-02", whatsapp: "01112223334", branch_id: BRANCHES[1].id, status: "pending", created_at: "2026-12-24T10:05:00" }
   ];
   return {
     version: 2,
@@ -394,8 +406,8 @@ function sessionToken() {
 }
 function netErr(e) {
   const m = e && e.message || "";
-  if (/Failed to fetch|NetworkError|load failed|ERR_NETWORK/i.test(m)) return new Error("\u0645\u0641\u064A\u0634 \u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u2014 \u0627\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0648\u062C\u0631\u0628 \u062A\u0627\u0646\u064A");
-  return e instanceof Error ? e : new Error("\u062E\u0637\u0623 \u0641\u064A \u0627\u0644\u0627\u062A\u0635\u0627\u0644");
+  if (/Failed to fetch|NetworkError|load failed|ERR_NETWORK/i.test(m)) return new Error("مفيش اتصال بالسيرفر — اتأكد من الإنترنت وجرب تاني");
+  return e instanceof Error ? e : new Error("خطأ في الاتصال");
 }
 async function call(action, payload = {}, method = "POST") {
   try {
@@ -411,7 +423,7 @@ async function callInner(action, payload = {}, method = "POST") {
     const qs = new URLSearchParams({ action, session, ...payload });
     const res2 = await fetch(`${base}?${qs.toString()}`, { method: "GET" });
     const body2 = await res2.json();
-    if (!body2.ok) throw new Error(body2.error || "\u062E\u0637\u0623 \u0641\u064A \u0627\u0644\u0627\u062A\u0635\u0627\u0644");
+    if (!body2.ok) throw new Error(body2.error || "خطأ في الاتصال");
     return body2.data;
   }
   const res = await fetch(base, {
@@ -420,7 +432,7 @@ async function callInner(action, payload = {}, method = "POST") {
     body: JSON.stringify({ session, action, ...payload })
   });
   const body = await res.json();
-  if (!body.ok) throw new Error(body.error || "\u062E\u0637\u0623 \u0641\u064A \u0627\u0644\u0627\u062A\u0635\u0627\u0644");
+  if (!body.ok) throw new Error(body.error || "خطأ في الاتصال");
   return body.data;
 }
 var api = {
@@ -438,6 +450,11 @@ var api = {
   register: (payload) => call("register", payload),
   savePlayer: (player) => call("savePlayer", { player }),
   registrations: () => call("registrations", {}, "GET"),
+  listUsers: () => call("listUsers", {}, "GET"),
+  saveUser: (user) => call("saveUser", { user }),
+  setUserActive: (id, active) => call("setUserActive", { id, active }),
+  groups: () => call("groups", {}, "GET"),
+  saveGroup: (group) => call("saveGroup", { group }),
   acceptRegistration: (payload) => call("acceptRegistration", payload),
   rejectRegistration: (payload) => call("rejectRegistration", payload)
 };
@@ -450,7 +467,8 @@ function mapBootstrap(d) {
     coachId: (g.coaches || [])[0] || null,
     coachIds: g.coaches || [],
     coachName: g.coach || "",
-    days: g.days || ""
+    days: g.days || "",
+    note: g.note || ""
   }));
   const players = (d.players || []).map((p) => ({
     id: p.id,
@@ -500,7 +518,7 @@ var todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 var monthKey = () => todayISO().slice(0, 7);
-var AR_MONTHS = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
+var AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 var monthLabel = (m) => {
   const [y, mm] = String(m).split("-");
   return `${AR_MONTHS[Number(mm) - 1] || mm} ${y}`;
@@ -511,7 +529,7 @@ var fmtDate = (iso) => {
 };
 var initials = (name) => String(name || "?").trim().split(/\s+/)[0][0] || "?";
 var num = (n) => Number(n || 0).toLocaleString("en-US");
-var AR_DAYS = ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"];
+var AR_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 var dayName = (iso) => {
   const d = /* @__PURE__ */ new Date(String(iso).slice(0, 10) + "T12:00:00");
   return AR_DAYS[d.getDay()];
@@ -565,7 +583,7 @@ function save() {
     localStorage.setItem(KEY, JSON.stringify(db));
     return true;
   } catch (e) {
-    toast("\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062D\u0641\u0638 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632", "bad");
+    toast("تعذّر الحفظ على هذا الجهاز", "bad");
     return false;
   }
 }
@@ -582,7 +600,7 @@ var store = {
       const u = remote.user;
       return {
         id: u.id || "me",
-        name: u.name || u.full_name || "\u0645\u0633\u062A\u062E\u062F\u0645",
+        name: u.name || u.full_name || "مستخدم",
         role: normalizeRole(u.role),
         branchId: u.branch_id || u.branchId || null,
         playerId: u.player_id || u.playerId || null,
@@ -616,7 +634,7 @@ var store = {
     setSession(null);
   },
   branch: (id) => db.branches.find((b) => b.id === id) || null,
-  branchName: (id) => (db.branches.find((b) => b.id === id) || {}).short || "\u2014",
+  branchName: (id) => (db.branches.find((b) => b.id === id) || {}).short || "—",
   group: (id) => db.groups.find((g) => g.id === id) || null,
   coach: (id) => db.users.find((u) => u.id === id) || null,
   groupsFor(branchId) {
@@ -668,8 +686,8 @@ function deriveGroups() {
     const list = byBranch[p.branchId] || [];
     let hit = null;
     if (/^\d{4}$/.test(year)) {
-      const exact = new RegExp("^\u0645\u0648\u0627\u0644\u064A\u062F\\s*" + year + "\\s*$");
-      const prefix = new RegExp("^\u0645\u0648\u0627\u0644\u064A\u062F\\s*" + year + "(?!\\d)");
+      const exact = new RegExp("^مواليد\\s*" + year + "\\s*$");
+      const prefix = new RegExp("^مواليد\\s*" + year + "(?!\\d)");
       hit = list.filter((g) => exact.test(String(g.name).trim()))[0] || list.filter((g) => prefix.test(String(g.name).trim()))[0] || list.filter((g) => String(g.name).indexOf(year) >= 0)[0];
     }
     if (hit) {
@@ -728,19 +746,18 @@ var ICONS = {
 };
 var TABS = {
   admin: [
-    { id: "branches", label: "\u0627\u0644\u0641\u0631\u0648\u0639", icon: ICONS.branch },
-    { id: "players", label: "\u0627\u0644\u0644\u0627\u0639\u0628\u0648\u0646", icon: ICONS.players },
-    { id: "attendance", label: "\u0627\u0644\u062D\u0636\u0648\u0631", icon: ICONS.check },
-    { id: "ratings", label: "\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A", icon: ICONS.star }
+    { id: "branches", label: "الفروع", icon: ICONS.branch },
+    { id: "players", label: "اللاعبون", icon: ICONS.players },
+    { id: "attendance", label: "الحضور", icon: ICONS.check },
+    { id: "ratings", label: "التقييمات", icon: ICONS.star }
   ],
   coach: [
-    { id: "attendance", label: "\u0627\u0644\u062D\u0636\u0648\u0631", icon: ICONS.check },
-    { id: "ratings", label: "\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A", icon: ICONS.star },
-    { id: "players", label: "\u0627\u0644\u0644\u0627\u0639\u0628\u0648\u0646", icon: ICONS.players }
+    { id: "attendance", label: "الحضور", icon: ICONS.check },
+    { id: "ratings", label: "التقييمات", icon: ICONS.star }
   ],
   player: [
-    { id: "me", label: "\u062D\u0633\u0627\u0628\u064A", icon: ICONS.me },
-    { id: "my-ratings", label: "\u062A\u0642\u064A\u064A\u0645\u064A", icon: ICONS.star }
+    { id: "me", label: "حسابي", icon: ICONS.me },
+    { id: "my-ratings", label: "تقييمي", icon: ICONS.star }
   ]
 };
 var ui = { groupId: "", date: "", branchId: "", attBranchId: "", ratingMonth: monthKey() };
@@ -767,7 +784,7 @@ function crest() {
   return `<img class="crest" src="${window.__CREST__ || ""}" alt="Lyon Aim" />`;
 }
 function header(screen, user) {
-  const roleLabel = user.role === "admin" ? "\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0623\u0643\u0627\u062F\u064A\u0645\u064A\u0629 \xB7 \u0645\u062F\u064A\u0631 \u0627\u0644\u0646\u0638\u0627\u0645" : user.role === "coach" ? "\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u062F\u0631\u0628" : "\u062D\u0633\u0627\u0628 \u0627\u0644\u0644\u0627\u0639\u0628";
+  const roleLabel = user.role === "admin" ? "إدارة الأكاديمية · مدير النظام" : user.role === "coach" ? "لوحة المدرب" : "حساب اللاعب";
   return `<header class="appbar"><div class="appbar-in">
     ${crest()}
     <div class="appbar-title">
@@ -775,7 +792,7 @@ function header(screen, user) {
       <div class="appbar-name">${esc(screen.title)}</div>
       <div class="appbar-sub">${esc(roleLabel)}</div>
     </div>
-    <button class="iconbtn" id="logout" aria-label="\u062E\u0631\u0648\u062C">\u062E\u0631\u0648\u062C</button>
+    <button class="iconbtn" id="logout" aria-label="خروج">خروج</button>
   </div></header>`;
 }
 function aimFoot() {
@@ -802,27 +819,27 @@ function loginView() {
     <div class="lg-top">
       <img class="lg-crest" src="${window.__CREST__ || ""}" alt="Lyon Aim" />
       <h1 class="lg-title">Lyon Aim Academy</h1>
-      <div class="lg-sub">\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644</div>
+      <div class="lg-sub">تسجيل الدخول</div>
     </div>
     <div class="lg-body">
       <form id="login-form" class="lg-card">
-        <label class="lg-label" for="lg-phone">\u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 <b>*</b></label>
+        <label class="lg-label" for="lg-phone">الموبايل <b>*</b></label>
         <input class="lg-input" id="lg-phone" name="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" required />
-        <div class="lg-hint">\u0627\u062F\u062E\u0644 \u0628\u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0627\u0644\u0644\u064A \u0633\u062C\u0644\u062A \u0628\u064A\u0647</div>
-        <label class="lg-label" for="lg-pass">\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A <b>*</b></label>
-        <input class="lg-input" id="lg-pass" name="password" type="password" inputmode="numeric" placeholder="4 \u0623\u0631\u0642\u0627\u0645 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644" required />
+        <div class="lg-hint">ادخل برقم الموبايل اللي سجلت بيه</div>
+        <label class="lg-label" for="lg-pass">الرقم السري <b>*</b></label>
+        <input class="lg-input" id="lg-pass" name="password" type="password" inputmode="numeric" placeholder="4 أرقام على الأقل" required />
         <div id="login-error" class="lg-error hidden"></div>
-        <button class="lg-gold" type="submit">\u062F\u062E\u0648\u0644</button>
+        <button class="lg-gold" type="submit">دخول</button>
       </form>
-      <div class="lg-note">\u0644\u0648 \u0646\u0633\u064A\u062A \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A\u060C \u0643\u0644\u0651\u0645 \u0645\u062F\u064A\u0631 \u0627\u0644\u0646\u0638\u0627\u0645.</div>
-      <button class="lg-outline" id="open-register">\u0633\u062C\u0651\u0644 \u0646\u0641\u0633\u0643 (\u0644\u0627\u0639\u0628 \u062C\u062F\u064A\u062F)</button>
-      <button class="lg-white" id="login-retry">\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629</button>
-      ${/[?&]demo=1/.test(location.search) ? `<button class="lg-demo" id="show-demo">\u0645\u0639\u0627\u064A\u0646\u0629 \u0628\u0628\u064A\u0627\u0646\u0627\u062A \u062A\u062C\u0631\u064A\u0628\u064A\u0629</button>
+      <div class="lg-note">لو نسيت الرقم السري، كلّم مدير النظام.</div>
+      <button class="lg-outline" id="open-register">سجّل نفسك (لاعب جديد)</button>
+      <button class="lg-white" id="login-retry">إعادة المحاولة</button>
+      ${/[?&]demo=1/.test(location.search) ? `<button class="lg-demo" id="show-demo">معاينة ببيانات تجريبية</button>
       <div id="demo-box" class="hidden">
         <div class="lg-demo-row">
-          <button data-demo="u-admin">\u0645\u062F\u064A\u0631</button>
-          <button data-demo="u-coach-1">\u0645\u062F\u0631\u0628</button>
-          <button data-demo="u-player-1">\u0644\u0627\u0639\u0628</button>
+          <button data-demo="u-admin">مدير</button>
+          <button data-demo="u-coach-1">مدرب</button>
+          <button data-demo="u-player-1">لاعب</button>
         </div>
       </div>` : ""}
     </div>
@@ -836,29 +853,29 @@ function registerView() {
       <img class="crest" src="${window.__CREST__ || ""}" alt="Lyon Aim" />
       <div class="appbar-title">
         <div class="appbar-eyebrow">LYON AIM ACADEMY</div>
-        <div class="appbar-name">\u062A\u0633\u062C\u064A\u0644 \u0644\u0627\u0639\u0628 \u062C\u062F\u064A\u062F</div>
-        <div class="appbar-sub">\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u062A\u0631\u0648\u062D \u0644\u0644\u0625\u062F\u0627\u0631\u0629 \u0644\u0644\u0645\u0648\u0627\u0641\u0642\u0629</div>
+        <div class="appbar-name">تسجيل لاعب جديد</div>
+        <div class="appbar-sub">البيانات تروح للإدارة للموافقة</div>
       </div>
     </div>
     <div class="card">
       <form id="reg-form">
-        <div class="field"><label>\u0627\u0633\u0645 \u0627\u0644\u0644\u0627\u0639\u0628</label><input class="input" name="name" required placeholder="\u0627\u0644\u0627\u0633\u0645 \u0628\u0627\u0644\u0643\u0627\u0645\u0644" /></div>
-        <div class="field"><label>\u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 (\u0648\u0644\u064A \u0627\u0644\u0623\u0645\u0631)</label><input class="input" name="phone" type="tel" inputmode="tel" required placeholder="01xxxxxxxxx" /></div>
+        <div class="field"><label>اسم اللاعب</label><input class="input" name="name" required placeholder="الاسم بالكامل" /></div>
+        <div class="field"><label>رقم الموبايل (ولي الأمر)</label><input class="input" name="phone" type="tel" inputmode="tel" required placeholder="01xxxxxxxxx" /></div>
         <div class="row2">
-          <div class="field"><label>\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u064A\u0644\u0627\u062F</label>
+          <div class="field"><label>تاريخ الميلاد</label>
             <label class="datefield datefield--sm">
-              <span class="datefield-val is-empty" id="bd-val">\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u062A\u0627\u0631\u064A\u062E</span>
+              <span class="datefield-val is-empty" id="bd-val">اختار التاريخ</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
-              <input type="date" id="reg-birth" name="birthDate" max="${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}" required aria-label="\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u064A\u0644\u0627\u062F" />
+              <input type="date" id="reg-birth" name="birthDate" max="${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}" required aria-label="تاريخ الميلاد" />
             </label>
           </div>
-          <div class="field"><label>\u0627\u0644\u0641\u0631\u0639</label><select class="select" name="branchId" id="reg-branch">${branchOpts}</select></div>
+          <div class="field"><label>الفرع</label><select class="select" name="branchId" id="reg-branch">${branchOpts}</select></div>
         </div>
-        <div class="field"><label>\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629</label><select class="select" name="groupId" id="reg-group"></select></div>
-        <button class="btn btn--gold btn--block" type="submit">\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628</button>
+        <div class="field"><label>المجموعة</label><select class="select" name="groupId" id="reg-group"></select></div>
+        <button class="btn btn--gold btn--block" type="submit">إرسال الطلب</button>
       </form>
     </div>
-    <button class="btn btn--ghost btn--block" id="back-login">\u0631\u062C\u0648\u0639</button>
+    <button class="btn btn--ghost btn--block" id="back-login">رجوع</button>
     ${aimFoot()}
   </div>`;
 }
@@ -870,50 +887,51 @@ function branchesView(user) {
       <div class="card-head">
         <div style="min-width:0">
           <div class="card-title">${esc(b.name)}</div>
-          <div class="card-sub">${esc(b.days || "")} \xB7 ${num(players.length)} \u0644\u0627\u0639\u0628</div>
+          <div class="card-sub">${esc(b.days || "")} · ${num(players.length)} لاعب</div>
         </div>
-        <span class="pill pill--gold">${num(groups.length)} \u0645\u062C\u0645\u0648\u0639\u0629</span>
+        <span class="pill pill--gold">${num(groups.length)} مجموعة</span>
       </div>
     </div>`;
   }).join("");
   return `<div class="wrap">
-    <div class="section-title">\u0627\u0644\u0641\u0631\u0648\u0639 (${num(db.branches.length)})</div>
+    ${user.remote && user.role === "admin" ? `<button class="btn btn--ghost btn--block" data-nav="coaches" style="margin:4px 0 2px">المدربين</button>` : ""}
+    <div class="section-title">الفروع (${num(db.branches.length)})</div>
     ${cards}
 
   </div>`;
 }
 function branchDetailView(branchId, user) {
   const b = store.branch(branchId);
-  if (!b) return `<div class="wrap"><div class="empty">\u0627\u0644\u0641\u0631\u0639 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F</div></div>`;
+  if (!b) return `<div class="wrap"><div class="empty">الفرع مش موجود</div></div>`;
   const groups = db.groups.filter((g) => g.branchId === branchId);
   const coaches = db.users.filter((u) => u.role === "coach");
   return `<div class="wrap">
-    <button class="btn btn--ghost btn--sm" data-nav="branches" style="margin-bottom:10px">\u2192 \u0643\u0644 \u0627\u0644\u0641\u0631\u0648\u0639</button>
+    <button class="btn btn--ghost btn--sm" data-nav="branches" style="margin-bottom:10px">→ كل الفروع</button>
     <div class="card">
       <div class="card-title">${esc(b.name)}</div>
       <div class="card-sub">${esc(b.days || "")}</div>
     </div>
-    <div class="section-title">\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A (${num(groups.length)})</div>
+    <div class="section-title">المجموعات (${num(groups.length)})</div>
     ${groups.map((g) => {
     const coach = store.coach(g.coachId);
     const count = db.players.filter((p) => p.groupId === g.id && p.status !== "pending").length;
     return `<div class="row">
         <div class="row-main">
           <div class="row-title">${esc(g.name)}</div>
-          <div class="row-meta">${coach ? esc(coach.name) : "\u0628\u062F\u0648\u0646 \u0645\u062F\u0631\u0628"} \xB7 ${num(count)} \u0644\u0627\u0639\u0628</div>
+          <div class="row-meta">${coach ? esc(coach.name) : "بدون مدرب"} · ${num(count)} لاعب</div>
         </div>
-        ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-edit-group="${g.id}">\u062A\u0639\u062F\u064A\u0644</button>` : ""}
+        ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-edit-group="${g.id}">تعديل</button>` : ""}
       </div>`;
   }).join("")}
     ${user.role === "admin" ? `<div class="card card--flat" style="margin-top:12px">
-      <div class="card-title" style="font-size:14px">\u0625\u0636\u0627\u0641\u0629 \u0645\u062C\u0645\u0648\u0639\u0629</div>
+      <div class="card-title" style="font-size:14px">إضافة مجموعة</div>
       <form id="group-form" data-branch="${branchId}" style="margin-top:8px">
-        <div class="field"><input class="input" name="name" placeholder="\u0627\u0633\u0645 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 (\u0645\u062B\u0627\u0644: \u0645\u0648\u0627\u0644\u064A\u062F 2016)" required /></div>
-        <div class="field"><label>\u0627\u0644\u0645\u062F\u0631\u0628</label><select class="select" name="coachId">
-          <option value="">\u0628\u062F\u0648\u0646 \u0645\u062F\u0631\u0628</option>
+        <div class="field"><input class="input" name="name" placeholder="اسم المجموعة (مثال: مواليد 2016)" required /></div>
+        <div class="field"><label>المدرب</label><select class="select" name="coachId">
+          <option value="">بدون مدرب</option>
           ${coaches.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}
         </select></div>
-        <button class="btn btn--gold btn--block" type="submit">\u0625\u0636\u0627\u0641\u0629</button>
+        <button class="btn btn--gold btn--block" type="submit">إضافة</button>
       </form>
     </div>` : ""}
   </div>`;
@@ -933,40 +951,40 @@ function playersView(user) {
     <span class="avatar">${esc(initials(p.name))}</span>
     <div class="row-main">
       <div class="row-title">${esc(p.name)}</div>
-      <div class="row-meta">${esc((store.branch(p.branchId) || {}).name || "")} \xB7 \u0645\u0648\u0627\u0644\u064A\u062F ${esc(p.birthYear)}</div>
+      <div class="row-meta">${esc((store.branch(p.branchId) || {}).name || "")} · مواليد ${esc(p.birthYear)}</div>
     </div>
-    ${isPending ? `<span class="pill pill--gold">\u0637\u0644\u0628 \u062C\u062F\u064A\u062F</span>` : (() => {
+    ${isPending ? `<span class="pill pill--gold">طلب جديد</span>` : (() => {
     const n = store.attendanceForPlayer(p.id).filter((a) => a.status === "present").length;
-    return n ? `<span class="pill">${num(n)} \u062D\u0636\u0648\u0631</span>` : "";
+    return n ? `<span class="pill">${num(n)} حضور</span>` : "";
   })()}
   </div>`;
   return `<div class="wrap">
     <div class="row2" style="margin-bottom:10px">
       <select class="select" id="filter-branch">
-        <option value="">\u0643\u0644 \u0627\u0644\u0641\u0631\u0648\u0639</option>
+        <option value="">كل الفروع</option>
         ${db.branches.map((b) => `<option value="${b.id}" ${ui.branchId === b.id ? "selected" : ""}>${esc(b.short)}</option>`).join("")}
       </select>
-      <input class="input" id="filter-q" placeholder="\u0628\u062D\u062B \u0628\u0627\u0644\u0627\u0633\u0645" value="${esc(q)}" />
+      <input class="input" id="filter-q" placeholder="بحث بالاسم" value="${esc(q)}" />
     </div>
-    ${user.remote && user.role === "admin" ? `<button class="btn btn--ghost btn--block" id="open-requests" style="margin-bottom:10px">\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062A\u0633\u062C\u064A\u0644</button>` : ""}
+    ${user.remote && user.role === "admin" ? `<button class="btn btn--ghost btn--block" id="open-requests" style="margin-bottom:10px">طلبات التسجيل</button>` : ""}
     ${unassigned.length ? `<div class="card card--flat" style="margin-bottom:10px">
-      <div class="card-title" style="font-size:13.5px">\u0645\u0646 \u063A\u064A\u0631 \u0645\u062C\u0645\u0648\u0639\u0629 (${num(unassigned.length)})</div>
-      <p class="note" style="margin-top:4px">\u0627\u0644\u0641\u0631\u0639 \u0645\u0634 \u0641\u064A\u0647 \u0645\u062C\u0645\u0648\u0639\u0629 \u0644\u0644\u0645\u0648\u0627\u0644\u064A\u062F \u0628\u062A\u0627\u0639\u062A\u0647\u0645\u060C \u0641\u0645\u0634 \u0638\u0627\u0647\u0631\u064A\u0646 \u0641\u064A \u0627\u0644\u062D\u0636\u0648\u0631 \u0648\u0644\u0627 \u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A.</p>
+      <div class="card-title" style="font-size:13.5px">من غير مجموعة (${num(unassigned.length)})</div>
+      <p class="note" style="margin-top:4px">الفرع مش فيه مجموعة للمواليد بتاعتهم، فمش ظاهرين في الحضور ولا التقييمات.</p>
       ${unassigned.slice(0, 10).map((p) => `<div class="row" style="margin-top:6px">
         <div class="row-main"><div class="row-title">${esc(p.name)}</div>
-        <div class="row-meta">${esc(store.branchName(p.branchId))} \xB7 \u0645\u0648\u0627\u0644\u064A\u062F ${esc(p.birthYear)}</div></div>
+        <div class="row-meta">${esc(store.branchName(p.branchId))} · مواليد ${esc(p.birthYear)}</div></div>
       </div>`).join("")}
-      ${unassigned.length > 10 ? `<div class="row-meta" style="margin-top:6px">\u0648 ${num(unassigned.length - 10)} \u0643\u0645\u0627\u0646</div>` : ""}
+      ${unassigned.length > 10 ? `<div class="row-meta" style="margin-top:6px">و ${num(unassigned.length - 10)} كمان</div>` : ""}
     </div>` : ""}
-    ${pending.length ? `<div class="section-title">\u0637\u0644\u0628\u0627\u062A \u062A\u0633\u062C\u064A\u0644 (${num(pending.length)})</div>${pending.map((p) => row(p, true)).join("")}` : ""}
-    <div class="section-title">\u0627\u0644\u0644\u0627\u0639\u0628\u0648\u0646 (${num(active.length)})</div>
-    ${active.length ? active.map((p) => row(p, false)).join("") : `<div class="empty">\u0645\u0641\u064A\u0634 \u0644\u0627\u0639\u0628\u064A\u0646 \u0641\u064A \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631 \u062F\u0647</div>`}
-    ${user.role === "admin" ? `<button class="btn btn--gold btn--block" id="add-player" style="margin-top:10px">+ \u0625\u0636\u0627\u0641\u0629 \u0644\u0627\u0639\u0628</button>` : ""}
+    ${pending.length ? `<div class="section-title">طلبات تسجيل (${num(pending.length)})</div>${pending.map((p) => row(p, true)).join("")}` : ""}
+    <div class="section-title">اللاعبون (${num(active.length)})</div>
+    ${active.length ? active.map((p) => row(p, false)).join("") : `<div class="empty">مفيش لاعبين في الاختيار ده</div>`}
+    ${user.role === "admin" ? `<button class="btn btn--gold btn--block" id="add-player" style="margin-top:10px">+ إضافة لاعب</button>` : ""}
   </div>`;
 }
 function playerDetailView(playerId, user) {
   const p = store.player(playerId);
-  if (!p) return `<div class="wrap"><div class="empty">\u0627\u0644\u0644\u0627\u0639\u0628 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F</div></div>`;
+  if (!p) return `<div class="wrap"><div class="empty">اللاعب مش موجود</div></div>`;
   const group = store.group(p.groupId);
   const branch = store.branch(p.branchId);
   const att = store.attendanceForPlayer(p.id);
@@ -975,50 +993,50 @@ function playerDetailView(playerId, user) {
   const rating = store.ratingsFor(p.id)[0] || null;
   const isPending = p.status === "pending";
   return `<div class="wrap">
-    <button class="btn btn--ghost btn--sm" data-nav="players" style="margin-bottom:10px">\u2192 \u0643\u0644 \u0627\u0644\u0644\u0627\u0639\u0628\u064A\u0646</button>
+    <button class="btn btn--ghost btn--sm" data-nav="players" style="margin-bottom:10px">→ كل اللاعبين</button>
     <div class="card">
       <div class="card-head">
         <div>
           <div class="card-title" style="font-size:18px">${esc(p.name)}</div>
-          <div class="card-sub">${esc((group || {}).name || "")} \xB7 ${esc((branch || {}).name || "")}</div>
+          <div class="card-sub">${esc((group || {}).name || "")} · ${esc((branch || {}).name || "")}</div>
         </div>
-        <span class="pill ${isPending ? "pill--gold" : "pill--ok"}">${isPending ? "\u0628\u0627\u0646\u062A\u0638\u0627\u0631 \u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629" : "\u0645\u0642\u0628\u0648\u0644"}</span>
+        <span class="pill ${isPending ? "pill--gold" : "pill--ok"}">${isPending ? "بانتظار الموافقة" : "مقبول"}</span>
       </div>
       <div class="kpis" style="margin-top:12px">
-        <div class="kpi"><b>${num(att.length)}</b><span>\u062A\u062F\u0631\u064A\u0628</span></div>
-        <div class="kpi"><b>${num(present)}</b><span>\u062D\u0636\u0648\u0631</span></div>
-        <div class="kpi"><b>${rate}%</b><span>\u0627\u0644\u0646\u0633\u0628\u0629</span></div>
-        <div class="kpi"><b>${rating ? store.avg(rating) : "\u2014"}</b><span>\u0627\u0644\u062A\u0642\u064A\u064A\u0645</span></div>
+        <div class="kpi"><b>${num(att.length)}</b><span>تدريب</span></div>
+        <div class="kpi"><b>${num(present)}</b><span>حضور</span></div>
+        <div class="kpi"><b>${rate}%</b><span>النسبة</span></div>
+        <div class="kpi"><b>${rating ? store.avg(rating) : "—"}</b><span>التقييم</span></div>
       </div>
-      <div class="row-meta" style="margin-top:10px">\u0645\u0648\u0627\u0644\u064A\u062F ${esc(p.birthYear)} \xB7 ${esc(p.phone)}</div>
+      <div class="row-meta" style="margin-top:10px">مواليد ${esc(p.birthYear)} · ${esc(p.phone)}</div>
     </div>
     ${isPending && user.role === "admin" ? `<div class="card">
-      <div class="card-title" style="font-size:14px">\u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u0639\u0644\u0649 \u0627\u0644\u062A\u0633\u062C\u064A\u0644</div>
-      <p class="note">\u0644\u0648 \u0648\u0627\u0641\u0642\u062A\u060C \u0628\u064A\u062A\u0639\u0645\u0644 \u0644\u0644\u0627\u0639\u0628 \u062D\u0633\u0627\u0628 \u062F\u062E\u0648\u0644 \u0628\u0646\u0641\u0633 \u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0648\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A \u0622\u062E\u0631 4 \u0623\u0631\u0642\u0627\u0645 \u0645\u0646\u0647.</p>
+      <div class="card-title" style="font-size:14px">الموافقة على التسجيل</div>
+      <p class="note">لو وافقت، بيتعمل للاعب حساب دخول بنفس رقم الموبايل والرقم السري آخر 4 أرقام منه.</p>
       <div class="row2" style="margin-top:8px">
-        <button class="btn btn--gold" id="approve-player" data-id="${p.id}">\u0645\u0648\u0627\u0641\u0642\u0629</button>
-        <button class="btn btn--ghost" id="reject-player" data-id="${p.id}">\u0631\u0641\u0636</button>
+        <button class="btn btn--gold" id="approve-player" data-id="${p.id}">موافقة</button>
+        <button class="btn btn--ghost" id="reject-player" data-id="${p.id}">رفض</button>
       </div>
     </div>` : ""}
     ${user.role === "admin" ? `<div class="card">
-      <div class="card-title" style="font-size:14px">\u0645\u062C\u0645\u0648\u0639\u0629 \u0627\u0644\u0644\u0627\u0639\u0628</div>
-      <p class="note">\u0627\u062E\u062A\u0627\u0631 \u0645\u062C\u0645\u0648\u0639\u0629 \u0639\u0634\u0627\u0646 \u0627\u0644\u0644\u0627\u0639\u0628 \u064A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u062D\u0636\u0648\u0631 \u0648\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A.</p>
+      <div class="card-title" style="font-size:14px">مجموعة اللاعب</div>
+      <p class="note">اختار مجموعة عشان اللاعب يظهر في الحضور والتقييمات.</p>
       <div class="field" style="margin-top:8px">
         <select class="select" id="player-group">
-          <option value="">\u0628\u062F\u0648\u0646 \u0645\u062C\u0645\u0648\u0639\u0629</option>
+          <option value="">بدون مجموعة</option>
           ${db.groups.filter((g) => g.branchId === p.branchId).map((g) => `<option value="${g.id}" ${p.groupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}
         </select>
       </div>
-      <button class="btn btn--gold btn--block" id="save-group">\u062D\u0641\u0638 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629</button>
+      <button class="btn btn--gold btn--block" id="save-group">حفظ المجموعة</button>
     </div>` : ""}
-    <div class="section-title">\u0633\u062C\u0644 \u0627\u0644\u062D\u0636\u0648\u0631</div>
+    <div class="section-title">سجل الحضور</div>
     ${att.length ? att.slice(0, 12).map((a) => `<div class="row">
       <div class="row-main"><div class="row-title">${fmtDate(a.date)}</div><div class="row-meta">${dayName(a.date)}</div></div>
       <span class="pill ${a.status === "absent" ? "pill--bad" : "pill--ok"}">${STATUS_LABEL[a.status]}</span>
-    </div>`).join("") : `<div class="empty">\u0645\u0641\u064A\u0634 \u062D\u0636\u0648\u0631 \u0645\u0633\u062C\u0651\u0644</div>`}
+    </div>`).join("") : `<div class="empty">مفيش حضور مسجّل</div>`}
   </div>`;
 }
-var STATUS_LABEL = { present: "\u062D\u0627\u0636\u0631", absent: "\u063A\u0627\u0626\u0628" };
+var STATUS_LABEL = { present: "حاضر", absent: "غائب" };
 var screens = {};
 function registerScreens(s) {
   screens = { ...screens, ...s };
@@ -1036,17 +1054,17 @@ function render() {
   const route = parseHash();
   const role = TABS[user.role] ? user.role : "coach";
   const allowed = TABS[role].map((t) => t.id);
-  const EXTRA = { admin: ["groups", "new-player", "requests"], coach: ["groups", "new-player"], player: [] };
+  const EXTRA = { admin: ["groups", "new-player", "requests", "coaches", "coach"], coach: [], player: [] };
   const permitted = allowed.concat(EXTRA[role] || []);
   const fallback = allowed.filter((id) => screens[id])[0] || Object.keys(screens)[0] || "";
   const name = route.name && permitted.includes(route.name) && screens[route.name] ? route.name : fallback;
   const screen = screens[name] || screens[fallback];
   if (!screen) {
-    app.innerHTML = header({ title: "\u0627\u0644\u062A\u0637\u0628\u064A\u0642" }, user) + `<main style="padding-top:12px"><div class="wrap"><div class="empty">\u0645\u0641\u064A\u0634 \u0634\u0627\u0634\u0629 \u0645\u062A\u0627\u062D\u0629 \u0644\u0644\u062D\u0633\u0627\u0628 \u062F\u0647. \u0643\u0644\u0651\u0645 \u0627\u0644\u0625\u062F\u0627\u0631\u0629.</div></div></main>`;
+    app.innerHTML = header({ title: "التطبيق" }, user) + `<main style="padding-top:12px"><div class="wrap"><div class="empty">مفيش شاشة متاحة للحساب ده. كلّم الإدارة.</div></div></main>`;
     return;
   }
   const view = screen.render(route, user);
-  const ribbon = user.remote ? "" : `<div style="max-width:520px;margin:0 auto;padding:8px 14px 0"><div class="pill pill--gold" style="width:100%;justify-content:center;font-weight:800">\u0648\u0636\u0639 \u062A\u062C\u0631\u064A\u0628\u064A \u2014 \u0628\u064A\u0627\u0646\u0627\u062A \u0648\u0647\u0645\u064A\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632\u060C \u0645\u0634 \u0645\u0646 \u0627\u0644\u0634\u064A\u062A</div></div>`;
+  const ribbon = user.remote ? "" : `<div style="max-width:520px;margin:0 auto;padding:8px 14px 0"><div class="pill pill--gold" style="width:100%;justify-content:center;font-weight:800">وضع تجريبي — بيانات وهمية على هذا الجهاز، مش من الشيت</div></div>`;
   app.innerHTML = header(view, user) + ribbon + `<main style="padding-top:12px">${view.html}${aimFoot()}</main>` + tabbar(role, name);
   const lo = document.getElementById("logout");
   if (lo) lo.onclick = () => {
@@ -1065,7 +1083,7 @@ function bindRegisterDate() {
       out.textContent = fmtDate(inp.value);
       out.classList.remove("is-empty");
     } else {
-      out.textContent = "\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u062A\u0627\u0631\u064A\u062E";
+      out.textContent = "اختار التاريخ";
       out.classList.add("is-empty");
     }
   };
@@ -1078,7 +1096,7 @@ function bindAuth() {
     const btn = f.querySelector("button[type=submit]");
     if (btn) {
       btn.disabled = true;
-      btn.textContent = "\u062C\u0627\u0631\u064D \u0627\u0644\u062F\u062E\u0648\u0644\u2026";
+      btn.textContent = "جارٍ الدخول…";
     }
     const eb = document.getElementById("login-error");
     if (eb) {
@@ -1090,7 +1108,7 @@ function bindAuth() {
       location.hash = "";
       render();
     } catch (err) {
-      const msg = err && err.message ? err.message : "\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062F\u062E\u0648\u0644 \u2014 \u0627\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A";
+      const msg = err && err.message ? err.message : "تعذّر الدخول — اتأكد من الإنترنت";
       const box = document.getElementById("login-error");
       if (box) {
         box.textContent = msg;
@@ -1098,12 +1116,12 @@ function bindAuth() {
       }
       if (btn) {
         btn.disabled = false;
-        btn.textContent = "\u062F\u062E\u0648\u0644";
+        btn.textContent = "دخول";
       }
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = "\u062F\u062E\u0648\u0644";
+        btn.textContent = "دخول";
       }
     }
   });
@@ -1125,21 +1143,21 @@ function bindAuth() {
   if (rt) rt.onclick = async () => {
     const eb = document.getElementById("login-error");
     rt.disabled = true;
-    rt.textContent = "\u062C\u0627\u0631\u064D \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629\u2026";
+    rt.textContent = "جارٍ المحاولة…";
     try {
       await api.ping();
       if (eb) {
-        eb.textContent = "\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0634\u063A\u0627\u0644 \u2014 \u062A\u0642\u062F\u0631 \u062A\u062F\u062E\u0644 \u062F\u0644\u0648\u0642\u062A\u064A";
+        eb.textContent = "الاتصال بالسيرفر شغال — تقدر تدخل دلوقتي";
         eb.classList.remove("hidden");
       }
     } catch (e) {
       if (eb) {
-        eb.textContent = "\u0645\u0641\u064A\u0634 \u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u2014 \u0627\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A";
+        eb.textContent = "مفيش اتصال بالسيرفر — اتأكد من الإنترنت";
         eb.classList.remove("hidden");
       }
     } finally {
       rt.disabled = false;
-      rt.textContent = "\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0645\u062D\u0627\u0648\u0644\u0629";
+      rt.textContent = "إعادة المحاولة";
     }
   };
   const back = document.getElementById("back-login");
@@ -1158,7 +1176,7 @@ function bindAuth() {
       const btn = rf.querySelector("button[type=submit]");
       if (btn) {
         btn.disabled = true;
-        btn.textContent = "\u062C\u0627\u0631\u064D \u0627\u0644\u0625\u0631\u0633\u0627\u0644\u2026";
+        btn.textContent = "جارٍ الإرسال…";
       }
       try {
         await api.register({
@@ -1169,14 +1187,14 @@ function bindAuth() {
           photo: "",
           requestId: uid("req-")
         });
-        toast("\u062A\u0645 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628 \u2014 \u0645\u0633\u062A\u0646\u064A \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0625\u062F\u0627\u0631\u0629", "ok");
+        toast("تم إرسال الطلب — مستني موافقة الإدارة", "ok");
         go("");
       } catch (err) {
-        toast(err && err.message || "\u062A\u0639\u0630\u0651\u0631 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628 \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A", "bad");
+        toast(err && err.message || "تعذّر إرسال الطلب — جرّب تاني", "bad");
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = "\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628";
+          btn.textContent = "إرسال الطلب";
         }
       }
     });
@@ -1203,10 +1221,10 @@ window.addEventListener("hashchange", render);
 // src/screens.js
 var ORDER = ["present", "absent"];
 var SKILLS = [
-  { key: "pace", label: "\u0627\u0644\u0633\u0631\u0639\u0629" },
-  { key: "shooting", label: "\u0627\u0644\u062A\u0633\u062F\u064A\u062F" },
-  { key: "passing", label: "\u0627\u0644\u062A\u0645\u0631\u064A\u0631" },
-  { key: "stamina", label: "\u0627\u0644\u062A\u062D\u0645\u0644" }
+  { key: "pace", label: "السرعة" },
+  { key: "shooting", label: "التسديد" },
+  { key: "passing", label: "التمرير" },
+  { key: "stamina", label: "التحمل" }
 ];
 function myGroups(user) {
   if (user.role === "admin") return db.groups;
@@ -1222,21 +1240,21 @@ function branchesOf(groups) {
 }
 function groupOnlyPicker(groups, current) {
   return `<select class="select" id="group-select">
-    ${groups.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(g.name)} \u2014 ${esc(store.branchName(g.branchId))}</option>`).join("")}
+    ${groups.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(g.name)} — ${esc(store.branchName(g.branchId))}</option>`).join("")}
   </select>`;
 }
 function pickers(branches, branchGroups, branchId, groupId) {
   return `<div class="card" style="margin-bottom:10px">
     <div class="field" style="margin:0 0 10px">
-      <label>\u0627\u0644\u0641\u0631\u0639</label>
+      <label>الفرع</label>
       <select class="select" id="branch-select">
         ${branches.map((b) => `<option value="${b.id}" ${branchId === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}
       </select>
     </div>
     <div class="field" style="margin:0">
-      <label>\u0627\u0644\u0645\u0648\u0627\u0644\u064A\u062F (\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629)</label>
+      <label>المواليد (المجموعة)</label>
       <select class="select" id="group-select" ${branchGroups.length ? "" : "disabled"}>
-        ${branchGroups.length ? branchGroups.map((g) => `<option value="${g.id}" ${groupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("") : "<option>\u0645\u0641\u064A\u0634 \u0645\u062C\u0645\u0648\u0639\u0627\u062A \u0641\u064A \u0627\u0644\u0641\u0631\u0639 \u062F\u0647</option>"}
+        ${branchGroups.length ? branchGroups.map((g) => `<option value="${g.id}" ${groupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("") : "<option>مفيش مجموعات في الفرع ده</option>"}
       </select>
     </div>
   </div>`;
@@ -1245,7 +1263,7 @@ var attendance = {
   render(route, user) {
     const groups = myGroups(user);
     if (!groups.length) {
-      return { title: "\u0627\u0644\u062D\u0636\u0648\u0631", html: `<div class="wrap"><div class="empty">\u0645\u0641\u064A\u0634 \u0645\u062C\u0645\u0648\u0639\u0627\u062A \u0645\u0631\u0628\u0648\u0637\u0629 \u0628\u062D\u0633\u0627\u0628\u0643. \u0643\u0644\u0651\u0645 \u0627\u0644\u0625\u062F\u0627\u0631\u0629.</div></div>` };
+      return { title: "الحضور", html: `<div class="wrap"><div class="empty">مفيش مجموعات مربوطة بحسابك. كلّم الإدارة.</div></div>` };
     }
     const branches = branchesOf(groups);
     const current = store.group(ui.groupId);
@@ -1258,8 +1276,8 @@ var attendance = {
     const g = store.group(ui.groupId);
     if (!g) {
       return {
-        title: "\u0627\u0644\u062D\u0636\u0648\u0631",
-        html: `<div class="wrap">${pickers(branches, branchGroups, ui.attBranchId, "")}<div class="empty">\u0645\u0641\u064A\u0634 \u0645\u062C\u0645\u0648\u0639\u0627\u062A \u0641\u064A \u0627\u0644\u0641\u0631\u0639 \u062F\u0647 \u0644\u0633\u0647.</div></div>`,
+        title: "الحضور",
+        html: `<div class="wrap">${pickers(branches, branchGroups, ui.attBranchId, "")}<div class="empty">مفيش مجموعات في الفرع ده لسه.</div></div>`,
         mount() {
           const bs = document.getElementById("branch-select");
           if (bs) bs.onchange = () => {
@@ -1286,16 +1304,16 @@ var attendance = {
         <div class="card-head">
           <div>
             <div class="card-title">${esc(g.name)}</div>
-            <div class="card-sub">${esc(store.branchName(g.branchId))} \xB7 ${dayName(ui.date)}</div>
+            <div class="card-sub">${esc(store.branchName(g.branchId))} · ${dayName(ui.date)}</div>
           </div>
-          <span class="pill ${session && session.marked ? "pill--ok" : "pill--gold"}">${session && session.marked ? "\u0645\u062D\u0641\u0648\u0638" : "\u0644\u0645 \u064A\u064F\u062D\u0641\u0638"}</span>
+          <span class="pill ${session && session.marked ? "pill--ok" : "pill--gold"}">${session && session.marked ? "محفوظ" : "لم يُحفظ"}</span>
         </div>
         <div class="field" style="margin-top:10px;margin-bottom:0">
-          <label>\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062A\u062F\u0631\u064A\u0628</label>
+          <label>تاريخ التدريب</label>
           <label class="datefield">
             <span class="datefield-val">${fmtDate(ui.date)}</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
-            <input type="date" id="date-input" value="${ui.date}" aria-label="\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062A\u062F\u0631\u064A\u0628" />
+            <input type="date" id="date-input" value="${ui.date}" aria-label="تاريخ التدريب" />
           </label>
         </div>
       </div>
@@ -1304,7 +1322,7 @@ var attendance = {
         ${ORDER.map((k) => `<div class="kpi"><b data-count="${k}">${num(counts[k])}</b><span>${STATUS_LABEL[k]}</span></div>`).join("")}
       </div>
 
-      <div class="section-title">\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0644\u0627\u0639\u0628\u064A\u0646 (${num(roster.length)})</div>
+      <div class="section-title">قائمة اللاعبين (${num(roster.length)})</div>
       ${roster.length ? roster.map((p) => `
         <div class="card" style="padding:10px 12px" data-row="${p.id}">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
@@ -1316,27 +1334,27 @@ var attendance = {
           </div>
         </div>`).join("") : ""}
 
-      ${roster.length ? `<div style="height:72px"></div><div class="sticky-save"><button class="btn btn--gold btn--block" id="save-att">\u062D\u0641\u0638 \u062D\u0636\u0648\u0631 ${num(roster.length)} \u0644\u0627\u0639\u0628</button></div>` : `<div class="card" style="margin-top:12px">
-        <div class="card-title" style="font-size:14px">\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u062F\u064A \u0645\u0641\u064A\u0634 \u0641\u064A\u0647\u0627 \u0644\u0627\u0639\u0628\u064A\u0646 \u0644\u0633\u0647</div>
-        <p class="note" style="margin-top:6px">\u0627\u0644\u062D\u0636\u0648\u0631 \u0628\u064A\u062A\u0633\u062C\u0644 \u0644\u0644\u0645\u062C\u0645\u0648\u0639\u0629\u060C \u0648\u0627\u0644\u0644\u0627\u0639\u0628\u064A\u0646 \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0648\u0632\u0639\u064A\u0646 \u0639\u0644\u0649 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A. \u0645\u0646 \u0634\u0627\u0634\u0629 \u0627\u0644\u0644\u0627\u0639\u0628\u064A\u0646\u060C \u0627\u0641\u062A\u062D \u0643\u0644 \u0644\u0627\u0639\u0628 \u0648\u0627\u062E\u062A\u0627\u0631 \u0645\u062C\u0645\u0648\u0639\u062A\u0647\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0648\u062A\u0642\u062F\u0631 \u062A\u0633\u062C\u0644 \u062D\u0636\u0648\u0631\u0647.</p>
-        <button class="btn btn--gold btn--block" id="go-players" style="margin-top:10px">\u0627\u0641\u062A\u062D \u0634\u0627\u0634\u0629 \u0627\u0644\u0644\u0627\u0639\u0628\u064A\u0646</button>
+      ${roster.length ? `<div style="height:72px"></div><div class="sticky-save"><button class="btn btn--gold btn--block" id="save-att">حفظ حضور ${num(roster.length)} لاعب</button></div>` : `<div class="card" style="margin-top:12px">
+        <div class="card-title" style="font-size:14px">المجموعة دي مفيش فيها لاعبين لسه</div>
+        <p class="note" style="margin-top:6px">الحضور بيتسجل للمجموعة، واللاعبين لسه مش متوزعين على المجموعات. من شاشة اللاعبين، افتح كل لاعب واختار مجموعته، وبعدها هيظهر هنا وتقدر تسجل حضوره.</p>
+        <button class="btn btn--gold btn--block" id="go-players" style="margin-top:10px">افتح شاشة اللاعبين</button>
       </div>`}
 
-      <div class="section-title">\u0622\u062E\u0631 \u0627\u0644\u062A\u062F\u0631\u064A\u0628\u0627\u062A</div>
+      <div class="section-title">آخر التدريبات</div>
       ${recent.length ? recent.map((s) => {
       const recs = store.attendanceFor(s.id);
       const present = recs.filter((r) => r.status === "present").length;
       return `<div class="row" data-load-date="${s.date}" style="cursor:pointer">
           <div class="row-main">
             <div class="row-title">${fmtDate(s.date)}</div>
-            <div class="row-meta">${dayName(s.date)} \xB7 ${num(present)} \u0645\u0646 ${num(recs.length)} \u062D\u0636\u0648\u0631</div>
+            <div class="row-meta">${dayName(s.date)} · ${num(present)} من ${num(recs.length)} حضور</div>
           </div>
-          <span class="pill pill--ok">\u0645\u062D\u0641\u0648\u0638</span>
+          <span class="pill pill--ok">محفوظ</span>
         </div>`;
-    }).join("") : `<div class="empty">\u0645\u0641\u064A\u0634 \u062A\u062F\u0631\u064A\u0628\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u062F\u064A</div>`}
+    }).join("") : `<div class="empty">مفيش تدريبات محفوظة للمجموعة دي</div>`}
     </div>`;
     return {
-      title: "\u0627\u0644\u062D\u0636\u0648\u0631",
+      title: "الحضور",
       html,
       mount() {
         const bsel = document.getElementById("branch-select");
@@ -1384,7 +1402,7 @@ var attendance = {
           if (user.remote) {
             saveBtn.disabled = true;
             const label = saveBtn.textContent;
-            saveBtn.textContent = "\u062C\u0627\u0631\u064D \u0627\u0644\u062D\u0641\u0638\u2026";
+            saveBtn.textContent = "جارٍ الحفظ…";
             try {
               const rows = Object.entries(draft).map(([playerId, status]) => ({ playerId, status }));
               await api.saveAttendance(g.id, date, g.branchId, rows);
@@ -1396,10 +1414,10 @@ var attendance = {
                 if (found) found.status = r.status;
                 else db.attendance.push({ id: "att-" + r.playerId + "-" + date, playerId: r.playerId, date, status: r.status, groupId: g.id, branchId: g.branchId, sessionId: sid });
               });
-              toast("\u062A\u0645 \u062D\u0641\u0638 \u0627\u0644\u062D\u0636\u0648\u0631 \u0641\u064A \u0627\u0644\u0634\u064A\u062A \u2713", "ok");
+              toast("تم حفظ الحضور في الشيت ✓", "ok");
               render();
             } catch (err) {
-              toast(err && err.message || "\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062D\u0641\u0638 \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A", "bad");
+              toast(err && err.message || "تعذّر الحفظ — جرّب تاني", "bad");
             } finally {
               saveBtn.disabled = false;
               saveBtn.textContent = label;
@@ -1419,7 +1437,7 @@ var attendance = {
             db.attendance.push({ id: uid("a-"), sessionId: s.id, groupId: g.id, playerId: pid, date, status, by: user.id });
           });
           if (save()) {
-            toast("\u062A\u0645 \u062D\u0641\u0638 \u0627\u0644\u062D\u0636\u0648\u0631 \u2713", "ok");
+            toast("تم حفظ الحضور ✓", "ok");
             render();
           }
         };
@@ -1431,7 +1449,7 @@ var ratings = {
   render(route, user) {
     if (route.param) return ratingEditor(route.param, user);
     const groups = myGroups(user);
-    if (!groups.length) return { title: "\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A", html: `<div class="wrap"><div class="empty">\u0645\u0641\u064A\u0634 \u0645\u062C\u0645\u0648\u0639\u0627\u062A \u0645\u0631\u0628\u0648\u0637\u0629 \u0628\u062D\u0633\u0627\u0628\u0643.</div></div>` };
+    if (!groups.length) return { title: "التقييمات", html: `<div class="wrap"><div class="empty">مفيش مجموعات مربوطة بحسابك.</div></div>` };
     if (!ui.groupId || !groups.some((g2) => g2.id === ui.groupId)) ui.groupId = groups[0].id;
     const g = store.group(ui.groupId);
     const month = ui.ratingMonth || monthKey();
@@ -1440,25 +1458,25 @@ var ratings = {
     const html = `<div class="wrap">
       ${groupOnlyPicker(groups, g.id)}
       <div class="field" style="margin-top:10px">
-        <label>\u0627\u0644\u0634\u0647\u0631</label>
+        <label>الشهر</label>
         <select class="select" id="month-select">${monthOpts}</select>
       </div>
-      <div class="section-title">\u062A\u0642\u064A\u064A\u0645 ${monthLabel(month)} (${num(roster.length)} \u0644\u0627\u0639\u0628)</div>
-      <button class="btn btn--ghost btn--block btn--sm" id="copy-ratings" style="margin-bottom:10px">\u0646\u0633\u062E \u062A\u0642\u064A\u064A\u0645\u0627\u062A \u0627\u0644\u0634\u0647\u0631 \u0644\u0644\u0634\u064A\u062A</button>
+      <div class="section-title">تقييم ${monthLabel(month)} (${num(roster.length)} لاعب)</div>
+      <button class="btn btn--ghost btn--block btn--sm" id="copy-ratings" style="margin-bottom:10px">نسخ تقييمات الشهر للشيت</button>
       ${roster.length ? roster.map((p) => {
       const r = store.ratingFor(p.id, month);
       return `<div class="row" data-rate="${p.id}" style="cursor:pointer">
           <span class="avatar">${esc(initials(p.name))}</span>
           <div class="row-main">
             <div class="row-title">${esc(p.name)}</div>
-            <div class="row-meta">${r ? `\u0645\u062A\u0648\u0633\u0637 ${num(store.avg(r))} \xB7 ${SKILLS.map((s) => `${s.label} ${num(r[s.key])}`).join(" \xB7 ")}` : "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u062A\u0642\u064A\u064A\u0645 \u0644\u0644\u0634\u0647\u0631 \u062F\u0647"}</div>
+            <div class="row-meta">${r ? `متوسط ${num(store.avg(r))} · ${SKILLS.map((s) => `${s.label} ${num(r[s.key])}`).join(" · ")}` : "لسه مفيش تقييم للشهر ده"}</div>
           </div>
-          <span class="pill ${r ? "pill--ok" : "pill--gold"}">${r ? num(store.avg(r)) : "\u062A\u0642\u064A\u064A\u0645"}</span>
+          <span class="pill ${r ? "pill--ok" : "pill--gold"}">${r ? num(store.avg(r)) : "تقييم"}</span>
         </div>`;
-    }).join("") : `<div class="empty">\u0645\u0641\u064A\u0634 \u0644\u0627\u0639\u0628\u064A\u0646 \u0641\u064A \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u062F\u064A</div>`}
+    }).join("") : `<div class="empty">مفيش لاعبين في المجموعة دي</div>`}
     </div>`;
     return {
-      title: "\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A",
+      title: "التقييمات",
       html,
       mount() {
         const gsel = document.getElementById("group-select");
@@ -1494,12 +1512,12 @@ var ratings = {
           });
           const text = lines.join("\n");
           if (lines.length === 1) {
-            toast("\u0645\u0641\u064A\u0634 \u062A\u0642\u064A\u064A\u0645\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0644\u0634\u0647\u0631 \u062F\u0647", "bad");
+            toast("مفيش تقييمات محفوظة للشهر ده", "bad");
             return;
           }
           try {
             await navigator.clipboard.writeText(text);
-            toast("\u062A\u0645 \u0646\u0633\u062E " + (lines.length - 1) + " \u062A\u0642\u064A\u064A\u0645 \u2014 \u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u062A\u0627\u0628 \u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A", "ok");
+            toast("تم نسخ " + (lines.length - 1) + " تقييم — الصقه في تاب التقييمات", "ok");
           } catch (e) {
             const ta = document.createElement("textarea");
             ta.value = text;
@@ -1507,9 +1525,9 @@ var ratings = {
             ta.select();
             try {
               document.execCommand("copy");
-              toast("\u062A\u0645 \u0646\u0633\u062E \u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A", "ok");
+              toast("تم نسخ التقييمات", "ok");
             } catch (e2) {
-              toast("\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u0646\u0633\u062E", "bad");
+              toast("تعذّر النسخ", "bad");
             }
             ta.remove();
           }
@@ -1532,34 +1550,34 @@ function lastMonths(n) {
 }
 function ratingEditor(playerId, user) {
   const p = store.player(playerId);
-  if (!p) return { title: "\u062A\u0642\u064A\u064A\u0645", html: `<div class="wrap"><div class="empty">\u0627\u0644\u0644\u0627\u0639\u0628 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F</div></div>` };
+  if (!p) return { title: "تقييم", html: `<div class="wrap"><div class="empty">اللاعب مش موجود</div></div>` };
   const month = ui.ratingMonth || monthKey();
   const existing = store.ratingFor(p.id, month);
   const prev = store.ratingsFor(p.id).find((r) => r.month !== month) || null;
   const val = (k) => existing ? existing[k] : prev ? prev[k] : 70;
   const html = `<div class="wrap">
-    <button class="btn btn--ghost btn--sm" data-nav="ratings" style="margin-bottom:10px">\u2192 \u0643\u0644 \u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A</button>
+    <button class="btn btn--ghost btn--sm" data-nav="ratings" style="margin-bottom:10px">→ كل التقييمات</button>
     <div class="card">
       <div class="card-head">
         <div>
           <div class="card-title">${esc(p.name)}</div>
-          <div class="card-sub">${esc((store.group(p.groupId) || {}).name || "")} \xB7 ${monthLabel(month)}</div>
+          <div class="card-sub">${esc((store.group(p.groupId) || {}).name || "")} · ${monthLabel(month)}</div>
         </div>
-        <span class="pill pill--gold" id="avg-pill">${existing ? num(store.avg(existing)) : "\u062C\u062F\u064A\u062F"}</span>
+        <span class="pill pill--gold" id="avg-pill">${existing ? num(store.avg(existing)) : "جديد"}</span>
       </div>
       <form id="rate-form" style="margin-top:12px">
         ${SKILLS.map((s) => `<div class="skill">
           <div class="skill-top"><span>${s.label}</span><span data-out="${s.key}">${num(val(s.key))}</span></div>
           <input type="range" min="30" max="99" value="${Number(val(s.key))}" data-skill="${s.key}" />
         </div>`).join("")}
-        <div class="field"><label>\u0645\u0644\u0627\u062D\u0638\u0629 \u0644\u0644\u0645\u062F\u0631\u0628 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)</label><textarea name="note" placeholder="\u0645\u062B\u0627\u0644: \u062A\u062D\u0633\u0646 \u0641\u064A \u0627\u0644\u062A\u0645\u0631\u064A\u0631\u060C \u0645\u062D\u062A\u0627\u062C \u0634\u063A\u0644 \u0639\u0644\u0649 \u0627\u0644\u062A\u0633\u062F\u064A\u062F">${esc(existing ? existing.note : "")}</textarea></div>
-        <button class="btn btn--gold btn--block" type="submit">\u062D\u0641\u0638 \u0627\u0644\u062A\u0642\u064A\u064A\u0645</button>
+        <div class="field"><label>ملاحظة للمدرب (اختياري)</label><textarea name="note" placeholder="مثال: تحسن في التمرير، محتاج شغل على التسديد">${esc(existing ? existing.note : "")}</textarea></div>
+        <button class="btn btn--gold btn--block" type="submit">حفظ التقييم</button>
       </form>
-      ${prev ? `<p class="note" style="margin-top:10px">\u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u0644\u064A \u0641\u0627\u062A (${monthLabel(prev.month)}): \u0645\u062A\u0648\u0633\u0637 ${num(store.avg(prev))} \u2014 ${SKILLS.map((s) => `${s.label} ${num(prev[s.key])}`).join(" \xB7 ")}</p>` : ""}
+      ${prev ? `<p class="note" style="margin-top:10px">الشهر اللي فات (${monthLabel(prev.month)}): متوسط ${num(store.avg(prev))} — ${SKILLS.map((s) => `${s.label} ${num(prev[s.key])}`).join(" · ")}</p>` : ""}
     </div>
   </div>`;
   return {
-    title: "\u062A\u0642\u064A\u064A\u0645 \u0644\u0627\u0639\u0628",
+    title: "تقييم لاعب",
     html,
     mount() {
       const form = document.getElementById("rate-form");
@@ -1588,7 +1606,7 @@ function ratingEditor(playerId, user) {
         rec.at = (/* @__PURE__ */ new Date()).toISOString();
         if (!existing) db.ratings.push(rec);
         if (save()) {
-          toast("\u062A\u0645 \u062D\u0641\u0638 \u0627\u0644\u062A\u0642\u064A\u064A\u0645 \u2713", "ok");
+          toast("تم حفظ التقييم ✓", "ok");
           go("ratings");
         }
       };
@@ -1598,7 +1616,7 @@ function ratingEditor(playerId, user) {
 var me = {
   render(route, user) {
     const p = store.player(user.playerId);
-    if (!p) return { title: "\u062D\u0633\u0627\u0628\u064A", html: `<div class="wrap"><div class="empty">\u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A \u0644\u0627\u0639\u0628 \u0645\u0631\u0628\u0648\u0637\u0629 \u0628\u0627\u0644\u062D\u0633\u0627\u0628.</div></div>` };
+    if (!p) return { title: "حسابي", html: `<div class="wrap"><div class="empty">مفيش بيانات لاعب مربوطة بالحساب.</div></div>` };
     const att = store.attendanceForPlayer(p.id);
     const present = att.filter((a) => a.status === "present").length;
     const rate = att.length ? Math.round(present / att.length * 100) : 0;
@@ -1609,37 +1627,37 @@ var me = {
           <div>
             <div class="card-sub">${esc((store.branch(p.branchId) || {}).name || "")}</div>
             <div class="card-title" style="font-size:19px;margin-top:2px">${esc(p.name)}</div>
-            <div class="card-sub">${esc((store.group(p.groupId) || {}).name || "")} \xB7 \u0645\u0648\u0627\u0644\u064A\u062F ${esc(p.birthYear)}</div>
+            <div class="card-sub">${esc((store.group(p.groupId) || {}).name || "")} · مواليد ${esc(p.birthYear)}</div>
           </div>
           <span class="avatar" style="width:44px;height:44px;border-radius:14px;font-size:15px">${esc(initials(p.name))}</span>
         </div>
         <div class="kpis" style="margin-top:14px">
-          <div class="kpi"><b>${num(att.length)}</b><span>\u062A\u062F\u0631\u064A\u0628</span></div>
-          <div class="kpi"><b>${num(present)}</b><span>\u062D\u0636\u0648\u0631</span></div>
-          <div class="kpi"><b>${rate}%</b><span>\u0627\u0644\u0646\u0633\u0628\u0629</span></div>
-          <div class="kpi"><b>${latest ? num(store.avg(latest)) : "\u2014"}</b><span>\u0627\u0644\u062A\u0642\u064A\u064A\u0645</span></div>
+          <div class="kpi"><b>${num(att.length)}</b><span>تدريب</span></div>
+          <div class="kpi"><b>${num(present)}</b><span>حضور</span></div>
+          <div class="kpi"><b>${rate}%</b><span>النسبة</span></div>
+          <div class="kpi"><b>${latest ? num(store.avg(latest)) : "—"}</b><span>التقييم</span></div>
         </div>
       </div>
-      <div class="section-title">\u0633\u062C\u0644 \u0627\u0644\u062D\u0636\u0648\u0631</div>
+      <div class="section-title">سجل الحضور</div>
       ${att.length ? att.slice(0, 10).map((a) => `<div class="row">
         <div class="row-main"><div class="row-title">${fmtDate(a.date)}</div><div class="row-meta">${dayName(a.date)}</div></div>
         <span class="pill ${a.status === "absent" ? "pill--bad" : "pill--ok"}">${STATUS_LABEL[a.status]}</span>
-      </div>`).join("") : `<div class="empty">\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u062D\u0636\u0648\u0631 \u0645\u0633\u062C\u0651\u0644</div>`}
+      </div>`).join("") : `<div class="empty">لسه مفيش حضور مسجّل</div>`}
     </div>`;
-    return { title: "\u062D\u0633\u0627\u0628\u064A", html };
+    return { title: "حسابي", html };
   }
 };
 var myRatings = {
   render(route, user) {
     const p = store.player(user.playerId);
-    if (!p) return { title: "\u062A\u0642\u064A\u064A\u0645\u064A", html: `<div class="wrap"><div class="empty">\u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A \u0644\u0627\u0639\u0628 \u0645\u0631\u0628\u0648\u0637\u0629 \u0628\u0627\u0644\u062D\u0633\u0627\u0628.</div></div>` };
+    if (!p) return { title: "تقييمي", html: `<div class="wrap"><div class="empty">مفيش بيانات لاعب مربوطة بالحساب.</div></div>` };
     const list = store.ratingsFor(p.id);
     const latest = list[0] || null;
     const html = `<div class="wrap">
       ${latest ? `<div class="card">
         <div class="card-head">
-          <div><div class="card-sub">\u0622\u062E\u0631 \u062A\u0642\u064A\u064A\u0645</div><div class="card-title" style="font-size:17px">${monthLabel(latest.month)}</div></div>
-          <span class="pill pill--gold">\u0645\u062A\u0648\u0633\u0637 ${num(store.avg(latest))}</span>
+          <div><div class="card-sub">آخر تقييم</div><div class="card-title" style="font-size:17px">${monthLabel(latest.month)}</div></div>
+          <span class="pill pill--gold">متوسط ${num(store.avg(latest))}</span>
         </div>
         <div style="margin-top:12px">
           ${SKILLS.map((s) => `<div class="skill">
@@ -1647,16 +1665,16 @@ var myRatings = {
             <div class="bar"><i style="width:${Math.max(0, Math.min(100, Number(latest[s.key])))}%"></i></div>
           </div>`).join("")}
         </div>
-        ${latest.note ? `<p class="note" style="margin-top:10px">\u0645\u0644\u0627\u062D\u0638\u0629 \u0627\u0644\u0645\u062F\u0631\u0628: ${esc(latest.note)}</p>` : ""}
-      </div>` : `<div class="empty">\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u062A\u0642\u064A\u064A\u0645 \u0644\u064A\u0643</div>`}
-      ${list.length > 1 ? `<div class="section-title">\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A \u0627\u0644\u0633\u0627\u0628\u0642\u0629</div>
+        ${latest.note ? `<p class="note" style="margin-top:10px">ملاحظة المدرب: ${esc(latest.note)}</p>` : ""}
+      </div>` : `<div class="empty">لسه مفيش تقييم ليك</div>`}
+      ${list.length > 1 ? `<div class="section-title">التقييمات السابقة</div>
         ${list.slice(1).map((r) => `<div class="row">
           <div class="row-main"><div class="row-title">${monthLabel(r.month)}</div>
-          <div class="row-meta">${SKILLS.map((s) => `${s.label} ${num(r[s.key])}`).join(" \xB7 ")}</div></div>
+          <div class="row-meta">${SKILLS.map((s) => `${s.label} ${num(r[s.key])}`).join(" · ")}</div></div>
           <span class="pill">${num(store.avg(r))}</span>
         </div>`).join("")}` : ""}
     </div>`;
-    return { title: "\u062A\u0642\u064A\u064A\u0645\u064A", html };
+    return { title: "تقييمي", html };
   }
 };
 
@@ -1665,7 +1683,7 @@ var branchesScreen = {
   render(route, user) {
     if (route.param) {
       return {
-        title: "\u0641\u0631\u0639",
+        title: "فرع",
         html: branchDetailView(route.param, user),
         mount() {
           const gf = document.getElementById("group-form");
@@ -1674,7 +1692,7 @@ var branchesScreen = {
             const d = Object.fromEntries(new FormData(gf));
             db.groups.push({ id: uid("g-"), branchId: gf.dataset.branch, name: d.name.trim(), coachId: d.coachId || null });
             save();
-            toast("\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u2713", "ok");
+            toast("تمت إضافة المجموعة ✓", "ok");
             render();
           };
           document.querySelectorAll("[data-edit-group]").forEach((b) => {
@@ -1684,7 +1702,7 @@ var branchesScreen = {
       };
     }
     return {
-      title: "\u0627\u0644\u0641\u0631\u0648\u0639",
+      title: "الفروع",
       html: branchesView(user),
       mount() {
         const f = document.getElementById("branch-form");
@@ -1693,7 +1711,7 @@ var branchesScreen = {
           const d = Object.fromEntries(new FormData(f));
           db.branches.push({ id: uid("br-"), name: d.name.trim(), short: (d.short || d.name).trim(), days: (d.days || "").trim() });
           save();
-          toast("\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0641\u0631\u0639 \u2713", "ok");
+          toast("تمت إضافة الفرع ✓", "ok");
           render();
         };
       }
@@ -1703,27 +1721,27 @@ var branchesScreen = {
 var groupScreen = {
   render(route) {
     const g = store.group(route.param);
-    if (!g) return { title: "\u0645\u062C\u0645\u0648\u0639\u0629", html: `<div class="wrap"><div class="empty">\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629</div></div>` };
+    if (!g) return { title: "مجموعة", html: `<div class="wrap"><div class="empty">المجموعة مش موجودة</div></div>` };
     const coaches = db.users.filter((u) => u.role === "coach");
     const count = store.playersIn(g.id).length;
     const html = `<div class="wrap">
-      <button class="btn btn--ghost btn--sm" data-nav="branches/${g.branchId}" style="margin-bottom:10px">\u2192 ${esc(store.branchName(g.branchId))}</button>
+      <button class="btn btn--ghost btn--sm" data-nav="branches/${g.branchId}" style="margin-bottom:10px">→ ${esc(store.branchName(g.branchId))}</button>
       <div class="card">
         <form id="edit-group">
-          <div class="field"><label>\u0627\u0633\u0645 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629</label><input class="input" name="name" value="${esc(g.name)}" required /></div>
-          <div class="field"><label>\u0627\u0644\u0645\u062F\u0631\u0628 \u0627\u0644\u0645\u0633\u0624\u0648\u0644</label>
+          <div class="field"><label>اسم المجموعة</label><input class="input" name="name" value="${esc(g.name)}" required /></div>
+          <div class="field"><label>المدرب المسؤول</label>
             <select class="select" name="coachId">
-              <option value="">\u0628\u062F\u0648\u0646 \u0645\u062F\u0631\u0628</option>
+              <option value="">بدون مدرب</option>
               ${coaches.map((c) => `<option value="${c.id}" ${g.coachId === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
             </select>
           </div>
-          <button class="btn btn--gold btn--block" type="submit">\u062D\u0641\u0638</button>
+          <button class="btn btn--gold btn--block" type="submit">حفظ</button>
         </form>
-        <p class="note" style="margin-top:10px">${num(count)} \u0644\u0627\u0639\u0628 \u0641\u064A \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629.</p>
+        <p class="note" style="margin-top:10px">${num(count)} لاعب في المجموعة.</p>
       </div>
     </div>`;
     return {
-      title: "\u062A\u0639\u062F\u064A\u0644 \u0645\u062C\u0645\u0648\u0639\u0629",
+      title: "تعديل مجموعة",
       html,
       mount() {
         const f = document.getElementById("edit-group");
@@ -1733,7 +1751,7 @@ var groupScreen = {
           g.name = d.name.trim();
           g.coachId = d.coachId || null;
           save();
-          toast("\u062A\u0645 \u0627\u0644\u062D\u0641\u0638 \u2713", "ok");
+          toast("تم الحفظ ✓", "ok");
           go("branches/" + g.branchId);
         };
       }
@@ -1744,7 +1762,7 @@ var playersScreen = {
   render(route, user) {
     if (route.param) {
       return {
-        title: "\u0644\u0627\u0639\u0628",
+        title: "لاعب",
         html: playerDetailView(route.param, user),
         mount() {
           const sg = document.getElementById("save-group");
@@ -1753,13 +1771,13 @@ var playersScreen = {
             const gid = document.getElementById("player-group").value;
             const label = sg.textContent;
             sg.disabled = true;
-            sg.textContent = "\u062C\u0627\u0631\u064D \u0627\u0644\u062D\u0641\u0638\u2026";
+            sg.textContent = "جارٍ الحفظ…";
             try {
               if (!user.remote) {
                 const pl = store.player(route.param);
                 pl.groupId = gid || null;
                 save();
-                toast("\u062A\u0645 \u062D\u0641\u0638 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u2713", "ok");
+                toast("تم حفظ المجموعة ✓", "ok");
                 render();
                 return;
               }
@@ -1774,10 +1792,10 @@ var playersScreen = {
                 group_id: gid
               });
               await refreshRemote();
-              toast("\u062A\u0645 \u062D\u0641\u0638 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u2713", "ok");
+              toast("تم حفظ المجموعة ✓", "ok");
               render();
             } catch (err) {
-              toast(err && err.message || "\u062A\u0639\u0630\u0651\u0631 \u062D\u0641\u0638 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629", "bad");
+              toast(err && err.message || "تعذّر حفظ المجموعة", "bad");
             } finally {
               sg.disabled = false;
               sg.textContent = label;
@@ -1800,21 +1818,21 @@ var playersScreen = {
               });
             }
             save();
-            toast(`\u062A\u0645\u062A \u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u2713 \u0627\u0644\u062F\u062E\u0648\u0644: ${p.phone} / ${String(p.phone).slice(-4)}`, "ok");
+            toast(`تمت الموافقة ✓ الدخول: ${p.phone} / ${String(p.phone).slice(-4)}`, "ok");
             render();
           };
           const rj = document.getElementById("reject-player");
           if (rj) rj.onclick = () => {
             db.players = db.players.filter((x) => x.id !== rj.dataset.id);
             save();
-            toast("\u062A\u0645 \u0631\u0641\u0636 \u0627\u0644\u0637\u0644\u0628");
+            toast("تم رفض الطلب");
             go("players");
           };
         }
       };
     }
     return {
-      title: "\u0627\u0644\u0644\u0627\u0639\u0628\u0648\u0646",
+      title: "اللاعبون",
       html: playersView(user),
       mount() {
         const fb = document.getElementById("filter-branch");
@@ -1846,25 +1864,25 @@ var playersScreen = {
 var newPlayerScreen = {
   render() {
     const html = `<div class="wrap">
-      <button class="btn btn--ghost btn--sm" data-nav="players" style="margin-bottom:10px">\u2192 \u0627\u0644\u0644\u0627\u0639\u0628\u0648\u0646</button>
+      <button class="btn btn--ghost btn--sm" data-nav="players" style="margin-bottom:10px">→ اللاعبون</button>
       <div class="card">
-        <div class="card-title" style="font-size:15px">\u0644\u0627\u0639\u0628 \u062C\u062F\u064A\u062F</div>
+        <div class="card-title" style="font-size:15px">لاعب جديد</div>
         <form id="new-player" style="margin-top:10px">
-          <div class="field"><label>\u0627\u0644\u0627\u0633\u0645</label><input class="input" name="name" required /></div>
-          <div class="field"><label>\u0645\u0648\u0628\u0627\u064A\u0644 \u0648\u0644\u064A \u0627\u0644\u0623\u0645\u0631</label><input class="input" name="phone" type="tel" inputmode="tel" required placeholder="01xxxxxxxxx" /></div>
+          <div class="field"><label>الاسم</label><input class="input" name="name" required /></div>
+          <div class="field"><label>موبايل ولي الأمر</label><input class="input" name="phone" type="tel" inputmode="tel" required placeholder="01xxxxxxxxx" /></div>
           <div class="row2">
-            <div class="field"><label>\u0633\u0646\u0629 \u0627\u0644\u0645\u064A\u0644\u0627\u062F</label><input class="input" name="birthYear" type="number" value="2016" min="2005" max="2023" required /></div>
-            <div class="field"><label>\u0627\u0644\u0641\u0631\u0639</label><select class="select" name="branchId" id="np-branch">
+            <div class="field"><label>سنة الميلاد</label><input class="input" name="birthYear" type="number" value="2016" min="2005" max="2023" required /></div>
+            <div class="field"><label>الفرع</label><select class="select" name="branchId" id="np-branch">
               ${db.branches.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}
             </select></div>
           </div>
-          <div class="field"><label>\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629</label><select class="select" name="groupId" id="np-group"></select></div>
-          <button class="btn btn--gold btn--block" type="submit">\u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0644\u0627\u0639\u0628</button>
+          <div class="field"><label>المجموعة</label><select class="select" name="groupId" id="np-group"></select></div>
+          <button class="btn btn--gold btn--block" type="submit">إضافة اللاعب</button>
         </form>
       </div>
     </div>`;
     return {
-      title: "\u0644\u0627\u0639\u0628 \u062C\u062F\u064A\u062F",
+      title: "لاعب جديد",
       html,
       mount() {
         const bs = document.getElementById("np-branch");
@@ -1890,7 +1908,7 @@ var newPlayerScreen = {
           };
           db.players.push(p);
           save();
-          toast("\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0644\u0627\u0639\u0628 \u2713", "ok");
+          toast("تمت إضافة اللاعب ✓", "ok");
           go("players");
         };
       }
@@ -1905,26 +1923,26 @@ var requestsScreen = {
         <div class="card-head">
           <div>
             <div class="card-title" style="font-size:15px">${esc(r.name)}</div>
-            <div class="card-sub">${esc(store.branchName(r.branch_id))} \xB7 \u0645\u0648\u0627\u0644\u064A\u062F ${esc(String(r.birth_date || "").slice(0, 4))}</div>
+            <div class="card-sub">${esc(store.branchName(r.branch_id))} · مواليد ${esc(String(r.birth_date || "").slice(0, 4))}</div>
             <div class="row-meta" dir="ltr">${esc(r.whatsapp || "")}</div>
           </div>
-          <span class="pill pill--gold">\u0642\u064A\u062F \u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629</span>
+          <span class="pill pill--gold">قيد المراجعة</span>
         </div>
         <div class="row2" style="margin-top:10px">
-          <button class="btn btn--gold" disabled style="opacity:.55">\u0642\u0628\u0648\u0644</button>
-          <button class="btn btn--ghost" disabled style="opacity:.55">\u0631\u0641\u0636</button>
+          <button class="btn btn--gold" disabled style="opacity:.55">قبول</button>
+          <button class="btn btn--ghost" disabled style="opacity:.55">رفض</button>
         </div>
       </div>`;
       return {
-        title: "\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062A\u0633\u062C\u064A\u0644",
+        title: "طلبات التسجيل",
         html: `<div class="wrap">
-          <button class="btn btn--ghost btn--sm" data-nav="players" style="margin-bottom:10px">\u2192 \u0627\u0644\u0644\u0627\u0639\u0628\u0648\u0646</button>
+          <button class="btn btn--ghost btn--sm" data-nav="players" style="margin-bottom:10px">→ اللاعبون</button>
           <div class="card">
-            <div class="card-title">\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062A\u0633\u062C\u064A\u0644</div>
-            <div class="card-sub">${num(demo.length)} \u0637\u0644\u0628 \u0645\u0633\u062A\u0646\u064A \u0645\u0648\u0627\u0641\u0642\u0629</div>
+            <div class="card-title">طلبات التسجيل</div>
+            <div class="card-sub">${num(demo.length)} طلب مستني موافقة</div>
           </div>
-          ${demo.length ? demo.map(cardD).join("") : `<div class="card"><div class="empty">\u0645\u0641\u064A\u0634 \u0637\u0644\u0628\u0627\u062A \u062C\u062F\u064A\u062F\u0629</div></div>`}
-          <p class="note">\u062F\u064A \u0645\u0639\u0627\u064A\u0646\u0629 \u0628\u0628\u064A\u0627\u0646\u0627\u062A \u062A\u062C\u0631\u064A\u0628\u064A\u0629 \u2014 \u0627\u0644\u0642\u0628\u0648\u0644 \u0648\u0627\u0644\u0631\u0641\u0636 \u0628\u064A\u0634\u062A\u063A\u0644\u0648\u0627 \u0628\u0639\u062F \u0627\u0644\u062F\u062E\u0648\u0644 \u0628\u062D\u0633\u0627\u0628 \u0627\u0644\u0625\u062F\u0627\u0631\u0629.</p>
+          ${demo.length ? demo.map(cardD).join("") : `<div class="card"><div class="empty">مفيش طلبات جديدة</div></div>`}
+          <p class="note">دي معاينة ببيانات تجريبية — القبول والرفض بيشتغلوا بعد الدخول بحساب الإدارة.</p>
         </div>`
       };
     }
@@ -1935,7 +1953,7 @@ var requestsScreen = {
         render();
       }).catch((err) => {
         db.regsLoaded = false;
-        toast(err && err.message || "\u062A\u0639\u0630\u0651\u0631 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A", "bad");
+        toast(err && err.message || "تعذّر تحميل الطلبات", "bad");
       });
     }
     const list = db.registrations || [];
@@ -1944,34 +1962,34 @@ var requestsScreen = {
       <div class="card-head">
         <div>
           <div class="card-title" style="font-size:15px">${esc(r.name)}</div>
-          <div class="card-sub">${esc(store.branchName(r.branch_id))} \xB7 \u0645\u0648\u0627\u0644\u064A\u062F ${esc(String(r.birth_date || "").slice(0, 4))}</div>
+          <div class="card-sub">${esc(store.branchName(r.branch_id))} · مواليد ${esc(String(r.birth_date || "").slice(0, 4))}</div>
           <div class="row-meta" dir="ltr">${esc(r.whatsapp || "")}</div>
         </div>
-        <span class="pill pill--gold">\u0642\u064A\u062F \u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629</span>
+        <span class="pill pill--gold">قيد المراجعة</span>
       </div>
       <div class="row2" style="margin-top:10px">
-        <button class="btn btn--gold" data-accept="${esc(r.id)}">\u0642\u0628\u0648\u0644</button>
-        <button class="btn btn--ghost" data-reject="${esc(r.id)}">\u0631\u0641\u0636</button>
+        <button class="btn btn--gold" data-accept="${esc(r.id)}">قبول</button>
+        <button class="btn btn--ghost" data-reject="${esc(r.id)}">رفض</button>
       </div>
     </div>`;
     const html = `<div class="wrap">
-      <button class="btn btn--ghost btn--sm" data-nav="players" style="margin-bottom:10px">\u2192 \u0627\u0644\u0644\u0627\u0639\u0628\u0648\u0646</button>
+      <button class="btn btn--ghost btn--sm" data-nav="players" style="margin-bottom:10px">→ اللاعبون</button>
       <div class="card">
         <div class="card-head">
-          <div><div class="card-title">\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062A\u0633\u062C\u064A\u0644</div><div class="card-sub">${num(pending.length)} \u0637\u0644\u0628 \u0645\u0633\u062A\u0646\u064A \u0645\u0648\u0627\u0641\u0642\u0629</div></div>
-          <button class="iconbtn" id="refresh-regs">\u062A\u062D\u062F\u064A\u062B</button>
+          <div><div class="card-title">طلبات التسجيل</div><div class="card-sub">${num(pending.length)} طلب مستني موافقة</div></div>
+          <button class="iconbtn" id="refresh-regs">تحديث</button>
         </div>
       </div>
-      ${pending.length ? pending.map(card).join("") : `<div class="card"><div class="empty">\u0645\u0641\u064A\u0634 \u0637\u0644\u0628\u0627\u062A \u062C\u062F\u064A\u062F\u0629</div></div>`}
+      ${pending.length ? pending.map(card).join("") : `<div class="card"><div class="empty">مفيش طلبات جديدة</div></div>`}
       ${db.lastAccepted ? `<div class="card" style="border-color:rgba(95,191,138,.5)">
-        <div class="card-title" style="font-size:14px">\u062A\u0645 \u0642\u0628\u0648\u0644 ${esc(db.lastAccepted.name)}</div>
-        <p class="note" style="margin-top:6px">\u0627\u0628\u0639\u062A \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u062F\u064A \u0644\u0644\u0627\u0639\u0628 \u2014 \u0628\u064A\u062F\u062E\u0644 \u0628\u064A\u0647\u0627 \u0627\u0644\u062A\u0637\u0628\u064A\u0642:</p>
-        <div class="row" style="margin-top:8px"><div class="row-main"><div class="row-title" dir="ltr">${esc(db.lastAccepted.phone)}</div><div class="row-meta">\u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644</div></div></div>
-        <div class="row"><div class="row-main"><div class="row-title" dir="ltr">${esc(db.lastAccepted.password)}</div><div class="row-meta">\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A</div></div></div>
+        <div class="card-title" style="font-size:14px">تم قبول ${esc(db.lastAccepted.name)}</div>
+        <p class="note" style="margin-top:6px">ابعت البيانات دي للاعب — بيدخل بيها التطبيق:</p>
+        <div class="row" style="margin-top:8px"><div class="row-main"><div class="row-title" dir="ltr">${esc(db.lastAccepted.phone)}</div><div class="row-meta">رقم الموبايل</div></div></div>
+        <div class="row"><div class="row-main"><div class="row-title" dir="ltr">${esc(db.lastAccepted.password)}</div><div class="row-meta">الرقم السري</div></div></div>
       </div>` : ""}
     </div>`;
     return {
-      title: "\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062A\u0633\u062C\u064A\u0644",
+      title: "طلبات التسجيل",
       html,
       mount() {
         const rf = document.getElementById("refresh-regs");
@@ -1984,18 +2002,18 @@ var requestsScreen = {
             const id = b.dataset.accept;
             const reg = (db.registrations || []).find((r) => r.id === id);
             b.disabled = true;
-            b.textContent = "\u062C\u0627\u0631\u064D \u0627\u0644\u0642\u0628\u0648\u0644\u2026";
+            b.textContent = "جارٍ القبول…";
             try {
               const res = await api.acceptRegistration({ id });
               db.lastAccepted = { name: reg ? reg.name : "", phone: res.phone || "", password: res.password || "" };
               db.registrations = (db.registrations || []).filter((r) => r.id !== id);
               await refreshRemote();
-              toast("\u062A\u0645 \u0642\u0628\u0648\u0644 \u0627\u0644\u0644\u0627\u0639\u0628 \u2713", "ok");
+              toast("تم قبول اللاعب ✓", "ok");
               render();
             } catch (err) {
-              toast(err && err.message || "\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u0642\u0628\u0648\u0644", "bad");
+              toast(err && err.message || "تعذّر القبول", "bad");
               b.disabled = false;
-              b.textContent = "\u0642\u0628\u0648\u0644";
+              b.textContent = "قبول";
             }
           };
         });
@@ -2003,23 +2021,250 @@ var requestsScreen = {
           b.onclick = async () => {
             if (!b.dataset.armed) {
               b.dataset.armed = "1";
-              b.textContent = "\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0631\u0641\u0636";
+              b.textContent = "تأكيد الرفض";
               return;
             }
             const id = b.dataset.reject;
             b.disabled = true;
-            b.textContent = "\u062C\u0627\u0631\u064D \u0627\u0644\u0631\u0641\u0636\u2026";
+            b.textContent = "جارٍ الرفض…";
             try {
               await api.rejectRegistration({ id });
               db.registrations = (db.registrations || []).filter((r) => r.id !== id);
-              toast("\u062A\u0645 \u0631\u0641\u0636 \u0627\u0644\u0637\u0644\u0628");
+              toast("تم رفض الطلب");
               render();
             } catch (err) {
-              toast(err && err.message || "\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u0631\u0641\u0636", "bad");
+              toast(err && err.message || "تعذّر الرفض", "bad");
               b.disabled = false;
-              b.textContent = "\u0631\u0641\u0636";
+              b.textContent = "رفض";
             }
           };
+        });
+      }
+    };
+  }
+};
+var coachGroupsOf = (id) => db.groups.filter((g) => (g.coachIds || []).map(String).includes(String(id)));
+var coachesScreen = {
+  render(route, user) {
+    if (!db.usersLoaded) {
+      db.usersLoaded = true;
+      api.listUsers().then((list) => {
+        db.remoteUsers = list || [];
+        render();
+      }).catch((err) => {
+        db.usersLoaded = false;
+        toast(err && err.message || "تعذّر تحميل المدربين", "bad");
+      });
+    }
+    const coaches = (db.remoteUsers || []).filter((u) => normalizeRole(u.role) === "coach").sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
+    const card = (c) => {
+      const n = coachGroupsOf(c.id).length;
+      return `<div class="card" data-coach="${esc(c.id)}" style="cursor:pointer">
+        <div class="card-head">
+          <div style="min-width:0">
+            <div class="card-title">${esc(c.name)}</div>
+            <div class="card-sub" dir="ltr" style="text-align:right">${esc(c.phone || "")}</div>
+          </div>
+          <span class="pill ${c.active === false ? "pill--bad" : "pill--ok"}">${c.active === false ? "موقوف" : "مفعّل"}</span>
+        </div>
+        <div class="row-meta" style="margin-top:6px">${esc(store.branchName(c.branch_id))} · ${num(n)} مجموعة</div>
+      </div>`;
+    };
+    const html = `<div class="wrap">
+      <button class="btn btn--ghost btn--sm" data-nav="branches" style="margin-bottom:10px">→ الفروع</button>
+      <button class="btn btn--gold btn--block" id="add-coach" style="margin-bottom:10px">+ إضافة مدرب</button>
+      <div class="section-title">المدربين (${num(coaches.length)})</div>
+      ${coaches.length ? coaches.map(card).join("") : `<div class="empty">${db.usersLoaded ? "مفيش مدربين لسه" : "بيتم التحميل…"}</div>`}
+    </div>`;
+    return {
+      title: "المدربين",
+      html,
+      mount() {
+        const add = document.getElementById("add-coach");
+        if (add) add.onclick = () => go("coach/new");
+        document.querySelectorAll("[data-coach]").forEach((c) => {
+          c.onclick = () => go("coach/" + c.dataset.coach);
+        });
+      }
+    };
+  }
+};
+var coachScreen = {
+  render(route, user) {
+    const id = route.param && route.param !== "new" ? String(route.param) : "";
+    if (!db.usersLoaded) {
+      db.usersLoaded = true;
+      api.listUsers().then((list) => {
+        db.remoteUsers = list || [];
+        render();
+      }).catch((err) => {
+        db.usersLoaded = false;
+        toast(err && err.message || "تعذّر تحميل المدربين", "bad");
+      });
+    }
+    const c = id ? (db.remoteUsers || []).find((u) => String(u.id) === id) : null;
+    if (id && !c && !(db.remoteUsers || []).length) {
+      return { title: "مدرب", html: `<div class="wrap"><div class="empty">بيتم التحميل…</div></div>` };
+    }
+    if (id && !c) {
+      return { title: "مدرب", html: `<div class="wrap"><button class="btn btn--ghost btn--sm" data-nav="coaches" style="margin-bottom:10px">→ المدربين</button><div class="empty">المدرب مش موجود</div></div>` };
+    }
+    const branchId = ui.coachBranch || c && c.branch_id || (db.branches[0] || {}).id || "";
+    const owned = new Set(c ? coachGroupsOf(c.id).map((g) => String(g.id)) : []);
+    const branchOpts = db.branches.map((b) => `<option value="${b.id}" ${b.id === branchId ? "selected" : ""}>${esc(b.name)}</option>`).join("");
+    const byBranch = db.branches.map((b) => ({ b, list: db.groups.filter((g) => g.branchId === b.id) })).filter((x) => x.list.length);
+    const groupBoxes = byBranch.length ? byBranch.map(({ b, list }) => `<div class="branch-head">
+            <span>${esc(b.name)}</span>
+            <button type="button" class="mini" data-all="${esc(b.id)}">تحديد الكل</button>
+          </div>
+          ${list.map((g) => `<label class="checkrow">
+            <input type="checkbox" data-gid="${esc(g.id)}" data-branch="${esc(b.id)}" ${owned.has(String(g.id)) ? "checked" : ""} />
+            <span>${esc(g.name)}</span>
+          </label>`).join("")}`).join("") : `<p class="note">مفيش مجموعات لسه.</p>`;
+    const html = `<div class="wrap">
+      <button class="btn btn--ghost btn--sm" data-nav="coaches" style="margin-bottom:10px">→ المدربين</button>
+      <div class="card">
+        <div class="card-title">${id ? "تعديل مدرب" : "إضافة مدرب"}</div>
+        <form id="coach-form" style="margin-top:10px">
+          <div class="field"><label>الاسم</label><input class="input" name="name" required value="${esc(c ? c.name : "")}" placeholder="اسم المدرب" /></div>
+          <div class="field"><label>الموبايل</label><input class="input" name="phone" type="tel" inputmode="tel" required value="${esc(c ? c.phone : "")}" placeholder="01xxxxxxxxx" dir="ltr" /></div>
+          <div class="field"><label>الرقم السري${id ? " (اختياري)" : ""}</label><input class="input" name="password" type="password" inputmode="numeric" ${id ? "" : "required"} placeholder="${id ? "سيبها فاضية لو مش عايز تغيّرها" : "4 أرقام على الأقل"}" /></div>
+          <div class="field"><label>الفرع الأساسي</label><select class="select" name="branchId" id="coach-branch">${branchOpts}</select>
+            <div class="hint" style="margin-top:6px">ده فرع الحساب. اللي بيحدد شغل المدرب هو المجموعات اللي بتعلّمها تحت، وممكن تكون من أكتر من فرع.</div>
+          </div>
+          <div id="coach-error" class="lg-error hidden" style="margin:2px 0 10px"></div>
+          <button class="btn btn--gold btn--block" type="submit" id="coach-save">${id ? "حفظ التعديلات" : "إضافة المدرب"}</button>
+        </form>
+        ${id ? c.active === false ? `<button class="btn btn--gold btn--block" id="coach-enable" style="margin-top:10px">تفعيل الحساب</button>` : `<button class="btn btn--ghost btn--block" id="coach-disable" style="margin-top:10px">إيقاف وإزالة</button>
+             <div id="coach-confirm" class="confirm hidden" style="margin-top:10px">
+               <p class="note">هيتوقف حساب ${esc(c.name)} ويتشال من كل مجموعاته. تقدر ترجّعه وتختار مجموعاته تاني في أي وقت.</p>
+               <div class="row2" style="margin-top:8px">
+                 <button class="btn btn--ghost" id="coach-cancel" type="button">إلغاء</button>
+                 <button class="btn btn--gold" id="coach-confirm-yes" type="button">أيوه، إيقاف وإزالة</button>
+               </div>
+             </div>` : ""}
+      </div>
+      <div class="card">
+        <div class="card-title" style="font-size:14px">مجموعات المدرب</div>
+        <p class="note" style="margin-top:4px">علّم كل مجموعة المدرب مسؤول عنها، من أي فرع.</p>
+        <div style="margin-top:8px">${groupBoxes}</div>
+      </div>
+    </div>`;
+    return {
+      title: id ? "تعديل مدرب" : "إضافة مدرب",
+      html,
+      mount() {
+        const br = document.getElementById("coach-branch");
+        if (br) br.onchange = () => {
+          ui.coachBranch = br.value;
+          render();
+        };
+        const boxesOf = (bid) => [...document.querySelectorAll("[data-gid]")].filter((x) => x.dataset.branch === bid);
+        const syncAll = () => {
+          document.querySelectorAll("[data-all]").forEach((btn) => {
+            const boxes = boxesOf(btn.dataset.all);
+            const on = boxes.length > 0 && boxes.every((x) => x.checked);
+            btn.textContent = on ? "إلغاء الكل" : "تحديد الكل";
+          });
+        };
+        document.querySelectorAll("[data-all]").forEach((btn) => {
+          btn.onclick = () => {
+            const boxes = boxesOf(btn.dataset.all);
+            const on = boxes.length > 0 && boxes.every((x) => x.checked);
+            boxes.forEach((x) => {
+              x.checked = !on;
+            });
+            syncAll();
+          };
+        });
+        document.querySelectorAll("[data-gid]").forEach((x) => {
+          x.onchange = syncAll;
+        });
+        syncAll();
+        const form = document.getElementById("coach-form");
+        const errEl = document.getElementById("coach-error");
+        const showErr = (m) => {
+          if (errEl) {
+            errEl.textContent = m;
+            errEl.classList.remove("hidden");
+          }
+        };
+        const en = document.getElementById("coach-enable");
+        if (en) {
+          en.onclick = async () => {
+            en.disabled = true;
+            try {
+              await api.setUserActive(c.id, true);
+              db.usersLoaded = false;
+              toast("تم تفعيل الحساب ✓", "ok");
+              go("coaches");
+            } catch (err) {
+              showErr(err && err.message || "تعذّر تفعيل الحساب");
+              en.disabled = false;
+            }
+          };
+        }
+        const dis = document.getElementById("coach-disable");
+        const confirmBox = document.getElementById("coach-confirm");
+        const cancel = document.getElementById("coach-cancel");
+        const yes = document.getElementById("coach-confirm-yes");
+        if (dis && confirmBox) {
+          dis.onclick = () => {
+            confirmBox.classList.remove("hidden");
+            dis.disabled = true;
+          };
+        }
+        if (cancel) cancel.onclick = () => {
+          confirmBox.classList.add("hidden");
+          if (dis) dis.disabled = false;
+        };
+        if (yes) {
+          yes.onclick = async () => {
+            yes.disabled = true;
+            yes.textContent = "بيتم…";
+            try {
+              await api.setUserActive(c.id, false);
+              await api.saveUser({ id: c.id, name: c.name, phone: c.phone, branch_id: c.branch_id, role: "coach", group_ids: [] });
+              db.usersLoaded = false;
+              await refreshRemote();
+              toast("تم إيقاف المدرب وإزالته من المجموعات ✓", "ok");
+              go("coaches");
+            } catch (err) {
+              showErr(err && err.message || "تعذّر إيقاف المدرب");
+              yes.disabled = false;
+              yes.textContent = "أيوه، إيقاف وإزالة";
+            }
+          };
+        }
+        if (form) form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const d = Object.fromEntries(new FormData(form));
+          const btn = document.getElementById("coach-save");
+          if (errEl) {
+            errEl.textContent = "";
+            errEl.classList.add("hidden");
+          }
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = "بيتم الحفظ…";
+          }
+          try {
+            const payload = { name: String(d.name || "").trim(), phone: String(d.phone || "").trim(), branch_id: d.branchId, role: "coach" };
+            if (id) payload.id = id;
+            if (String(d.password || "")) payload.password = String(d.password);
+            payload.group_ids = [...document.querySelectorAll("[data-gid]")].filter((x) => x.checked).map((x) => x.dataset.gid);
+            await api.saveUser(payload);
+            db.usersLoaded = false;
+            await refreshRemote();
+            toast(id ? "تم حفظ المدرب ✓" : "تمت إضافة المدرب ✓", "ok");
+            go("coaches");
+          } catch (err) {
+            showErr(err && err.message || "تعذّر الحفظ — جرّب تاني");
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = id ? "حفظ التعديلات" : "إضافة المدرب";
+            }
+          }
         });
       }
     };
@@ -2031,6 +2276,8 @@ registerScreens({
   players: playersScreen,
   "new-player": newPlayerScreen,
   requests: requestsScreen,
+  coaches: coachesScreen,
+  coach: coachScreen,
   attendance,
   ratings,
   me,
