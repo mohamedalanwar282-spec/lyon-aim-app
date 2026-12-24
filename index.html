@@ -3938,16 +3938,20 @@ function render8(ctx2) {
 
   <div class="section-title">وضع الاستخدام</div>
   <div class="card">
-    <div class="segmented" id="role-seg">
+    ${isSheets ? `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="pill pill--gold">${ROLE_LABEL[settings.role] || settings.role}</span><span class="muted-note" style="font-size:11.5px">الدور جاي من حسابك — بيتغيّر من إدارة المستخدمين مش من هنا</span></div>` : `<div class="segmented" id="role-seg">
       ${Object.entries(ROLE_LABEL).map(([k, v]) => `<button data-role="${k}" class="${settings.role === k ? "is-on" : ""}">${v}</button>`).join("")}
-    </div>
-    ${!s2.can("allBranches") ? `
+    </div>`}
+    ${!s2.can("allBranches") ? (isSheets ? `
+      <div class="field" style="margin-top:12px">
+        <label>الفرع</label>
+        <div style="padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px">${(branches.find((b) => b.id === settings.branchId) || branches[0] || {}).name || "—"}</div>
+      </div>` : `
       <div class="field" style="margin-top:12px">
         <label for="branch-pick">الفرع</label>
         <select class="select" id="branch-pick">
           ${branches.map((b) => `<option value="${b.id}" ${b.id === settings.branchId ? "selected" : ""}>${b.name}</option>`).join("")}
         </select>
-      </div>` : ""}
+      </div>`) : ""}
     <ul style="display:grid;gap:7px;margin-top:12px">
       ${perms.map((p) => `<li style="display:flex;gap:8px;font-size:12.5px;align-items:flex-start"><span style="color:var(--ok);margin-top:1px">${icon("check")}</span><span>${p}</span></li>`).join("")}
     </ul>
@@ -5337,6 +5341,8 @@ function tabbar(active) {
   </nav>`;
 }
 function render14() {
+  const _h0 = location.hash;
+  const _y0 = window.scrollY;
   try {
     renderInner();
   } catch (err) {
@@ -5346,6 +5352,7 @@ function render14() {
     const r = document.querySelector("#retry");
     if (r) r.onclick = () => location.reload();
   }
+  if (location.hash === _h0 && _y0 > 0) window.scrollTo(0, _y0);
 }
 function renderLogin() {
   const app = qs("#app");
@@ -5532,3 +5539,4 @@ export {
 </script>
 </body>
 </html>
+
