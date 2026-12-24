@@ -1206,6 +1206,7 @@ document.addEventListener("click", (e) => {
     go(nav.dataset.nav);
     return;
   }
+  if (e.target.closest("input,label,select,button,form,textarea")) return;
   const br = e.target.closest("[data-branch]");
   if (br) {
     go("branches/" + br.dataset.branch);
@@ -2118,7 +2119,7 @@ var coachScreen = {
             <button type="button" class="mini" data-all="${esc(b.id)}">تحديد الكل</button>
           </div>
           ${list.map((g) => `<label class="checkrow">
-            <input type="checkbox" data-gid="${esc(g.id)}" data-branch="${esc(b.id)}" ${owned.has(String(g.id)) ? "checked" : ""} />
+            <input type="checkbox" data-gid="${esc(g.id)}" data-gbranch="${esc(b.id)}" ${owned.has(String(g.id)) ? "checked" : ""} />
             <span>${esc(g.name)}</span>
           </label>`).join("")}`).join("") : `<p class="note">مفيش مجموعات لسه.</p>`;
     const html = `<div class="wrap">
@@ -2159,7 +2160,7 @@ var coachScreen = {
           ui.coachBranch = br.value;
           render();
         };
-        const boxesOf = (bid) => [...document.querySelectorAll("[data-gid]")].filter((x) => x.dataset.branch === bid);
+        const boxesOf = (bid) => [...document.querySelectorAll("[data-gid]")].filter((x) => x.dataset.gbranch === bid);
         const syncAll = () => {
           document.querySelectorAll("[data-all]").forEach((btn) => {
             const boxes = boxesOf(btn.dataset.all);
