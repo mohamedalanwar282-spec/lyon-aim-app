@@ -3965,14 +3965,14 @@ function render8(ctx2) {
 
   <div class="section-title">الفروع والمجموعات</div>
   <div class="card">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div style="display:grid;grid-template-columns:1fr;gap:10px">
       <button type="button" id="branch-pick-btn" style="text-align:right;border:1px solid var(--line);background:#F7F9FC;border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;min-width:0">
         <span style="display:block;font-size:11px;color:var(--muted);margin-bottom:4px">الفرع</span>
         <span style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:700"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${curBranch ? esc(curBranch.name) : "كل الفروع"}</span><span style="color:var(--muted);flex:0 0 auto">▾</span></span>
       </button>
       <button type="button" id="group-pick-btn" style="text-align:right;border:1px solid var(--line);background:#F7F9FC;border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;min-width:0">
         <span style="display:block;font-size:11px;color:var(--muted);margin-bottom:4px">المجموعة</span>
-        <span style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:700"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${curGroup ? esc(curGroup.name) : "كل المجموعات"}</span><span style="color:var(--muted);flex:0 0 auto">▾</span></span>
+        <span style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:700"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${curGroup ? esc(curGroup.name) : (curBranch ? "كل مواليد " + esc(curBranch.short || curBranch.name) : "اختار الفرع الأول")}</span><span style="color:var(--muted);flex:0 0 auto">▾</span></span>
       </button>
     </div>
     ${curBranch || curGroup ? `<div class="row-meta" style="margin-top:10px">${curBranch ? `<span>${esc(curBranch.days || "")}</span><span>${nInBranch(curBranch.id)} لاعب</span>` : ""}${curGroup ? `<span>${s2.branchName(curGroup.branchId)}</span><span>${nInGroup(curGroup.id)} لاعب</span>` : ""}</div>` : `<div class="muted-note" style="margin-top:10px;font-size:11.5px">دوس على الفرع أو المجموعة تختار من الشباك</div>`}
@@ -4093,7 +4093,7 @@ function render8(ctx2) {
       const _bpBtn = root.querySelector("#branch-pick-btn");
       if (_bpBtn) _bpBtn.onclick = () => branchPicker(ctx2);
       const _gpBtn = root.querySelector("#group-pick-btn");
-      if (_gpBtn) _gpBtn.onclick = () => groupPicker(ctx2);
+      if (_gpBtn) _gpBtn.onclick = () => { if (!viewSel().branchId) { toast("اختار الفرع الأول", "error"); branchPicker(ctx2); return; } groupPicker(ctx2); };
       root.querySelectorAll("#role-seg [data-role]").forEach((b) => b.addEventListener("click", () => {
         s2.saveSettings({ role: b.dataset.role });
         ctx2.refresh();
