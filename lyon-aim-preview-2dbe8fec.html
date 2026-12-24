@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Lyon Aim — الحضور والتقييم</title>
+<meta name="theme-color" content="#0A1730" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Lyon Aim" />
+<style>
+/* Lyon Aim — الحضور والتقييم | design tokens: navy + gold (readable first) */
+:root{
+  --navy-950:#07101F; --navy-900:#0A1730; --navy-850:#0D1D3B; --navy-800:#122647;
+  --navy-750:#162C52; --navy-700:#1C3D84;
+  --gold-500:#C39F51; --gold-400:#D4B573; --gold-300:#E3C88C; --gold-100:#F8F1DE;
+  --ink:#F3F6FC; --muted:#AFC0DC; --muted-2:#8FA2C2;
+  --red-500:#E2453F; --green-400:#5FBF8A;
+  --line:rgba(195,159,81,.34); --line-soft:rgba(195,159,81,.18);
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 26px rgba(2,8,20,.45);
+  --nav-h:64px;
+  --font:-apple-system,BlinkMacSystemFont,'SF Arabic','Segoe UI',Tahoma,'Cairo',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font); background:
+    radial-gradient(1200px 500px at 50% -10%, #16305C 0%, transparent 60%),
+    linear-gradient(180deg,#0A1730 0%,#07101F 100%);
+  background-attachment:fixed;
+  color:var(--ink); font-size:15px; line-height:1.6;
+  min-height:100vh; padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--gold-300)}
+h1,h2,h3{margin:0}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+
+/* ---------- header ---------- */
+.appbar{
+  position:sticky;top:0;z-index:40;backdrop-filter:blur(10px);
+  background:linear-gradient(180deg,rgba(7,16,31,.96),rgba(7,16,31,.82));
+  border-bottom:1px solid var(--line-soft);
+}
+.appbar-in{max-width:520px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.crest{width:44px;height:44px;border-radius:50%;background:#fff;padding:3px;object-fit:contain;flex:0 0 auto}
+.appbar-title{flex:1;min-width:0}
+.appbar-eyebrow{font-size:9.5px;letter-spacing:.14em;color:var(--gold-400);font-weight:800}
+.appbar-name{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar-sub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{
+  min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;
+  border-radius:12px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);
+  color:var(--ink);font-size:12px;font-weight:700;padding:0 10px;cursor:pointer;
+}
+
+/* ---------- cards ---------- */
+.card{
+  background:linear-gradient(180deg,rgba(22,44,82,.92),rgba(13,29,59,.94));
+  border:1px solid var(--line); border-radius:var(--radius);
+  padding:14px; box-shadow:var(--shadow); margin-bottom:12px;
+}
+.card--flat{background:rgba(255,255,255,.03);box-shadow:none}
+.card-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.card-title{font-size:16px;font-weight:800}
+.card-sub{font-size:12px;color:var(--muted)}
+.section-title{
+  display:flex;align-items:center;gap:8px;margin:18px 2px 9px;
+  font-size:12.5px;font-weight:800;color:var(--gold-300);letter-spacing:.02em;
+}
+.section-title::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;
+  font-size:11px;font-weight:800;background:rgba(255,255,255,.08);color:var(--ink);
+  border:1px solid rgba(255,255,255,.10);
+}
+.pill--gold{background:rgba(195,159,81,.16);color:var(--gold-300);border-color:var(--line)}
+.pill--ok{background:rgba(95,191,138,.16);color:#9EE0BB;border-color:rgba(95,191,138,.35)}
+.pill--bad{background:rgba(226,69,63,.16);color:#FFB4B0;border-color:rgba(226,69,63,.35)}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:0 18px;border-radius:14px;border:1px solid transparent;
+  font-weight:800;font-size:14.5px;cursor:pointer;background:rgba(255,255,255,.06);color:var(--ink);
+  transition:transform .08s ease, filter .15s ease;
+}
+.btn:active{transform:scale(.985)}
+.btn--gold{background:linear-gradient(180deg,#D9B978,#C39F51);color:#20180A;border-color:#E3C88C;box-shadow:0 8px 20px rgba(195,159,81,.25)}
+.btn--ghost{background:transparent;border-color:var(--line);color:var(--gold-300)}
+.btn--block{width:100%}
+.btn--sm{min-height:38px;font-size:12.5px;padding:0 12px;border-radius:10px}
+.btn:disabled{opacity:.55}
+
+/* ---------- forms ---------- */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.input,.select,textarea{
+  width:100%;min-height:48px;padding:11px 13px;border-radius:13px;
+  background:rgba(6,14,28,.72);border:1px solid rgba(175,192,220,.28);color:var(--ink);
+  font-size:15px;outline:none;
+}
+.input:focus,.select:focus,textarea:focus{border-color:var(--gold-400);box-shadow:0 0 0 3px rgba(195,159,81,.16)}
+.select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold-300) 50%),linear-gradient(135deg,var(--gold-300) 50%,transparent 50%);background-position:calc(0% + 16px) 50%,calc(0% + 21px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-left:34px}
+textarea{min-height:84px;resize:vertical;line-height:1.7}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- segmented (attendance) ---------- */
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.seg button{
+  min-height:46px;font-size:13.5px;border-radius:11px;border:1px solid rgba(175,192,220,.22);
+  background:rgba(255,255,255,.04);color:var(--muted);font-size:12.5px;font-weight:800;cursor:pointer;
+}
+.seg button.on[data-v="present"]{background:rgba(95,191,138,.22);border-color:rgba(95,191,138,.55);color:#BDF0D2}
+.seg button.on[data-v="absent"]{background:rgba(226,69,63,.22);border-color:rgba(226,69,63,.55);color:#FFC0BC}
+
+/* ---------- list rows ---------- */
+.row{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(175,192,220,.14);margin-bottom:8px;
+}
+.avatar{
+  width:38px;height:38px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:13px;background:rgba(195,159,81,.18);color:var(--gold-300);border:1px solid var(--line)
+}
+.row-main{flex:1;min-width:0}
+.row-title{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-meta{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- kpi ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.kpi{background:rgba(255,255,255,.045);border:1px solid var(--line-soft);border-radius:14px;padding:9px 6px;text-align:center}
+.kpi b{display:block;font-size:19px;line-height:1.2}
+.kpi span{font-size:10px;color:var(--muted)}
+
+/* ---------- tabs ---------- */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;display:grid;
+  background:linear-gradient(180deg,rgba(10,23,48,.96),rgba(5,11,24,.99));
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+}
+.tabbar button{
+  min-height:var(--nav-h);background:none;border:0;color:var(--muted-2);display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:800;cursor:pointer;
+}
+.tabbar button.on{color:var(--gold-300)}
+.tabbar .ic{font-size:18px;line-height:1}
+
+/* ---------- misc ---------- */
+.login-hero{text-align:center;padding:26px 0 10px}
+.login-hero img{width:96px;height:96px;border-radius:24px;background:#fff;padding:6px;object-fit:contain;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.login-hero h1{font-size:23px;margin-top:12px;letter-spacing:.01em}
+.login-hero p{margin:4px 0 0;color:var(--gold-300);font-size:12.5px;font-weight:800;letter-spacing:.06em}
+.demo-chip{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:10px}
+.demo-chip button{min-height:44px;border-radius:12px;border:1px dashed var(--line);background:rgba(195,159,81,.07);color:var(--gold-300);font-size:12px;font-weight:800;cursor:pointer}
+.note{font-size:11.5px;color:var(--muted);line-height:1.75}
+.bar{height:8px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#C39F51,#E3C88C)}
+.skill{margin-bottom:10px}
+.skill-top{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:4px}
+.skill-top span:last-child{color:var(--gold-300)}
+input[type=range]{-webkit-appearance:none;width:100%;height:30px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:rgba(255,255,255,.12)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:linear-gradient(180deg,#E3C88C,#C39F51);border:2px solid #0A1730;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 86px);
+  background:#0F2444;border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:12px;
+  font-size:13px;font-weight:700;z-index:99;box-shadow:var(--shadow);max-width:88vw;text-align:center;
+}
+.toast.bad{border-color:rgba(226,69,63,.6);background:#3A1313}
+.toast.ok{border-color:rgba(95,191,138,.6);background:#0F2E1F}
+.sticky-save{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);z-index:35;margin-top:14px}
+.empty{text-align:center;padding:22px 10px;color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.__CREST__ = "data:image/webp;base64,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";</script>
+<script type="module">
+// src/seed.js
+var BRANCHES = [
+  { id: "br-modern", name: "\u0645\u062F\u0631\u0633\u0629 \u0645\u0648\u062F\u0631\u0646", short: "\u0645\u0648\u062F\u0631\u0646", days: "\u0627\u0644\u0623\u062D\u062F \u0648\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621" },
+  { id: "br-future", name: "\u0645\u062F\u0631\u0633\u0629 \u0641\u064A\u0648\u062A\u0634\u0631 \u0628\u064A\u0648\u0646\u064A\u0631\u0632", short: "\u0641\u064A\u0648\u062A\u0634\u0631", days: "\u0627\u0644\u0633\u0628\u062A \u0648\u0627\u0644\u0627\u062B\u0646\u064A\u0646 \u0648\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621" },
+  { id: "br-insight", name: "\u0645\u062F\u0631\u0633\u0629 \u0627\u0646\u0633\u0627\u064A\u062A", short: "\u0627\u0646\u0633\u0627\u064A\u062A", days: "\u0627\u0644\u0633\u0628\u062A \u0648\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621" },
+  { id: "br-october", name: "\u0646\u0627\u062F\u064A \u0623\u0643\u062A\u0648\u0628\u0631 (\u0662)", short: "\u0627\u0644\u0641\u0631\u062F\u0648\u0633", days: "\u0627\u0644\u0627\u062B\u0646\u064A\u0646 \u0648\u0627\u0644\u062E\u0645\u064A\u0633" },
+  { id: "br-pyramids", name: "\u0646\u0627\u062F\u064A \u0628\u064A\u0631\u0627\u0645\u064A\u062F\u0632 \u0628\u0627\u0631\u0643", short: "\u0628\u064A\u0631\u0627\u0645\u064A\u062F\u0632", days: "\u0627\u0644\u062E\u0645\u064A\u0633" }
+];
+var YEARS = [2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011];
+var COACHES = [
+  { id: "u-coach-1", name: "\u0643\u0627\u0628\u062A\u0646 \u0623\u062D\u0645\u062F", phone: "01011111111", password: "1234", role: "coach", branchId: "br-october" },
+  { id: "u-coach-2", name: "\u0643\u0627\u0628\u062A\u0646 \u0645\u0635\u0637\u0641\u0649", phone: "01022222222", password: "1234", role: "coach", branchId: "br-future" },
+  { id: "u-coach-3", name: "\u0643\u0627\u0628\u062A\u0646 \u0633\u0627\u0631\u0629", phone: "01033333333", password: "1234", role: "coach", branchId: "br-modern" }
+];
+var ADMIN = { id: "u-admin", name: "\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0623\u0643\u0627\u062F\u064A\u0645\u064A\u0629", phone: "01000000000", password: "1234", role: "admin", branchId: null };
+var FIRST = ["\u064A\u0648\u0633\u0641", "\u0639\u0645\u0631", "\u0623\u062D\u0645\u062F", "\u0645\u0627\u0644\u0643", "\u062D\u0645\u0632\u0629", "\u0632\u064A\u0627\u062F", "\u0633\u064A\u0641", "\u0645\u0631\u0648\u0627\u0646", "\u0622\u062F\u0645", "\u0637\u0647", "\u062E\u0627\u0644\u062F", "\u0623\u0646\u0633", "\u0628\u0644\u0627\u0644", "\u064A\u0627\u0633\u064A\u0646", "\u0645\u0624\u0645\u0646", "\u0631\u0627\u0645\u064A", "\u0643\u0631\u064A\u0645", "\u0647\u0634\u0627\u0645", "\u0645\u0627\u0632\u0646", "\u0641\u0624\u0627\u062F", "\u0625\u064A\u0627\u062F", "\u062A\u064A\u0645", "\u0645\u0631\u064A\u0645", "\u062C\u0646\u0649", "\u0644\u064A\u0627\u0646", "\u062D\u0644\u0627", "\u0633\u0644\u0645\u0649", "\u0645\u0644\u0643", "\u0631\u064A\u062A\u0627\u0644", "\u062A\u0627\u0644\u0627", "\u0644\u0627\u0631\u0627", "\u064A\u0627\u0633\u0645\u064A\u0646", "\u0646\u0648\u0631", "\u0647\u0646\u0627", "\u0645\u064A"];
+var FAMILY = ["\u0639\u0628\u062F \u0627\u0644\u0631\u062D\u0645\u0646", "\u0627\u0644\u0634\u0631\u064A\u0641", "\u0645\u0635\u0637\u0641\u0649", "\u062D\u0633\u0646", "\u0625\u0628\u0631\u0627\u0647\u064A\u0645", "\u0633\u0627\u0645\u064A", "\u0641\u062A\u062D\u064A", "\u0639\u0627\u062F\u0644", "\u0631\u0645\u0636\u0627\u0646", "\u0627\u0644\u062C\u0646\u062F\u064A", "\u0634\u0639\u0628\u0627\u0646", "\u0627\u0644\u0642\u0627\u0636\u064A", "\u0645\u0646\u0635\u0648\u0631", "\u0639\u0628\u062F \u0627\u0644\u0644\u0647", "\u0635\u0628\u0631\u064A", "\u063A\u0627\u0646\u0645", "\u0627\u0644\u0634\u0627\u0645\u064A", "\u062A\u0648\u0641\u064A\u0642"];
+var rnd = (seed) => () => {
+  seed = seed + 1831565813 | 0;
+  let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+};
+function buildSeed() {
+  const r = rnd(24122026);
+  const groups = [];
+  BRANCHES.forEach((b) => {
+    if (b.id === "br-pyramids") {
+      groups.push({ id: "g-pyr-prep", branchId: b.id, name: "\u0645\u0648\u0627\u0644\u064A\u062F 2018-2019 \u0627\u0644\u062A\u062C\u0647\u064A\u0632\u064A", coachId: "u-coach-2" });
+      [2017, 2016, 2015].forEach((y) => groups.push({ id: `g-pyr-${y}`, branchId: b.id, name: `\u0645\u0648\u0627\u0644\u064A\u062F ${y}`, coachId: "u-coach-2" }));
+      return;
+    }
+    YEARS.forEach((y, i) => {
+      const coachId = i % 3 === 0 ? "u-coach-1" : i % 3 === 1 ? "u-coach-2" : "u-coach-3";
+      groups.push({ id: `g-${b.id.slice(3)}-${y}`, branchId: b.id, name: `\u0645\u0648\u0627\u0644\u064A\u062F ${y}`, coachId });
+    });
+    groups.push({ id: `g-${b.id.slice(3)}-girls`, branchId: b.id, name: "\u0628\u0646\u0627\u062A", coachId: "u-coach-3" });
+  });
+  const players = [];
+  let n = 0;
+  groups.forEach((g, gi) => {
+    const size = 6 + Math.floor(r() * 4);
+    for (let i = 0; i < size; i++) {
+      n += 1;
+      const first = FIRST[(n * 5 + gi * 3) % FIRST.length];
+      const fam = FAMILY[(n * 7 + gi) % FAMILY.length];
+      const year = Number((g.name.match(/20\d{2}/) || [0, 2016])[0]) || 2016;
+      players.push({
+        id: `p-${String(n).padStart(3, "0")}`,
+        name: `${first} ${fam}`,
+        phone: `011${String(1e7 + n * 977).slice(0, 8)}`,
+        birthYear: year,
+        branchId: g.branchId,
+        groupId: g.id,
+        status: "active",
+        createdAt: "2026-11-01"
+      });
+    }
+  });
+  const demoPlayer = players[0];
+  const playerUser = { id: "u-player-1", name: demoPlayer.name, phone: "01044444444", password: "1234", role: "player", playerId: demoPlayer.id, branchId: demoPlayer.branchId, groupId: demoPlayer.groupId };
+  const sessions = [];
+  const attendance2 = [];
+  const dates = ["2026-12-15", "2026-12-17", "2026-12-19"];
+  const sampleGroups = ["g-october-2016", "g-future-2017", "g-modern-2016", "g-modern-2022"];
+  sampleGroups.forEach((gid) => {
+    const roster = players.filter((p) => p.groupId === gid);
+    if (!roster.length) return;
+    dates.forEach((date, di) => {
+      const sid = `s-${gid}-${date}`;
+      sessions.push({ id: sid, groupId: gid, date, by: "u-coach-1", at: `${date}T19:30:00` });
+      roster.forEach((p, pi) => {
+        const roll = r();
+        const status = roll > 0.78 ? "absent" : "present";
+        attendance2.push({ id: `a-${sid}-${p.id}`, sessionId: sid, groupId: gid, playerId: p.id, date, status, by: "u-coach-1" });
+      });
+    });
+  });
+  const ratings2 = [];
+  const rp = players.slice(0, 12);
+  rp.forEach((p, i) => {
+    const base = 55 + Math.round(r() * 30);
+    ratings2.push({
+      id: `r-2026-11-${p.id}`,
+      playerId: p.id,
+      month: "2026-11",
+      pace: Math.min(99, base + Math.round(r() * 8)),
+      shooting: Math.min(99, base - 4 + Math.round(r() * 10)),
+      passing: Math.min(99, base + Math.round(r() * 6)),
+      stamina: Math.min(99, base - 2 + Math.round(r() * 9)),
+      note: i % 3 === 0 ? "\u062A\u062D\u0633\u0646 \u0648\u0627\u0636\u062D \u0641\u064A \u0627\u0644\u062A\u0645\u0631\u064A\u0631\u060C \u0645\u062D\u062A\u0627\u062C \u0634\u063A\u0644 \u0639\u0644\u0649 \u0627\u0644\u062A\u0633\u062F\u064A\u062F \u0628\u0627\u0644\u0642\u062F\u0645 \u0627\u0644\u0636\u0639\u064A\u0641\u0629." : "",
+      by: "u-coach-1",
+      at: "2026-11-28T20:00:00"
+    });
+  });
+  return {
+    version: 2,
+    seededAt: (/* @__PURE__ */ new Date()).toISOString(),
+    branches: BRANCHES.map((b) => ({ ...b })),
+    groups,
+    users: [ADMIN, ...COACHES, playerUser],
+    players,
+    sessions,
+    attendance: attendance2,
+    ratings: ratings2
+  };
+}
+
+// src/api.js
+var API_KEY = "lyonaim.v2.api";
+var SESSION_KEY = "lyonaim.v2.session";
+var DEFAULT_API = "https://script.google.com/macros/s/AKfycbypL3Cxq2JRiTET2Gei7ZzWbbsyNTzv1RMccjQB3GgUPcL-UUsEmPxwTadvw9tFWsG5YQ/exec";
+function apiUrl() {
+  try {
+    const raw = localStorage.getItem(API_KEY);
+    if (raw) return JSON.parse(raw).url || DEFAULT_API;
+  } catch (e) {
+  }
+  return DEFAULT_API;
+}
+function getSession() {
+  try {
+    return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  } catch (e) {
+    return null;
+  }
+}
+function setSession(s) {
+  try {
+    s ? localStorage.setItem(SESSION_KEY, JSON.stringify(s)) : localStorage.removeItem(SESSION_KEY);
+  } catch (e) {
+  }
+}
+function sessionToken() {
+  const s = getSession();
+  return s && s.token || "";
+}
+async function call(action, payload = {}, method = "POST") {
+  const base = apiUrl();
+  const session = sessionToken();
+  if (method === "GET") {
+    const qs = new URLSearchParams({ action, session, ...payload });
+    const res2 = await fetch(`${base}?${qs.toString()}`, { method: "GET" });
+    const body2 = await res2.json();
+    if (!body2.ok) throw new Error(body2.error || "\u062E\u0637\u0623 \u0641\u064A \u0627\u0644\u0627\u062A\u0635\u0627\u0644");
+    return body2.data;
+  }
+  const res = await fetch(base, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ session, action, ...payload })
+  });
+  const body = await res.json();
+  if (!body.ok) throw new Error(body.error || "\u062E\u0637\u0623 \u0641\u064A \u0627\u0644\u0627\u062A\u0635\u0627\u0644");
+  return body.data;
+}
+var api = {
+  ping: () => call("ping", {}, "GET"),
+  async login(phone, password) {
+    const r = await call("login", { phone, password }, "POST");
+    setSession({ token: r.token, user: r.user, expiresAt: r.expires_at });
+    return r;
+  },
+  logout() {
+    setSession(null);
+  },
+  bootstrap: () => call("bootstrap", {}, "GET"),
+  saveAttendance: (groupId, date, branchId, rows) => call("saveAttendance", { groupId, date, branchId, rows }),
+  register: (payload) => call("register", payload),
+  savePlayer: (player) => call("savePlayer", { player })
+};
+function mapBootstrap(d) {
+  const branches = (d.branches || []).map((b) => ({ id: b.id, name: b.name, short: b.short || b.name, days: "" }));
+  const groups = (d.groups || []).map((g) => ({
+    id: g.id,
+    name: g.name,
+    branchId: g.branch_id,
+    coachId: null,
+    coachName: g.coach || "",
+    days: g.days || ""
+  }));
+  const players = (d.players || []).map((p) => ({
+    id: p.id,
+    name: p.full_name || p.name,
+    phone: p.guardian_phone || "",
+    birthYear: p.birth_year || "",
+    branchId: p.branch_id,
+    groupId: p.group_id,
+    status: p.status || "active",
+    note: p.note || "",
+    category: p.category || "",
+    rawGroup: p.group_id || ""
+  }));
+  const attendance2 = (d.attendance || []).map((r) => ({
+    playerId: r.player_id,
+    date: String(r.date).slice(0, 10),
+    status: r.status === "absent" ? "absent" : "present",
+    branchId: r.branch_id,
+    groupId: r.group_id || ""
+  }));
+  return { branches, groups, players, attendance: attendance2, settings: d.settings || {}, user: d.user || null };
+}
+
+// src/app.js
+var KEY = "lyonaim.v2";
+var SESSION = "lyonaim.v2.session";
+var esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var uid = (p) => p + Math.random().toString(36).slice(2, 8);
+var todayISO = () => {
+  const d = /* @__PURE__ */ new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+var monthKey = () => todayISO().slice(0, 7);
+var AR_MONTHS = ["\u064A\u0646\u0627\u064A\u0631", "\u0641\u0628\u0631\u0627\u064A\u0631", "\u0645\u0627\u0631\u0633", "\u0623\u0628\u0631\u064A\u0644", "\u0645\u0627\u064A\u0648", "\u064A\u0648\u0646\u064A\u0648", "\u064A\u0648\u0644\u064A\u0648", "\u0623\u063A\u0633\u0637\u0633", "\u0633\u0628\u062A\u0645\u0628\u0631", "\u0623\u0643\u062A\u0648\u0628\u0631", "\u0646\u0648\u0641\u0645\u0628\u0631", "\u062F\u064A\u0633\u0645\u0628\u0631"];
+var monthLabel = (m) => {
+  const [y, mm] = String(m).split("-");
+  return `${AR_MONTHS[Number(mm) - 1] || mm} ${y}`;
+};
+var fmtDate = (iso) => {
+  const [y, m, d] = String(iso).slice(0, 10).split("-");
+  return `${Number(d)} ${AR_MONTHS[Number(m) - 1] || ""} ${y}`;
+};
+var initials = (name) => String(name || "?").trim().split(/\s+/)[0][0] || "?";
+var num = (n) => Number(n || 0).toLocaleString("ar-EG");
+var AR_DAYS = ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"];
+var dayName = (iso) => {
+  const d = /* @__PURE__ */ new Date(String(iso).slice(0, 10) + "T12:00:00");
+  return AR_DAYS[d.getDay()];
+};
+var toastTimer = null;
+function toast(msg, kind = "") {
+  const el = document.querySelector(".toast");
+  if (el) el.remove();
+  const t = document.createElement("div");
+  t.className = "toast " + kind;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), 2600);
+}
+var db = (() => {
+  let data = null;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) data = JSON.parse(raw);
+  } catch (e) {
+    data = null;
+  }
+  if (!data || !data.branches) {
+    data = buildSeed();
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {
+    }
+  }
+  return data;
+})();
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db));
+    return true;
+  } catch (e) {
+    toast("\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062D\u0641\u0638 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632", "bad");
+    return false;
+  }
+}
+var store = {
+  get user() {
+    const remote = getSession();
+    if (remote && remote.user) {
+      const u = remote.user;
+      return {
+        id: u.id || "me",
+        name: u.name || u.full_name || "\u0645\u0633\u062A\u062E\u062F\u0645",
+        role: u.role || "coach",
+        branchId: u.branch_id || u.branchId || null,
+        playerId: u.player_id || u.playerId || null,
+        remote: true
+      };
+    }
+    let s = null;
+    try {
+      s = JSON.parse(localStorage.getItem(SESSION) || "null");
+    } catch (e) {
+      s = null;
+    }
+    if (!s) return null;
+    return db.users.find((u) => u.id === s.userId) || null;
+  },
+  async login(phone, password) {
+    const r = await api.login(phone, password);
+    await applyBootstrap(await api.bootstrap());
+    return r.user;
+  },
+  demoLogin(userId) {
+    localStorage.setItem(SESSION, JSON.stringify({ userId, at: Date.now() }));
+  },
+  loginAs(userId) {
+    localStorage.setItem(SESSION, JSON.stringify({ userId, at: Date.now() }));
+  },
+  logout() {
+    localStorage.removeItem(SESSION);
+    setSession(null);
+  },
+  branch: (id) => db.branches.find((b) => b.id === id) || null,
+  branchName: (id) => (db.branches.find((b) => b.id === id) || {}).short || "\u2014",
+  group: (id) => db.groups.find((g) => g.id === id) || null,
+  coach: (id) => db.users.find((u) => u.id === id) || null,
+  groupsFor(branchId) {
+    return db.groups.filter((g) => !branchId || g.branchId === branchId);
+  },
+  playersIn(groupId) {
+    return db.players.filter((p) => p.groupId === groupId).sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  },
+  activePlayersIn(groupId) {
+    return this.playersIn(groupId).filter((p) => p.status !== "pending");
+  },
+  player: (id) => db.players.find((p) => p.id === id) || null,
+  sessionsFor(groupId) {
+    return db.sessions.filter((s) => s.groupId === groupId).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  },
+  sessionFor(groupId, date) {
+    return db.sessions.find((s) => s.groupId === groupId && s.date === date) || null;
+  },
+  attendanceFor(sessionId) {
+    return db.attendance.filter((a) => a.sessionId === sessionId);
+  },
+  attendanceForPlayer(playerId) {
+    return db.attendance.filter((a) => a.playerId === playerId).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  },
+  ratingsFor(playerId) {
+    return db.ratings.filter((r) => r.playerId === playerId).sort((a, b) => String(b.month).localeCompare(String(a.month)));
+  },
+  ratingFor(playerId, month) {
+    return db.ratings.find((r) => r.playerId === playerId && r.month === month) || null;
+  },
+  avg(r) {
+    return r ? Math.round((Number(r.pace) + Number(r.shooting) + Number(r.passing) + Number(r.stamina)) / 4) : 0;
+  }
+};
+async function applyBootstrap(d) {
+  const m = mapBootstrap(d);
+  db.branches = m.branches.length ? m.branches : db.branches;
+  db.groups = m.groups.length ? m.groups : db.groups;
+  db.players = m.players;
+  const rows = m.attendance.map((r, i) => ({ id: "att-" + i, playerId: r.playerId, date: r.date, status: r.status, groupId: r.groupId, branchId: r.branchId }));
+  const seen = {};
+  const sessions = [];
+  rows.forEach((r) => {
+    const gid = r.groupId || db.groups.filter((g) => g.branchId === r.branchId).map((g) => g.id)[0] || "";
+    if (!gid) return;
+    const key = gid + "__" + r.date;
+    if (!seen[key]) {
+      seen[key] = { id: key, groupId: gid, date: r.date, marked: true, remote: true };
+      sessions.push(seen[key]);
+    }
+    r.sessionId = key;
+    r.groupId = gid;
+  });
+  db.attendance = rows;
+  db.sessions = sessions;
+  db.remote = true;
+  return m;
+}
+async function refreshRemote() {
+  if (!sessionToken()) return false;
+  try {
+    await applyBootstrap(await api.bootstrap());
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+var svg = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+var ICONS = {
+  branch: svg('<path d="M3 21h18M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/>'),
+  players: svg('<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M17 5.5a3 3 0 0 1 0 5.8M18.5 14.6c1.9.7 3 2.2 3 4.4"/>'),
+  check: svg('<rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 3v3M16 3v3M7.5 14.2l2.6 2.6 5-5.4"/>'),
+  star: svg('<path d="M12 3.6l2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/>'),
+  me: svg('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/>')
+};
+var TABS = {
+  admin: [
+    { id: "branches", label: "\u0627\u0644\u0641\u0631\u0648\u0639", icon: ICONS.branch },
+    { id: "players", label: "\u0627\u0644\u0644\u0627\u0639\u0628\u0648\u0646", icon: ICONS.players },
+    { id: "attendance", label: "\u0627\u0644\u062D\u0636\u0648\u0631", icon: ICONS.check },
+    { id: "ratings", label: "\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A", icon: ICONS.star }
+  ],
+  coach: [
+    { id: "attendance", label: "\u0627\u0644\u062D\u0636\u0648\u0631", icon: ICONS.check },
+    { id: "ratings", label: "\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A", icon: ICONS.star },
+    { id: "players", label: "\u0627\u0644\u0644\u0627\u0639\u0628\u0648\u0646", icon: ICONS.players }
+  ],
+  player: [
+    { id: "me", label: "\u062D\u0633\u0627\u0628\u064A", icon: ICONS.me },
+    { id: "my-ratings", label: "\u062A\u0642\u064A\u064A\u0645\u064A", icon: ICONS.star }
+  ]
+};
+var ui = { groupId: "", date: "", branchId: "", ratingMonth: monthKey() };
+function crest() {
+  return `<img class="crest" src="${window.__CREST__ || ""}" alt="Lyon Aim" />`;
+}
+function header(screen, user) {
+  const roleLabel = user.role === "admin" ? "\u0645\u062F\u064A\u0631 \u0627\u0644\u0646\u0638\u0627\u0645" : user.role === "coach" ? "\u0645\u062F\u0631\u0628" : "\u0644\u0627\u0639\u0628";
+  return `<header class="appbar"><div class="appbar-in">
+    ${crest()}
+    <div class="appbar-title">
+      <div class="appbar-eyebrow">LYON AIM ACADEMY</div>
+      <div class="appbar-name">${esc(screen.title)}</div>
+      <div class="appbar-sub">${esc(user.name)} \xB7 ${roleLabel}</div>
+    </div>
+    <button class="iconbtn" id="logout" aria-label="\u062E\u0631\u0648\u062C">\u062E\u0631\u0648\u062C</button>
+  </div></header>`;
+}
+function tabbar(role, active) {
+  const tabs = TABS[role] || TABS.coach;
+  return `<nav class="tabbar" style="grid-template-columns:repeat(${tabs.length},1fr)">
+    ${tabs.map((t) => `<button data-nav="${t.id}" class="${active === t.id ? "on" : ""}">
+      <span class="ic">${t.icon}</span><span>${t.label}</span></button>`).join("")}
+  </nav>`;
+}
+function parseHash() {
+  const raw = location.hash.replace(/^#\/?/, "");
+  const [path, q] = raw.split("?");
+  const [name, param] = path.split("/");
+  return { name: name || "", param: param || "", query: Object.fromEntries(new URLSearchParams(q || "")) };
+}
+function go(path) {
+  location.hash = "#/" + path;
+}
+function loginView() {
+  return `<div class="wrap">
+    <div class="login-hero">
+      <img src="${window.__CREST__ || ""}" alt="Lyon Aim" />
+      <h1>Lyon Aim Academy</h1>
+    </div>
+    <div class="card">
+      <form id="login-form">
+        <div class="field"><label>\u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644</label><input class="input" name="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" required /></div>
+        <div class="field"><label>\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A</label><input class="input" name="password" type="password" inputmode="numeric" placeholder="\u2022\u2022\u2022\u2022" required /></div>
+        <button class="btn btn--gold btn--block" type="submit">\u062F\u062E\u0648\u0644</button>
+      </form>
+      <div id="login-error" class="pill pill--bad hidden" style="margin-top:10px;width:100%;justify-content:center"></div>
+      <div class="note" style="margin-top:10px">\u0627\u062F\u062E\u0644 \u0628\u0646\u0641\u0633 \u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0648\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A \u0627\u0644\u0644\u064A \u0628\u062A\u0633\u062A\u062E\u062F\u0645\u0647\u0645 \u0641\u064A \u0627\u0644\u062A\u0637\u0628\u064A\u0642.</div>
+      <button class="btn btn--ghost btn--block" id="show-demo" style="margin-top:10px;min-height:40px;font-size:12.5px">\u0645\u0639\u0627\u064A\u0646\u0629 \u0628\u0628\u064A\u0627\u0646\u0627\u062A \u062A\u062C\u0631\u064A\u0628\u064A\u0629</button>
+      <div id="demo-box" class="hidden">
+        <div class="demo-chip">
+          <button data-demo="u-admin">\u0645\u062F\u064A\u0631</button>
+          <button data-demo="u-coach-1">\u0645\u062F\u0631\u0628</button>
+          <button data-demo="u-player-1">\u0644\u0627\u0639\u0628</button>
+        </div>
+        <div class="note" style="margin-top:8px">\u0628\u064A\u0627\u0646\u0627\u062A \u062A\u062C\u0631\u064A\u0628\u064A\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632 \u0628\u0633. \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A \u0644\u0644\u0643\u0644 1234.</div>
+      </div>
+    </div>
+    <div class="card card--flat">
+      <div class="card-title" style="font-size:14px">\u0644\u0627\u0639\u0628 \u062C\u062F\u064A\u062F\u061F</div>
+      <p class="note">\u0633\u062C\u0651\u0644 \u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0648\u0627\u0644\u0625\u062F\u0627\u0631\u0629 \u062A\u0648\u0627\u0641\u0642 \u0639\u0644\u0649 \u0627\u0644\u062D\u0633\u0627\u0628.</p>
+      <button class="btn btn--ghost btn--block" id="open-register">\u062A\u0633\u062C\u064A\u0644 \u0644\u0627\u0639\u0628 \u062C\u062F\u064A\u062F</button>
+    </div>
+  </div>`;
+}
+function registerView() {
+  const branchOpts = db.branches.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
+  return `<div class="wrap">
+    <div class="login-hero" style="padding-top:16px"><h1 style="font-size:20px">\u062A\u0633\u062C\u064A\u0644 \u0644\u0627\u0639\u0628 \u062C\u062F\u064A\u062F</h1><p>\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u062A\u0631\u0648\u062D \u0644\u0644\u0625\u062F\u0627\u0631\u0629 \u0644\u0644\u0645\u0648\u0627\u0641\u0642\u0629</p></div>
+    <div class="card">
+      <form id="reg-form">
+        <div class="field"><label>\u0627\u0633\u0645 \u0627\u0644\u0644\u0627\u0639\u0628</label><input class="input" name="name" required placeholder="\u0627\u0644\u0627\u0633\u0645 \u0628\u0627\u0644\u0643\u0627\u0645\u0644" /></div>
+        <div class="field"><label>\u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 (\u0648\u0644\u064A \u0627\u0644\u0623\u0645\u0631)</label><input class="input" name="phone" type="tel" inputmode="tel" required placeholder="01xxxxxxxxx" /></div>
+        <div class="row2">
+          <div class="field"><label>\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u064A\u0644\u0627\u062F</label><input class="input" name="birthDate" type="date" required /></div>
+          <div class="field"><label>\u0627\u0644\u0641\u0631\u0639</label><select class="select" name="branchId" id="reg-branch">${branchOpts}</select></div>
+        </div>
+        <div class="field"><label>\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629</label><select class="select" name="groupId" id="reg-group"></select></div>
+        <button class="btn btn--gold btn--block" type="submit">\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628</button>
+      </form>
+      <button class="btn btn--ghost btn--block" id="back-login" style="margin-top:10px">\u0631\u062C\u0648\u0639</button>
+    </div>
+  </div>`;
+}
+function branchesView(user) {
+  const cards = db.branches.map((b) => {
+    const groups = db.groups.filter((g) => g.branchId === b.id);
+    const players = db.players.filter((p) => p.branchId === b.id && p.status !== "pending");
+    return `<div class="card" data-branch="${b.id}" style="cursor:pointer">
+      <div class="card-head">
+        <div>
+          <div class="card-title">${esc(b.name)}</div>
+          <div class="card-sub">${esc(b.days || "")}</div>
+        </div>
+        <span class="pill pill--gold">${num(groups.length)} \u0645\u062C\u0645\u0648\u0639\u0629</span>
+      </div>
+      <div class="row-meta" style="margin-top:8px">${num(players.length)} \u0644\u0627\u0639\u0628 \u0645\u0633\u062C\u0651\u0644</div>
+    </div>`;
+  }).join("");
+  return `<div class="wrap">
+    <div class="section-title">\u0627\u0644\u0641\u0631\u0648\u0639 (${num(db.branches.length)})</div>
+    ${cards}
+
+  </div>`;
+}
+function branchDetailView(branchId, user) {
+  const b = store.branch(branchId);
+  if (!b) return `<div class="wrap"><div class="empty">\u0627\u0644\u0641\u0631\u0639 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F</div></div>`;
+  const groups = db.groups.filter((g) => g.branchId === branchId);
+  const coaches = db.users.filter((u) => u.role === "coach");
+  return `<div class="wrap">
+    <button class="btn btn--ghost btn--sm" data-nav="branches" style="margin-bottom:10px">\u2192 \u0643\u0644 \u0627\u0644\u0641\u0631\u0648\u0639</button>
+    <div class="card">
+      <div class="card-title">${esc(b.name)}</div>
+      <div class="card-sub">${esc(b.days || "")}</div>
+    </div>
+    <div class="section-title">\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A (${num(groups.length)})</div>
+    ${groups.map((g) => {
+    const coach = store.coach(g.coachId);
+    const count = db.players.filter((p) => p.groupId === g.id && p.status !== "pending").length;
+    return `<div class="row">
+        <div class="row-main">
+          <div class="row-title">${esc(g.name)}</div>
+          <div class="row-meta">${coach ? esc(coach.name) : "\u0628\u062F\u0648\u0646 \u0645\u062F\u0631\u0628"} \xB7 ${num(count)} \u0644\u0627\u0639\u0628</div>
+        </div>
+        ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-edit-group="${g.id}">\u062A\u0639\u062F\u064A\u0644</button>` : ""}
+      </div>`;
+  }).join("")}
+    ${user.role === "admin" ? `<div class="card card--flat" style="margin-top:12px">
+      <div class="card-title" style="font-size:14px">\u0625\u0636\u0627\u0641\u0629 \u0645\u062C\u0645\u0648\u0639\u0629</div>
+      <form id="group-form" data-branch="${branchId}" style="margin-top:8px">
+        <div class="field"><input class="input" name="name" placeholder="\u0627\u0633\u0645 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 (\u0645\u062B\u0627\u0644: \u0645\u0648\u0627\u0644\u064A\u062F 2016)" required /></div>
+        <div class="field"><label>\u0627\u0644\u0645\u062F\u0631\u0628</label><select class="select" name="coachId">
+          <option value="">\u0628\u062F\u0648\u0646 \u0645\u062F\u0631\u0628</option>
+          ${coaches.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}
+        </select></div>
+        <button class="btn btn--gold btn--block" type="submit">\u0625\u0636\u0627\u0641\u0629</button>
+      </form>
+    </div>` : ""}
+  </div>`;
+}
+function playersView(user) {
+  const branchId = ui.branchId;
+  const q = (ui.q || "").trim();
+  let list = db.players.filter((p) => (!branchId || p.branchId === branchId) && (!q || p.name.includes(q)));
+  if (user.role === "coach") {
+    const myGroups2 = db.groups.filter((g) => g.coachId === user.id).map((g) => g.id);
+    list = list.filter((p) => myGroups2.includes(p.groupId));
+  }
+  const pending = list.filter((p) => p.status === "pending");
+  const active = list.filter((p) => p.status !== "pending").sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  const row = (p, isPending) => `<div class="row" data-player="${p.id}" style="cursor:pointer">
+    <span class="avatar">${esc(initials(p.name))}</span>
+    <div class="row-main">
+      <div class="row-title">${esc(p.name)}</div>
+      <div class="row-meta">${esc((store.group(p.groupId) || {}).name || "\u0628\u062F\u0648\u0646 \u0645\u062C\u0645\u0648\u0639\u0629")} \xB7 \u0645\u0648\u0627\u0644\u064A\u062F ${esc(p.birthYear)}</div>
+    </div>
+    ${isPending ? `<span class="pill pill--gold">\u0637\u0644\u0628 \u062C\u062F\u064A\u062F</span>` : `<span class="pill">${num(store.attendanceForPlayer(p.id).filter((a) => a.status === "present").length)} \u062D\u0636\u0648\u0631</span>`}
+  </div>`;
+  return `<div class="wrap">
+    <div class="row2" style="margin-bottom:10px">
+      <select class="select" id="filter-branch">
+        <option value="">\u0643\u0644 \u0627\u0644\u0641\u0631\u0648\u0639</option>
+        ${db.branches.map((b) => `<option value="${b.id}" ${ui.branchId === b.id ? "selected" : ""}>${esc(b.short)}</option>`).join("")}
+      </select>
+      <input class="input" id="filter-q" placeholder="\u0628\u062D\u062B \u0628\u0627\u0644\u0627\u0633\u0645" value="${esc(q)}" />
+    </div>
+    ${pending.length ? `<div class="section-title">\u0637\u0644\u0628\u0627\u062A \u062A\u0633\u062C\u064A\u0644 (${num(pending.length)})</div>${pending.map((p) => row(p, true)).join("")}` : ""}
+    <div class="section-title">\u0627\u0644\u0644\u0627\u0639\u0628\u0648\u0646 (${num(active.length)})</div>
+    ${active.length ? active.map((p) => row(p, false)).join("") : `<div class="empty">\u0645\u0641\u064A\u0634 \u0644\u0627\u0639\u0628\u064A\u0646 \u0641\u064A \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631 \u062F\u0647</div>`}
+    ${user.role === "admin" ? `<button class="btn btn--gold btn--block" id="add-player" style="margin-top:10px">+ \u0625\u0636\u0627\u0641\u0629 \u0644\u0627\u0639\u0628</button>` : ""}
+  </div>`;
+}
+function playerDetailView(playerId, user) {
+  const p = store.player(playerId);
+  if (!p) return `<div class="wrap"><div class="empty">\u0627\u0644\u0644\u0627\u0639\u0628 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F</div></div>`;
+  const group = store.group(p.groupId);
+  const branch = store.branch(p.branchId);
+  const att = store.attendanceForPlayer(p.id);
+  const present = att.filter((a) => a.status === "present").length;
+  const rate = att.length ? Math.round(present / att.length * 100) : 0;
+  const rating = store.ratingsFor(p.id)[0] || null;
+  const isPending = p.status === "pending";
+  return `<div class="wrap">
+    <button class="btn btn--ghost btn--sm" data-nav="players" style="margin-bottom:10px">\u2192 \u0643\u0644 \u0627\u0644\u0644\u0627\u0639\u0628\u064A\u0646</button>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title" style="font-size:18px">${esc(p.name)}</div>
+          <div class="card-sub">${esc((group || {}).name || "")} \xB7 ${esc((branch || {}).name || "")}</div>
+        </div>
+        <span class="pill ${isPending ? "pill--gold" : "pill--ok"}">${isPending ? "\u0628\u0627\u0646\u062A\u0638\u0627\u0631 \u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629" : "\u0645\u0642\u0628\u0648\u0644"}</span>
+      </div>
+      <div class="kpis" style="margin-top:12px">
+        <div class="kpi"><b>${num(att.length)}</b><span>\u062A\u062F\u0631\u064A\u0628</span></div>
+        <div class="kpi"><b>${num(present)}</b><span>\u062D\u0636\u0648\u0631</span></div>
+        <div class="kpi"><b>${rate}%</b><span>\u0627\u0644\u0646\u0633\u0628\u0629</span></div>
+        <div class="kpi"><b>${rating ? store.avg(rating) : "\u2014"}</b><span>\u0627\u0644\u062A\u0642\u064A\u064A\u0645</span></div>
+      </div>
+      <div class="row-meta" style="margin-top:10px">\u0645\u0648\u0627\u0644\u064A\u062F ${esc(p.birthYear)} \xB7 ${esc(p.phone)}</div>
+    </div>
+    ${isPending && user.role === "admin" ? `<div class="card">
+      <div class="card-title" style="font-size:14px">\u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u0639\u0644\u0649 \u0627\u0644\u062A\u0633\u062C\u064A\u0644</div>
+      <p class="note">\u0644\u0648 \u0648\u0627\u0641\u0642\u062A\u060C \u0628\u064A\u062A\u0639\u0645\u0644 \u0644\u0644\u0627\u0639\u0628 \u062D\u0633\u0627\u0628 \u062F\u062E\u0648\u0644 \u0628\u0646\u0641\u0633 \u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0648\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A \u0622\u062E\u0631 \u0664 \u0623\u0631\u0642\u0627\u0645 \u0645\u0646\u0647.</p>
+      <div class="row2" style="margin-top:8px">
+        <button class="btn btn--gold" id="approve-player" data-id="${p.id}">\u0645\u0648\u0627\u0641\u0642\u0629</button>
+        <button class="btn btn--ghost" id="reject-player" data-id="${p.id}">\u0631\u0641\u0636</button>
+      </div>
+    </div>` : ""}
+    ${user.role === "admin" && user.remote ? `<div class="card">
+      <div class="card-title" style="font-size:14px">\u0645\u062C\u0645\u0648\u0639\u0629 \u0627\u0644\u0644\u0627\u0639\u0628</div>
+      <p class="note">\u0627\u062E\u062A\u0627\u0631 \u0645\u062C\u0645\u0648\u0639\u0629 \u0639\u0634\u0627\u0646 \u0627\u0644\u0644\u0627\u0639\u0628 \u064A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u062D\u0636\u0648\u0631 \u0648\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A.</p>
+      <div class="field" style="margin-top:8px">
+        <select class="select" id="player-group">
+          <option value="">\u0628\u062F\u0648\u0646 \u0645\u062C\u0645\u0648\u0639\u0629</option>
+          ${db.groups.filter((g) => g.branchId === p.branchId).map((g) => `<option value="${g.id}" ${p.groupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}
+        </select>
+      </div>
+      <button class="btn btn--gold btn--block" id="save-group">\u062D\u0641\u0638 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629</button>
+    </div>` : ""}
+    <div class="section-title">\u0633\u062C\u0644 \u0627\u0644\u062D\u0636\u0648\u0631</div>
+    ${att.length ? att.slice(0, 12).map((a) => `<div class="row">
+      <div class="row-main"><div class="row-title">${fmtDate(a.date)}</div><div class="row-meta">${dayName(a.date)}</div></div>
+      <span class="pill ${a.status === "absent" ? "pill--bad" : "pill--ok"}">${STATUS_LABEL[a.status]}</span>
+    </div>`).join("") : `<div class="empty">\u0645\u0641\u064A\u0634 \u062D\u0636\u0648\u0631 \u0645\u0633\u062C\u0651\u0644</div>`}
+  </div>`;
+}
+var STATUS_LABEL = { present: "\u062D\u0627\u0636\u0631", absent: "\u063A\u0627\u0626\u0628" };
+var screens = {};
+function registerScreens(s) {
+  screens = { ...screens, ...s };
+}
+function render() {
+  const app = document.getElementById("app");
+  const user = store.user;
+  if (!user) {
+    const r = parseHash();
+    app.innerHTML = r.name === "register" ? registerView() : loginView();
+    bindAuth();
+    return;
+  }
+  const route = parseHash();
+  const allowed = (TABS[user.role] || []).map((t) => t.id);
+  let name = route.name || allowed[0];
+  if (!allowed.includes(name) && !screens[name]) name = allowed[0];
+  const view = (screens[name] || screens[allowed[0]]).render(route, user);
+  const ribbon = user.remote ? "" : `<div style="max-width:520px;margin:0 auto;padding:8px 14px 0"><div class="pill pill--gold" style="width:100%;justify-content:center;font-weight:800">\u0648\u0636\u0639 \u062A\u062C\u0631\u064A\u0628\u064A \u2014 \u0628\u064A\u0627\u0646\u0627\u062A \u0648\u0647\u0645\u064A\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062C\u0647\u0627\u0632\u060C \u0645\u0634 \u0645\u0646 \u0627\u0644\u0634\u064A\u062A</div></div>`;
+  app.innerHTML = header(view, user) + ribbon + `<main style="padding-top:12px">${view.html}</main>` + tabbar(user.role, name);
+  const lo = document.getElementById("logout");
+  if (lo) lo.onclick = () => {
+    store.logout();
+    location.hash = "";
+    render();
+  };
+  if (view.mount) view.mount(user);
+}
+function bindAuth() {
+  const f = document.getElementById("login-form");
+  if (f) f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    const btn = f.querySelector("button[type=submit]");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "\u062C\u0627\u0631\u064D \u0627\u0644\u062F\u062E\u0648\u0644\u2026";
+    }
+    try {
+      await store.login(d.phone, d.password);
+      location.hash = "";
+      render();
+    } catch (err) {
+      const msg = err && err.message ? err.message : "\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062F\u062E\u0648\u0644 \u2014 \u0627\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A";
+      const box = document.getElementById("login-error");
+      if (box) {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+      toast(msg, "bad");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "\u062F\u062E\u0648\u0644";
+      }
+    }
+  });
+  document.querySelectorAll("[data-demo]").forEach((b) => {
+    b.onclick = () => {
+      store.demoLogin(b.dataset.demo);
+      location.hash = "";
+      render();
+    };
+  });
+  const sd = document.getElementById("show-demo");
+  if (sd) sd.onclick = () => {
+    const b = document.getElementById("demo-box");
+    if (b) b.classList.toggle("hidden");
+  };
+  const reg = document.getElementById("open-register");
+  if (reg) reg.onclick = () => go("register");
+  const back = document.getElementById("back-login");
+  if (back) back.onclick = () => go("");
+  const rf = document.getElementById("reg-form");
+  if (rf) {
+    const fillGroups = () => {
+      const bid = document.getElementById("reg-branch").value;
+      document.getElementById("reg-group").innerHTML = db.groups.filter((g) => g.branchId === bid).map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+    };
+    document.getElementById("reg-branch").addEventListener("change", fillGroups);
+    fillGroups();
+    rf.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(rf));
+      const btn = rf.querySelector("button[type=submit]");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "\u062C\u0627\u0631\u064D \u0627\u0644\u0625\u0631\u0633\u0627\u0644\u2026";
+      }
+      try {
+        await api.register({
+          name: d.name.trim(),
+          birth_date: d.birthDate,
+          whatsapp: d.phone.trim(),
+          branch_id: d.branchId,
+          photo: "",
+          requestId: uid("req-")
+        });
+        toast("\u062A\u0645 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628 \u2014 \u0645\u0633\u062A\u0646\u064A \u0645\u0648\u0627\u0641\u0642\u0629 \u0627\u0644\u0625\u062F\u0627\u0631\u0629", "ok");
+        go("");
+      } catch (err) {
+        toast(err && err.message || "\u062A\u0639\u0630\u0651\u0631 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628 \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A", "bad");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628";
+        }
+      }
+    });
+  }
+}
+document.addEventListener("click", (e) => {
+  const nav = e.target.closest("[data-nav]");
+  if (nav) {
+    go(nav.dataset.nav);
+    return;
+  }
+  const br = e.target.closest("[data-branch]");
+  if (br) {
+    go("branches/" + br.dataset.branch);
+    return;
+  }
+  const pl = e.target.closest("[data-player]");
+  if (pl) {
+    go("players/" + pl.dataset.player);
+  }
+});
+window.addEventListener("hashchange", render);
+
+// src/screens.js
+var ORDER = ["present", "absent"];
+var SKILLS = [
+  { key: "pace", label: "\u0627\u0644\u0633\u0631\u0639\u0629" },
+  { key: "shooting", label: "\u0627\u0644\u062A\u0633\u062F\u064A\u062F" },
+  { key: "passing", label: "\u0627\u0644\u062A\u0645\u0631\u064A\u0631" },
+  { key: "stamina", label: "\u0627\u0644\u062A\u062D\u0645\u0644" }
+];
+function myGroups(user) {
+  if (user.role === "admin") return db.groups;
+  if (user.role === "coach") return db.groups.filter((g) => g.coachId === user.id);
+  return db.groups.filter((g) => g.id === user.groupId);
+}
+function groupPicker(user, current) {
+  const groups = myGroups(user);
+  if (!groups.length) return "";
+  return `<select class="select" id="group-select">
+    ${groups.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(g.name)} \u2014 ${esc(store.branchName(g.branchId))}</option>`).join("")}
+  </select>`;
+}
+var attendance = {
+  render(route, user) {
+    const groups = myGroups(user);
+    if (!groups.length) {
+      return { title: "\u0627\u0644\u062D\u0636\u0648\u0631", html: `<div class="wrap"><div class="empty">\u0645\u0641\u064A\u0634 \u0645\u062C\u0645\u0648\u0639\u0627\u062A \u0645\u0631\u0628\u0648\u0637\u0629 \u0628\u062D\u0633\u0627\u0628\u0643. \u0643\u0644\u0651\u0645 \u0627\u0644\u0625\u062F\u0627\u0631\u0629.</div></div>` };
+    }
+    if (!ui.groupId || !groups.some((g2) => g2.id === ui.groupId)) ui.groupId = groups[0].id;
+    if (!ui.date) ui.date = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    const g = store.group(ui.groupId);
+    const roster = store.activePlayersIn(g.id);
+    const session = store.sessionFor(g.id, ui.date);
+    const records = session ? store.attendanceFor(session.id) : [];
+    const draft = {};
+    roster.forEach((p) => {
+      draft[p.id] = (records.find((r) => r.playerId === p.id) || {}).status || "present";
+    });
+    const counts = ORDER.reduce((a, k) => ({ ...a, [k]: Object.values(draft).filter((v) => v === k).length }), {});
+    const recent = store.sessionsFor(g.id).slice(0, 5);
+    const html = `<div class="wrap">
+      ${groupPicker(user, g.id)}
+      <div class="card" style="margin-top:10px">
+        <div class="card-head">
+          <div>
+            <div class="card-title">${esc(g.name)}</div>
+            <div class="card-sub">${esc(store.branchName(g.branchId))} \xB7 ${dayName(ui.date)} ${fmtDate(ui.date)}</div>
+          </div>
+          <span class="pill ${session && session.marked ? "pill--ok" : "pill--gold"}">${session && session.marked ? "\u0645\u062D\u0641\u0648\u0638" : "\u0644\u0645 \u064A\u064F\u062D\u0641\u0638"}</span>
+        </div>
+        <div class="field" style="margin-top:10px;margin-bottom:0">
+          <label>\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u062A\u062F\u0631\u064A\u0628</label>
+          <input class="input" type="date" id="date-input" value="${ui.date}" />
+        </div>
+      </div>
+
+      <div class="kpis" style="grid-template-columns:1fr 1fr;margin-bottom:12px">
+        ${ORDER.map((k) => `<div class="kpi"><b data-count="${k}">${num(counts[k])}</b><span>${STATUS_LABEL[k]}</span></div>`).join("")}
+      </div>
+
+      <div class="section-title">\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0644\u0627\u0639\u0628\u064A\u0646 (${num(roster.length)})</div>
+      ${roster.length ? roster.map((p) => `
+        <div class="card" style="padding:10px 12px" data-row="${p.id}">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+            <span class="avatar" style="width:30px;height:30px;font-size:11px">${esc(initials(p.name))}</span>
+            <strong style="font-size:13.5px;flex:1">${esc(p.name)}</strong>
+          </div>
+          <div class="seg">
+            ${ORDER.map((k) => `<button data-set="${p.id}" data-v="${k}" class="${draft[p.id] === k ? "on" : ""}">${STATUS_LABEL[k]}</button>`).join("")}
+          </div>
+        </div>`).join("") : ""}
+
+      ${roster.length ? `<div class="sticky-save"><button class="btn btn--gold btn--block" id="save-att">\u062D\u0641\u0638 \u062D\u0636\u0648\u0631 ${num(roster.length)} \u0644\u0627\u0639\u0628</button></div>` : `<div class="card" style="margin-top:12px">
+        <div class="card-title" style="font-size:14px">\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u062F\u064A \u0645\u0641\u064A\u0634 \u0641\u064A\u0647\u0627 \u0644\u0627\u0639\u0628\u064A\u0646 \u0644\u0633\u0647</div>
+        <p class="note" style="margin-top:6px">\u0627\u0644\u062D\u0636\u0648\u0631 \u0628\u064A\u062A\u0633\u062C\u0644 \u0644\u0644\u0645\u062C\u0645\u0648\u0639\u0629\u060C \u0648\u0627\u0644\u0644\u0627\u0639\u0628\u064A\u0646 \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0648\u0632\u0639\u064A\u0646 \u0639\u0644\u0649 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0627\u062A. \u0645\u0646 \u0634\u0627\u0634\u0629 \u0627\u0644\u0644\u0627\u0639\u0628\u064A\u0646\u060C \u0627\u0641\u062A\u062D \u0643\u0644 \u0644\u0627\u0639\u0628 \u0648\u0627\u062E\u062A\u0627\u0631 \u0645\u062C\u0645\u0648\u0639\u062A\u0647\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0648\u062A\u0642\u062F\u0631 \u062A\u0633\u062C\u0644 \u062D\u0636\u0648\u0631\u0647.</p>
+        <button class="btn btn--gold btn--block" id="go-players" style="margin-top:10px">\u0627\u0641\u062A\u062D \u0634\u0627\u0634\u0629 \u0627\u0644\u0644\u0627\u0639\u0628\u064A\u0646</button>
+      </div>`}
+
+      <div class="section-title">\u0622\u062E\u0631 \u0627\u0644\u062A\u062F\u0631\u064A\u0628\u0627\u062A</div>
+      ${recent.length ? recent.map((s) => {
+      const recs = store.attendanceFor(s.id);
+      const present = recs.filter((r) => r.status === "present").length;
+      return `<div class="row" data-load-date="${s.date}" style="cursor:pointer">
+          <div class="row-main">
+            <div class="row-title">${fmtDate(s.date)}</div>
+            <div class="row-meta">${dayName(s.date)} \xB7 ${num(present)} \u0645\u0646 ${num(recs.length)} \u062D\u0636\u0648\u0631</div>
+          </div>
+          <span class="pill pill--ok">\u0645\u062D\u0641\u0648\u0638</span>
+        </div>`;
+    }).join("") : `<div class="empty">\u0645\u0641\u064A\u0634 \u062A\u062F\u0631\u064A\u0628\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u062F\u064A</div>`}
+    </div>`;
+    return {
+      title: "\u0627\u0644\u062D\u0636\u0648\u0631",
+      html,
+      mount() {
+        const gsel = document.getElementById("group-select");
+        if (gsel) gsel.onchange = () => {
+          ui.groupId = gsel.value;
+          ui.date = "";
+          render();
+        };
+        const di = document.getElementById("date-input");
+        if (di) di.onchange = () => {
+          ui.date = di.value || ui.date;
+          render();
+        };
+        document.querySelectorAll("[data-load-date]").forEach((r) => {
+          r.onclick = () => {
+            ui.date = r.dataset.loadDate;
+            render();
+          };
+        });
+        document.querySelectorAll("[data-set]").forEach((b) => {
+          b.onclick = () => {
+            const pid = b.dataset.set;
+            document.querySelectorAll(`[data-set="${pid}"]`).forEach((x) => x.classList.remove("on"));
+            b.classList.add("on");
+            draft[pid] = b.dataset.v;
+            const c = ORDER.reduce((a, k) => ({ ...a, [k]: Object.values(draft).filter((v) => v === k).length }), {});
+            ORDER.forEach((k) => {
+              const el = document.querySelector(`[data-count="${k}"]`);
+              if (el) el.textContent = num(c[k]);
+            });
+          };
+        });
+        const gp = document.getElementById("go-players");
+        if (gp) gp.onclick = () => go("players");
+        const saveBtn = document.getElementById("save-att");
+        if (saveBtn) saveBtn.onclick = async () => {
+          const date = ui.date;
+          if (user.remote) {
+            saveBtn.disabled = true;
+            const label = saveBtn.textContent;
+            saveBtn.textContent = "\u062C\u0627\u0631\u064D \u0627\u0644\u062D\u0641\u0638\u2026";
+            try {
+              const rows = Object.entries(draft).map(([playerId, status]) => ({ playerId, status }));
+              await api.saveAttendance(g.id, date, g.branchId, rows);
+              await refreshRemote();
+              const sid = g.id + "__" + date;
+              if (!db.sessions.some((x) => x.id === sid)) db.sessions.push({ id: sid, groupId: g.id, date, marked: true, remote: true });
+              rows.forEach((r) => {
+                const found = db.attendance.find((a) => a.playerId === r.playerId && a.date === date && a.groupId === g.id);
+                if (found) found.status = r.status;
+                else db.attendance.push({ id: "att-" + r.playerId + "-" + date, playerId: r.playerId, date, status: r.status, groupId: g.id, branchId: g.branchId, sessionId: sid });
+              });
+              toast("\u062A\u0645 \u062D\u0641\u0638 \u0627\u0644\u062D\u0636\u0648\u0631 \u0641\u064A \u0627\u0644\u0634\u064A\u062A \u2713", "ok");
+              render();
+            } catch (err) {
+              toast(err && err.message || "\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062D\u0641\u0638 \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A", "bad");
+            } finally {
+              saveBtn.disabled = false;
+              saveBtn.textContent = label;
+            }
+            return;
+          }
+          let s = store.sessionFor(g.id, date);
+          if (!s) {
+            s = { id: uid("s-"), groupId: g.id, date, by: user.id, at: (/* @__PURE__ */ new Date()).toISOString() };
+            db.sessions.push(s);
+          }
+          s.marked = true;
+          s.by = user.id;
+          s.at = (/* @__PURE__ */ new Date()).toISOString();
+          db.attendance = db.attendance.filter((a) => a.sessionId !== s.id);
+          Object.entries(draft).forEach(([pid, status]) => {
+            db.attendance.push({ id: uid("a-"), sessionId: s.id, groupId: g.id, playerId: pid, date, status, by: user.id });
+          });
+          if (save()) {
+            toast("\u062A\u0645 \u062D\u0641\u0638 \u0627\u0644\u062D\u0636\u0648\u0631 \u2713", "ok");
+            render();
+          }
+        };
+      }
+    };
+  }
+};
+var ratings = {
+  render(route, user) {
+    if (route.param) return ratingEditor(route.param, user);
+    const groups = myGroups(user);
+    if (!groups.length) return { title: "\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A", html: `<div class="wrap"><div class="empty">\u0645\u0641\u064A\u0634 \u0645\u062C\u0645\u0648\u0639\u0627\u062A \u0645\u0631\u0628\u0648\u0637\u0629 \u0628\u062D\u0633\u0627\u0628\u0643.</div></div>` };
+    if (!ui.groupId || !groups.some((g2) => g2.id === ui.groupId)) ui.groupId = groups[0].id;
+    const g = store.group(ui.groupId);
+    const month = ui.ratingMonth || monthKey();
+    const roster = store.activePlayersIn(g.id);
+    const monthOpts = lastMonths(4).map((m) => `<option value="${m}" ${m === month ? "selected" : ""}>${monthLabel(m)}</option>`).join("");
+    const html = `<div class="wrap">
+      ${groupPicker(user, g.id)}
+      <div class="field" style="margin-top:10px">
+        <label>\u0627\u0644\u0634\u0647\u0631</label>
+        <select class="select" id="month-select">${monthOpts}</select>
+      </div>
+      <div class="section-title">\u062A\u0642\u064A\u064A\u0645 ${monthLabel(month)} (${num(roster.length)} \u0644\u0627\u0639\u0628)</div>
+      <button class="btn btn--ghost btn--block btn--sm" id="copy-ratings" style="margin-bottom:10px">\u0646\u0633\u062E \u062A\u0642\u064A\u064A\u0645\u0627\u062A \u0627\u0644\u0634\u0647\u0631 \u0644\u0644\u0634\u064A\u062A</button>
+      ${roster.length ? roster.map((p) => {
+      const r = store.ratingFor(p.id, month);
+      return `<div class="row" data-rate="${p.id}" style="cursor:pointer">
+          <span class="avatar">${esc(initials(p.name))}</span>
+          <div class="row-main">
+            <div class="row-title">${esc(p.name)}</div>
+            <div class="row-meta">${r ? `\u0645\u062A\u0648\u0633\u0637 ${num(store.avg(r))} \xB7 ${SKILLS.map((s) => `${s.label} ${num(r[s.key])}`).join(" \xB7 ")}` : "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u062A\u0642\u064A\u064A\u0645 \u0644\u0644\u0634\u0647\u0631 \u062F\u0647"}</div>
+          </div>
+          <span class="pill ${r ? "pill--ok" : "pill--gold"}">${r ? num(store.avg(r)) : "\u062A\u0642\u064A\u064A\u0645"}</span>
+        </div>`;
+    }).join("") : `<div class="empty">\u0645\u0641\u064A\u0634 \u0644\u0627\u0639\u0628\u064A\u0646 \u0641\u064A \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u062F\u064A</div>`}
+    </div>`;
+    return {
+      title: "\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A",
+      html,
+      mount() {
+        const gsel = document.getElementById("group-select");
+        if (gsel) gsel.onchange = () => {
+          ui.groupId = gsel.value;
+          render();
+        };
+        const ms = document.getElementById("month-select");
+        if (ms) ms.onchange = () => {
+          ui.ratingMonth = ms.value;
+          render();
+        };
+        const cp = document.getElementById("copy-ratings");
+        if (cp) cp.onclick = async () => {
+          const head = ["id", "player_id", "branch_id", "month", "pace", "shooting", "passing", "stamina", "note", "by", "updated_at"];
+          const lines = [head.join("	")];
+          roster.forEach((p) => {
+            const r = store.ratingFor(p.id, month);
+            if (!r) return;
+            lines.push([
+              r.id,
+              p.id,
+              p.branchId,
+              month,
+              r.pace,
+              r.shooting,
+              r.passing,
+              r.stamina,
+              String(r.note || "").replace(/\s+/g, " "),
+              r.by || "",
+              r.at || ""
+            ].join("	"));
+          });
+          const text = lines.join("\n");
+          if (lines.length === 1) {
+            toast("\u0645\u0641\u064A\u0634 \u062A\u0642\u064A\u064A\u0645\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0644\u0634\u0647\u0631 \u062F\u0647", "bad");
+            return;
+          }
+          try {
+            await navigator.clipboard.writeText(text);
+            toast("\u062A\u0645 \u0646\u0633\u062E " + (lines.length - 1) + " \u062A\u0642\u064A\u064A\u0645 \u2014 \u0627\u0644\u0635\u0642\u0647 \u0641\u064A \u062A\u0627\u0628 \u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A", "ok");
+          } catch (e) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand("copy");
+              toast("\u062A\u0645 \u0646\u0633\u062E \u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A", "ok");
+            } catch (e2) {
+              toast("\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u0646\u0633\u062E", "bad");
+            }
+            ta.remove();
+          }
+        };
+        document.querySelectorAll("[data-rate]").forEach((r) => {
+          r.onclick = () => go("ratings/" + r.dataset.rate);
+        });
+      }
+    };
+  }
+};
+function lastMonths(n) {
+  const out = [];
+  const d = /* @__PURE__ */ new Date();
+  for (let i = 0; i < n; i++) {
+    out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+    d.setMonth(d.getMonth() - 1);
+  }
+  return out;
+}
+function ratingEditor(playerId, user) {
+  const p = store.player(playerId);
+  if (!p) return { title: "\u062A\u0642\u064A\u064A\u0645", html: `<div class="wrap"><div class="empty">\u0627\u0644\u0644\u0627\u0639\u0628 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F</div></div>` };
+  const month = ui.ratingMonth || monthKey();
+  const existing = store.ratingFor(p.id, month);
+  const prev = store.ratingsFor(p.id).find((r) => r.month !== month) || null;
+  const val = (k) => existing ? existing[k] : prev ? prev[k] : 70;
+  const html = `<div class="wrap">
+    <button class="btn btn--ghost btn--sm" data-nav="ratings" style="margin-bottom:10px">\u2192 \u0643\u0644 \u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A</button>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">${esc(p.name)}</div>
+          <div class="card-sub">${esc((store.group(p.groupId) || {}).name || "")} \xB7 ${monthLabel(month)}</div>
+        </div>
+        <span class="pill pill--gold" id="avg-pill">${existing ? num(store.avg(existing)) : "\u062C\u062F\u064A\u062F"}</span>
+      </div>
+      <form id="rate-form" style="margin-top:12px">
+        ${SKILLS.map((s) => `<div class="skill">
+          <div class="skill-top"><span>${s.label}</span><span data-out="${s.key}">${num(val(s.key))}</span></div>
+          <input type="range" min="30" max="99" value="${Number(val(s.key))}" data-skill="${s.key}" />
+        </div>`).join("")}
+        <div class="field"><label>\u0645\u0644\u0627\u062D\u0638\u0629 \u0644\u0644\u0645\u062F\u0631\u0628 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)</label><textarea name="note" placeholder="\u0645\u062B\u0627\u0644: \u062A\u062D\u0633\u0646 \u0641\u064A \u0627\u0644\u062A\u0645\u0631\u064A\u0631\u060C \u0645\u062D\u062A\u0627\u062C \u0634\u063A\u0644 \u0639\u0644\u0649 \u0627\u0644\u062A\u0633\u062F\u064A\u062F">${esc(existing ? existing.note : "")}</textarea></div>
+        <button class="btn btn--gold btn--block" type="submit">\u062D\u0641\u0638 \u0627\u0644\u062A\u0642\u064A\u064A\u0645</button>
+      </form>
+      ${prev ? `<p class="note" style="margin-top:10px">\u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u0644\u064A \u0641\u0627\u062A (${monthLabel(prev.month)}): \u0645\u062A\u0648\u0633\u0637 ${num(store.avg(prev))} \u2014 ${SKILLS.map((s) => `${s.label} ${num(prev[s.key])}`).join(" \xB7 ")}</p>` : ""}
+    </div>
+  </div>`;
+  return {
+    title: "\u062A\u0642\u064A\u064A\u0645 \u0644\u0627\u0639\u0628",
+    html,
+    mount() {
+      const form = document.getElementById("rate-form");
+      const inputs = [...form.querySelectorAll("[data-skill]")];
+      const refreshAvg = () => {
+        const avg = Math.round(inputs.reduce((a, i) => a + Number(i.value), 0) / inputs.length);
+        document.getElementById("avg-pill").textContent = num(avg);
+      };
+      inputs.forEach((i) => {
+        i.oninput = () => {
+          document.querySelector(`[data-out="${i.dataset.skill}"]`).textContent = num(i.value);
+          refreshAvg();
+        };
+      });
+      refreshAvg();
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const note = form.querySelector("textarea").value.trim();
+        const rec = existing || { id: uid("r-"), playerId: p.id, month, by: user.id, at: "" };
+        SKILLS.forEach((s) => {
+          const el = form.querySelector(`[data-skill="${s.key}"]`);
+          rec[s.key] = Number(el.value);
+        });
+        rec.note = note;
+        rec.by = user.id;
+        rec.at = (/* @__PURE__ */ new Date()).toISOString();
+        if (!existing) db.ratings.push(rec);
+        if (save()) {
+          toast("\u062A\u0645 \u062D\u0641\u0638 \u0627\u0644\u062A\u0642\u064A\u064A\u0645 \u2713", "ok");
+          go("ratings");
+        }
+      };
+    }
+  };
+}
+var me = {
+  render(route, user) {
+    const p = store.player(user.playerId);
+    if (!p) return { title: "\u062D\u0633\u0627\u0628\u064A", html: `<div class="wrap"><div class="empty">\u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A \u0644\u0627\u0639\u0628 \u0645\u0631\u0628\u0648\u0637\u0629 \u0628\u0627\u0644\u062D\u0633\u0627\u0628.</div></div>` };
+    const att = store.attendanceForPlayer(p.id);
+    const present = att.filter((a) => a.status === "present").length;
+    const rate = att.length ? Math.round(present / att.length * 100) : 0;
+    const latest = store.ratingsFor(p.id)[0] || null;
+    const html = `<div class="wrap">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-sub">${esc((store.branch(p.branchId) || {}).name || "")}</div>
+            <div class="card-title" style="font-size:19px;margin-top:2px">${esc(p.name)}</div>
+            <div class="card-sub">${esc((store.group(p.groupId) || {}).name || "")} \xB7 \u0645\u0648\u0627\u0644\u064A\u062F ${esc(p.birthYear)}</div>
+          </div>
+          <span class="avatar" style="width:44px;height:44px;border-radius:14px;font-size:15px">${esc(initials(p.name))}</span>
+        </div>
+        <div class="kpis" style="margin-top:14px">
+          <div class="kpi"><b>${num(att.length)}</b><span>\u062A\u062F\u0631\u064A\u0628</span></div>
+          <div class="kpi"><b>${num(present)}</b><span>\u062D\u0636\u0648\u0631</span></div>
+          <div class="kpi"><b>${rate}%</b><span>\u0627\u0644\u0646\u0633\u0628\u0629</span></div>
+          <div class="kpi"><b>${latest ? num(store.avg(latest)) : "\u2014"}</b><span>\u0627\u0644\u062A\u0642\u064A\u064A\u0645</span></div>
+        </div>
+      </div>
+      <div class="section-title">\u0633\u062C\u0644 \u0627\u0644\u062D\u0636\u0648\u0631</div>
+      ${att.length ? att.slice(0, 10).map((a) => `<div class="row">
+        <div class="row-main"><div class="row-title">${fmtDate(a.date)}</div><div class="row-meta">${dayName(a.date)}</div></div>
+        <span class="pill ${a.status === "absent" ? "pill--bad" : "pill--ok"}">${STATUS_LABEL[a.status]}</span>
+      </div>`).join("") : `<div class="empty">\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u062D\u0636\u0648\u0631 \u0645\u0633\u062C\u0651\u0644</div>`}
+    </div>`;
+    return { title: "\u062D\u0633\u0627\u0628\u064A", html };
+  }
+};
+var myRatings = {
+  render(route, user) {
+    const p = store.player(user.playerId);
+    if (!p) return { title: "\u062A\u0642\u064A\u064A\u0645\u064A", html: `<div class="wrap"><div class="empty">\u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A \u0644\u0627\u0639\u0628 \u0645\u0631\u0628\u0648\u0637\u0629 \u0628\u0627\u0644\u062D\u0633\u0627\u0628.</div></div>` };
+    const list = store.ratingsFor(p.id);
+    const latest = list[0] || null;
+    const html = `<div class="wrap">
+      ${latest ? `<div class="card">
+        <div class="card-head">
+          <div><div class="card-sub">\u0622\u062E\u0631 \u062A\u0642\u064A\u064A\u0645</div><div class="card-title" style="font-size:17px">${monthLabel(latest.month)}</div></div>
+          <span class="pill pill--gold">\u0645\u062A\u0648\u0633\u0637 ${num(store.avg(latest))}</span>
+        </div>
+        <div style="margin-top:12px">
+          ${SKILLS.map((s) => `<div class="skill">
+            <div class="skill-top"><span>${s.label}</span><span>${num(latest[s.key])}</span></div>
+            <div class="bar"><i style="width:${Math.max(0, Math.min(100, Number(latest[s.key])))}%"></i></div>
+          </div>`).join("")}
+        </div>
+        ${latest.note ? `<p class="note" style="margin-top:10px">\u0645\u0644\u0627\u062D\u0638\u0629 \u0627\u0644\u0645\u062F\u0631\u0628: ${esc(latest.note)}</p>` : ""}
+      </div>` : `<div class="empty">\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u062A\u0642\u064A\u064A\u0645 \u0644\u064A\u0643</div>`}
+      ${list.length > 1 ? `<div class="section-title">\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A \u0627\u0644\u0633\u0627\u0628\u0642\u0629</div>
+        ${list.slice(1).map((r) => `<div class="row">
+          <div class="row-main"><div class="row-title">${monthLabel(r.month)}</div>
+          <div class="row-meta">${SKILLS.map((s) => `${s.label} ${num(r[s.key])}`).join(" \xB7 ")}</div></div>
+          <span class="pill">${num(store.avg(r))}</span>
+        </div>`).join("")}` : ""}
+    </div>`;
+    return { title: "\u062A\u0642\u064A\u064A\u0645\u064A", html };
+  }
+};
+
+// src/main.js
+var branchesScreen = {
+  render(route, user) {
+    if (route.param) {
+      return {
+        title: "\u0641\u0631\u0639",
+        html: branchDetailView(route.param, user),
+        mount() {
+          const gf = document.getElementById("group-form");
+          if (gf) gf.onsubmit = (e) => {
+            e.preventDefault();
+            const d = Object.fromEntries(new FormData(gf));
+            db.groups.push({ id: uid("g-"), branchId: gf.dataset.branch, name: d.name.trim(), coachId: d.coachId || null });
+            save();
+            toast("\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u2713", "ok");
+            render();
+          };
+          document.querySelectorAll("[data-edit-group]").forEach((b) => {
+            b.onclick = () => go("groups/" + b.dataset.editGroup);
+          });
+        }
+      };
+    }
+    return {
+      title: "\u0627\u0644\u0641\u0631\u0648\u0639",
+      html: branchesView(user),
+      mount() {
+        const f = document.getElementById("branch-form");
+        if (f) f.onsubmit = (e) => {
+          e.preventDefault();
+          const d = Object.fromEntries(new FormData(f));
+          db.branches.push({ id: uid("br-"), name: d.name.trim(), short: (d.short || d.name).trim(), days: (d.days || "").trim() });
+          save();
+          toast("\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0641\u0631\u0639 \u2713", "ok");
+          render();
+        };
+      }
+    };
+  }
+};
+var groupScreen = {
+  render(route) {
+    const g = store.group(route.param);
+    if (!g) return { title: "\u0645\u062C\u0645\u0648\u0639\u0629", html: `<div class="wrap"><div class="empty">\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629</div></div>` };
+    const coaches = db.users.filter((u) => u.role === "coach");
+    const count = store.playersIn(g.id).length;
+    const html = `<div class="wrap">
+      <button class="btn btn--ghost btn--sm" data-nav="branches/${g.branchId}" style="margin-bottom:10px">\u2192 ${esc(store.branchName(g.branchId))}</button>
+      <div class="card">
+        <form id="edit-group">
+          <div class="field"><label>\u0627\u0633\u0645 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629</label><input class="input" name="name" value="${esc(g.name)}" required /></div>
+          <div class="field"><label>\u0627\u0644\u0645\u062F\u0631\u0628 \u0627\u0644\u0645\u0633\u0624\u0648\u0644</label>
+            <select class="select" name="coachId">
+              <option value="">\u0628\u062F\u0648\u0646 \u0645\u062F\u0631\u0628</option>
+              ${coaches.map((c) => `<option value="${c.id}" ${g.coachId === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
+            </select>
+          </div>
+          <button class="btn btn--gold btn--block" type="submit">\u062D\u0641\u0638</button>
+        </form>
+        <p class="note" style="margin-top:10px">${num(count)} \u0644\u0627\u0639\u0628 \u0641\u064A \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629.</p>
+      </div>
+    </div>`;
+    return {
+      title: "\u062A\u0639\u062F\u064A\u0644 \u0645\u062C\u0645\u0648\u0639\u0629",
+      html,
+      mount() {
+        const f = document.getElementById("edit-group");
+        f.onsubmit = (e) => {
+          e.preventDefault();
+          const d = Object.fromEntries(new FormData(f));
+          g.name = d.name.trim();
+          g.coachId = d.coachId || null;
+          save();
+          toast("\u062A\u0645 \u0627\u0644\u062D\u0641\u0638 \u2713", "ok");
+          go("branches/" + g.branchId);
+        };
+      }
+    };
+  }
+};
+var playersScreen = {
+  render(route, user) {
+    if (route.param) {
+      return {
+        title: "\u0644\u0627\u0639\u0628",
+        html: playerDetailView(route.param, user),
+        mount() {
+          const sg = document.getElementById("save-group");
+          if (sg) sg.onclick = async () => {
+            const p = store.player(route.param);
+            const gid = document.getElementById("player-group").value;
+            const label = sg.textContent;
+            sg.disabled = true;
+            sg.textContent = "\u062C\u0627\u0631\u064D \u0627\u0644\u062D\u0641\u0638\u2026";
+            try {
+              await api.savePlayer({
+                id: p.id,
+                full_name: p.name,
+                birth_year: p.birthYear,
+                branch_id: p.branchId,
+                guardian_phone: p.phone,
+                note: p.note || "",
+                category: p.category || "",
+                group_id: gid
+              });
+              await refreshRemote();
+              toast("\u062A\u0645 \u062D\u0641\u0638 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629 \u2713", "ok");
+              render();
+            } catch (err) {
+              toast(err && err.message || "\u062A\u0639\u0630\u0651\u0631 \u062D\u0641\u0638 \u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629", "bad");
+            } finally {
+              sg.disabled = false;
+              sg.textContent = label;
+            }
+          };
+          const ap = document.getElementById("approve-player");
+          if (ap) ap.onclick = () => {
+            const p = store.player(ap.dataset.id);
+            p.status = "active";
+            if (!db.users.some((u) => u.playerId === p.id)) {
+              db.users.push({
+                id: uid("u-"),
+                name: p.name,
+                phone: p.phone,
+                password: String(p.phone).slice(-4),
+                role: "player",
+                playerId: p.id,
+                branchId: p.branchId,
+                groupId: p.groupId
+              });
+            }
+            save();
+            toast(`\u062A\u0645\u062A \u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u2713 \u0627\u0644\u062F\u062E\u0648\u0644: ${p.phone} / ${String(p.phone).slice(-4)}`, "ok");
+            render();
+          };
+          const rj = document.getElementById("reject-player");
+          if (rj) rj.onclick = () => {
+            db.players = db.players.filter((x) => x.id !== rj.dataset.id);
+            save();
+            toast("\u062A\u0645 \u0631\u0641\u0636 \u0627\u0644\u0637\u0644\u0628");
+            go("players");
+          };
+        }
+      };
+    }
+    return {
+      title: "\u0627\u0644\u0644\u0627\u0639\u0628\u0648\u0646",
+      html: playersView(user),
+      mount() {
+        const fb = document.getElementById("filter-branch");
+        if (fb) fb.onchange = () => {
+          ui.branchId = fb.value;
+          render();
+        };
+        const fq = document.getElementById("filter-q");
+        if (fq) fq.oninput = () => {
+          ui.q = fq.value;
+          clearTimeout(window.__qT);
+          window.__qT = setTimeout(() => {
+            render();
+            const el = document.getElementById("filter-q");
+            if (el) {
+              el.focus();
+              el.setSelectionRange(el.value.length, el.value.length);
+            }
+          }, 300);
+        };
+        const add = document.getElementById("add-player");
+        if (add) add.onclick = () => go("new-player");
+      }
+    };
+  }
+};
+var newPlayerScreen = {
+  render() {
+    const html = `<div class="wrap">
+      <button class="btn btn--ghost btn--sm" data-nav="players" style="margin-bottom:10px">\u2192 \u0627\u0644\u0644\u0627\u0639\u0628\u0648\u0646</button>
+      <div class="card">
+        <div class="card-title" style="font-size:15px">\u0644\u0627\u0639\u0628 \u062C\u062F\u064A\u062F</div>
+        <form id="new-player" style="margin-top:10px">
+          <div class="field"><label>\u0627\u0644\u0627\u0633\u0645</label><input class="input" name="name" required /></div>
+          <div class="field"><label>\u0645\u0648\u0628\u0627\u064A\u0644 \u0648\u0644\u064A \u0627\u0644\u0623\u0645\u0631</label><input class="input" name="phone" type="tel" inputmode="tel" required placeholder="01xxxxxxxxx" /></div>
+          <div class="row2">
+            <div class="field"><label>\u0633\u0646\u0629 \u0627\u0644\u0645\u064A\u0644\u0627\u062F</label><input class="input" name="birthYear" type="number" value="2016" min="2005" max="2023" required /></div>
+            <div class="field"><label>\u0627\u0644\u0641\u0631\u0639</label><select class="select" name="branchId" id="np-branch">
+              ${db.branches.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}
+            </select></div>
+          </div>
+          <div class="field"><label>\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629</label><select class="select" name="groupId" id="np-group"></select></div>
+          <button class="btn btn--gold btn--block" type="submit">\u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0644\u0627\u0639\u0628</button>
+        </form>
+      </div>
+    </div>`;
+    return {
+      title: "\u0644\u0627\u0639\u0628 \u062C\u062F\u064A\u062F",
+      html,
+      mount() {
+        const bs = document.getElementById("np-branch");
+        const fill = () => {
+          const bid = bs.value;
+          document.getElementById("np-group").innerHTML = db.groups.filter((g) => g.branchId === bid).map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+        };
+        bs.onchange = fill;
+        fill();
+        const f = document.getElementById("new-player");
+        f.onsubmit = (e) => {
+          e.preventDefault();
+          const d = Object.fromEntries(new FormData(f));
+          const p = {
+            id: uid("p-"),
+            name: d.name.trim(),
+            phone: d.phone.trim(),
+            birthYear: Number(d.birthYear),
+            branchId: d.branchId,
+            groupId: d.groupId,
+            status: "active",
+            createdAt: todayISO()
+          };
+          db.players.push(p);
+          save();
+          toast("\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0644\u0627\u0639\u0628 \u2713", "ok");
+          go("players");
+        };
+      }
+    };
+  }
+};
+registerScreens({
+  branches: branchesScreen,
+  groups: groupScreen,
+  players: playersScreen,
+  "new-player": newPlayerScreen,
+  attendance,
+  ratings,
+  me,
+  "my-ratings": myRatings
+});
+(async () => {
+  if (sessionToken()) {
+    await refreshRemote();
+  }
+  render();
+})();
+
+</script>
+</body>
+</html>
