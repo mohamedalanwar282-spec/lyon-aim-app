@@ -34,6 +34,15 @@ body{
   color:var(--ink); font-size:15px; line-height:1.6;
   min-height:100vh; padding-bottom:calc(var(--nav-h) + var(--sab) + 16px);
 }
+/* the content column fills whatever is left between the header and the tab bar, so the
+   Aim foot can sit at the bottom of the screen on short screens and at the end of the
+   content on long ones */
+#app{display:flex; flex-direction:column; min-height:calc(100vh - var(--nav-h) - var(--sab) - 16px)}
+/* the registration screen renders straight into #app with no tab bar, so its wrap has
+   to fill the column for the foot to reach the bottom */
+#app > .wrap{flex:1 1 auto; display:flex; flex-direction:column}
+.appbar{flex:0 0 auto}
+main{flex:1 1 auto; display:flex; flex-direction:column; min-height:0}
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
 a{color:var(--gold-300)}
 h1,h2,h3{margin:0}
@@ -182,7 +191,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 /* ---------- login (old look, preserved) ---------- */
 .lg-screen{position:fixed;inset:0;z-index:80;background-size:cover;background-position:center;background-repeat:no-repeat;
   display:flex;flex-direction:column;justify-content:center;gap:0;
-  padding:calc(var(--sat) + 0px) 16px calc(var(--sab) + 14px);overflow-y:auto;color:#fff}
+  padding:calc(var(--sat) + 0px) 16px calc(var(--sab) + 64px);overflow-y:auto;color:#fff}
 .lg-top{text-align:center;flex:0 0 auto}
 .lg-crest{width:71px;height:71px;object-fit:contain;margin:0 auto;display:block;
   filter:drop-shadow(0 14px 30px rgba(0,0,0,.45))}
@@ -203,11 +212,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .lg-demo{background:none;border:0;color:rgba(255,255,255,.62);font-size:11.5px;text-decoration:underline;cursor:pointer;padding:4px}
 .lg-demo-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .lg-demo-row button{min-height:40px;border-radius:12px;border:1px dashed rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:12px}
-.lg-powered{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:24px;color:rgba(255,255,255,.85);font-size:10px;letter-spacing:.22em;font-weight:700;padding-top:6px}
+.lg-powered{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 14px);display:flex;align-items:center;justify-content:center;gap:8px;color:rgba(255,255,255,.85);font-size:10px;letter-spacing:.22em;font-weight:700;padding-top:6px;pointer-events:none}
 .lg-powered img{height:22px;width:auto;opacity:.92}
 
 /* ---------- aim footer (inner screens) ---------- */
-.aim-foot{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px 0 8px;color:rgba(255,255,255,.52);font-size:9.5px;letter-spacing:.2em;font-weight:700}
+.aim-foot{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px 0 8px;margin-top:auto;color:rgba(255,255,255,.52);font-size:9.5px;letter-spacing:.2em;font-weight:700}
 .aim-foot img{height:20px;width:auto;opacity:.78}
 
 /* ---------- date field (native picker behind a clean field) ---------- */
@@ -219,6 +228,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .datefield input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;
   opacity:0;background:transparent;-webkit-appearance:none;appearance:none;font-size:16px}
 .datefield:focus-within{border-color:var(--gold-400);box-shadow:0 0 0 3px rgba(195,159,81,.14)}
+.datefield-val.is-empty{color:var(--muted-2);font-weight:600}
+.datefield--sm{min-height:46px;padding:0 11px;gap:6px}
+.datefield--sm .datefield-val{font-size:13.5px}
 
 </style>
 </head>
@@ -833,7 +845,13 @@ function registerView() {
         <div class="field"><label>\u0627\u0633\u0645 \u0627\u0644\u0644\u0627\u0639\u0628</label><input class="input" name="name" required placeholder="\u0627\u0644\u0627\u0633\u0645 \u0628\u0627\u0644\u0643\u0627\u0645\u0644" /></div>
         <div class="field"><label>\u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 (\u0648\u0644\u064A \u0627\u0644\u0623\u0645\u0631)</label><input class="input" name="phone" type="tel" inputmode="tel" required placeholder="01xxxxxxxxx" /></div>
         <div class="row2">
-          <div class="field"><label>\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u064A\u0644\u0627\u062F</label><input class="input" name="birthDate" type="date" required /></div>
+          <div class="field"><label>\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u064A\u0644\u0627\u062F</label>
+            <label class="datefield datefield--sm">
+              <span class="datefield-val is-empty" id="bd-val">\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u062A\u0627\u0631\u064A\u062E</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+              <input type="date" id="reg-birth" name="birthDate" max="${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}" required aria-label="\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u064A\u0644\u0627\u062F" />
+            </label>
+          </div>
           <div class="field"><label>\u0627\u0644\u0641\u0631\u0639</label><select class="select" name="branchId" id="reg-branch">${branchOpts}</select></div>
         </div>
         <div class="field"><label>\u0627\u0644\u0645\u062C\u0645\u0648\u0639\u0629</label><select class="select" name="groupId" id="reg-group"></select></div>
@@ -1012,6 +1030,7 @@ function render() {
     const r = parseHash();
     app.innerHTML = r.name === "register" ? registerView() : loginView();
     bindAuth();
+    bindRegisterDate();
     return;
   }
   const route = parseHash();
@@ -1036,6 +1055,20 @@ function render() {
     render();
   };
   if (view.mount) view.mount(user);
+}
+function bindRegisterDate() {
+  const inp = document.getElementById("reg-birth");
+  const out = document.getElementById("bd-val");
+  if (!inp || !out) return;
+  inp.oninput = inp.onchange = () => {
+    if (inp.value) {
+      out.textContent = fmtDate(inp.value);
+      out.classList.remove("is-empty");
+    } else {
+      out.textContent = "\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u062A\u0627\u0631\u064A\u062E";
+      out.classList.add("is-empty");
+    }
+  };
 }
 function bindAuth() {
   const f = document.getElementById("login-form");
