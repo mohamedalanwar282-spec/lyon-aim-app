@@ -430,7 +430,8 @@ async function callInner(action, payload = {}, method = "POST") {
   const base = apiUrl();
   const session = sessionToken();
   if (method === "GET") {
-    const qs = new URLSearchParams({ action, session, ...payload });
+    const qs = new URLSearchParams({ action, session });
+    if (payload && Object.keys(payload).length) qs.set("payload", JSON.stringify(payload));
     const res2 = await fetch(`${base}?${qs.toString()}`, { method: "GET" });
     const body2 = await res2.json();
     if (!body2.ok) throw new Error(body2.error || "خطأ في الاتصال");
@@ -467,6 +468,7 @@ var api = {
   saveGroup: (group) => call("saveGroup", { group }),
   playerData: () => call("playerData", {}, "GET"),
   ratings: (month) => call("ratings", { month }, "GET"),
+  // الشهر بيروح جوه payload
   saveRating: (rating) => call("saveRating", { rating }),
   news: () => call("news", {}, "GET"),
   saveNews: (post) => call("saveNews", { post }),
@@ -1773,8 +1775,22 @@ function ratingEditor(playerId, user) {
         }
         if (store.user && store.user.remote) {
           try {
-            await api.saveRating({ player_id: p.id, month, note, ...vals });
-            db.ratingsLoaded = {};
+            const saved = await api.saveRating({ player_id: p.id, month, note, ...vals });
+            const rec2 = {
+              id: saved && saved.id || existing && existing.id || uid("r-"),
+              playerId: p.id,
+              month: String(saved && saved.month || month).slice(0, 7),
+              pace: Number(saved && saved.pace || vals.pace),
+              shooting: Number(saved && saved.shooting || vals.shooting),
+              passing: Number(saved && saved.passing || vals.passing),
+              stamina: Number(saved && saved.stamina || vals.stamina),
+              note: saved && saved.note || note,
+              by: saved && saved.by || user.id,
+              at: saved && saved.at || (/* @__PURE__ */ new Date()).toISOString()
+            };
+            db.ratings = db.ratings.filter((r) => !(r.playerId === p.id && r.month === rec2.month)).concat([rec2]);
+            db.ratingsLoaded = db.ratingsLoaded || {};
+            db.ratingsLoaded[rec2.month] = true;
             toast("تم حفظ التقييم ✓", "ok");
             go("ratings");
           } catch (err) {
