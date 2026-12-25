@@ -486,6 +486,7 @@ var api = {
   register: (payload) => call("register", payload),
   savePlayer: (player) => call("savePlayer", { player }),
   registrations: () => call("registrations", {}, "GET"),
+  ungroupedPlayers: () => call("ungroupedPlayers", {}, "GET"),
   listUsers: () => call("listUsers", {}, "GET"),
   saveUser: (user) => call("saveUser", { user }),
   setUserActive: (id, active) => call("setUserActive", { id, active }),
@@ -884,7 +885,36 @@ function deriveGroups() {
   db.unassigned = unmatched;
   return unmatched;
 }
+function mapUngroupedRow(p) {
+  return {
+    id: p.id,
+    name: p.full_name || p.name || "",
+    birthYear: p.birth_year || "",
+    branchId: p.branch_id,
+    phone: p.guardian_phone || "",
+    category: p.category || "",
+    rawGroup: ""
+  };
+}
+/* اللاعيبة اللي مجموعتهم فاضية فعلًا — بتيجي من السيرفر، مش استنتاج محلي */
+function ensureUngrouped() {
+  if (!store.user || !store.user.remote) return;
+  if (db.ungroupedLoaded || db.ungroupedLoading) return;
+  db.ungroupedLoading = true;
+  api.ungroupedPlayers().then((d) => {
+    db.ungrouped = (d && d.players || []).map(mapUngroupedRow);
+    db.ungroupedLoaded = true;
+    db.ungroupedLoading = false;
+    render();
+  }).catch(() => {
+    db.ungroupedLoading = false;
+  });
+}
 async function applyBootstrap(d) {
+  if (d && d.ungrouped instanceof Array) {
+    db.ungrouped = d.ungrouped.map(mapUngroupedRow);
+    db.ungroupedLoaded = true;
+  }
   const m = mapBootstrap(d);
   db.branches = m.branches.length ? m.branches : db.branches;
   db.groups = m.groups.length ? m.groups : db.groups;
@@ -1638,6 +1668,8 @@ var attendance = {
     ui.groupId = g.id;
     saveAttPick();
     if (!ui.date) ui.date = todayISO();
+    ensureUngrouped();
+    const ungroupedPool = (db.ungrouped || []).filter((p) => p.branchId === g.branchId);
     const roster = store.activePlayersIn(g.id);
     const session = store.sessionFor(g.id, ui.date);
     const records = session ? store.attendanceFor(session.id) : [];
@@ -1689,24 +1721,20 @@ var attendance = {
         <p class="note" style="margin-top:6px">الحضور بيتسجل للمجموعة، واللاعبين لسه مش متوزعين على المجموعات. من شاشة اللاعبين، افتح كل لاعب واختار مجموعته، وبعدها هيظهر هنا وتقدر تسجل حضوره.</p>
         ${canOpenPlayers
           ? `<button class="btn btn--gold btn--block" id="go-players" style="margin-top:10px">افتح شاشة اللاعبين</button>`
-          : ((db.unassigned || []).some((p) => p.branchId === g.branchId)
+          : (ungroupedPool.length
             ? `<p class="note" style="margin-top:10px">لو اللاعب مش متوزّع على أي مجموعة، هتلاقيه تحت وضمّه للمجموعة دي.</p>`
             : `<p class="note" style="margin-top:10px">كلّم إدارة الفرع توّزع اللاعبين على المجموعات.</p>`)}
       </div>`}
 
-      ${(() => {
-        const pool = (db.unassigned || []).filter((p) => p.branchId === g.branchId);
-        if (!pool.length) return "";
-        return `<div class="card" style="margin-top:10px">
-          <div class="card-title" style="font-size:14px">من غير مجموعة في الفرع (${num(pool.length)})</div>
-          <p class="note" style="margin-top:4px">ضمّهم للمجموعة دي وهيظهروا في الحضور والتقييمات.</p>
-          ${pool.slice(0, 12).map((p) => `<div class="row" style="margin-top:6px">
-            <div class="row-main"><div class="row-title">${esc(p.name)}</div><div class="row-meta">مواليد ${esc(p.birthYear)}</div></div>
-            <button class="btn btn--ghost btn--sm" data-join="${esc(p.id)}">ضم للمجموعة</button>
-          </div>`).join("")}
-          ${pool.length > 12 ? `<div class="row-meta" style="margin-top:6px">و ${num(pool.length - 12)} كمان</div>` : ""}
-        </div>`;
-      })()}
+      ${ungroupedPool.length ? `<div class="card" style="margin-top:10px">
+        <div class="card-title" style="font-size:14px">من غير مجموعة في الفرع (${num(ungroupedPool.length)})</div>
+        <p class="note" style="margin-top:4px">ضمّهم للمجموعة دي وهيظهروا في الحضور والتقييمات.</p>
+        ${ungroupedPool.slice(0, 12).map((p) => `<div class="row" style="margin-top:6px">
+          <div class="row-main"><div class="row-title">${esc(p.name)}</div><div class="row-meta">مواليد ${esc(p.birthYear)}</div></div>
+          <button class="btn btn--ghost btn--sm" data-join="${esc(p.id)}">ضم للمجموعة</button>
+        </div>`).join("")}
+        ${ungroupedPool.length > 12 ? `<div class="row-meta" style="margin-top:6px">و ${num(ungroupedPool.length - 12)} كمان</div>` : ""}
+      </div>` : ""}
 
       <div class="section-title">آخر التدريبات</div>
       ${recent.length ? recent.map((s) => {
@@ -1755,7 +1783,7 @@ var attendance = {
         document.querySelectorAll("[data-join]").forEach((b) => {
           b.onclick = async () => {
             const pid = b.dataset.join;
-            const pl = (db.unassigned || []).filter((x) => x.id === pid)[0];
+            const pl = (db.ungrouped || []).filter((x) => x.id === pid)[0];
             if (!pl) return;
             b.disabled = true;
             b.textContent = "بيتم…";
@@ -2801,10 +2829,24 @@ var coachScreen = {
             yes.disabled = true;
             yes.textContent = "بيتم…";
             try {
+              /* إيقاف صريح واحد، وبعده تفريغ المجموعات من غير أي حالة */
               await api.setUserActive(c.id, false);
               await api.saveUser({ id: c.id, name: c.name, phone: c.phone, branch_id: c.branch_id, role: normalizeRole(c.role) === "admin" ? "manager" : "coach", group_ids: [] });
               db.usersLoaded = false;
               await refreshRemote();
+              let fresh = null;
+              try {
+                const list = await api.listUsers();
+                db.remoteUsers = list || [];
+                fresh = (db.remoteUsers || []).filter((u) => String(u.id) === String(c.id))[0] || null;
+              } catch (e2) { }
+              if (fresh && fresh.active !== false) {
+                toast("اتشالت مجموعاته بس الحساب لسه مفعّل — جرّب تاني", "bad");
+                yes.disabled = false;
+                yes.textContent = "أيوه، إيقاف وإزالة";
+                render();
+                return;
+              }
               toast("تم إيقاف المدرب وإزالته من المجموعات ✓", "ok");
               go("coaches");
             } catch (err) {
