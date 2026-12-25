@@ -76,7 +76,7 @@ h1,h2,h3{margin:0}
 .card--flat{background:var(--panel-3);box-shadow:none;border-color:var(--hair)}
 .card-head{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .card-title{font-size:15px;font-weight:800;line-height:1.35}
-.card-sub{font-size:11px;color:var(--muted-2);margin-top:1px;line-height:1.4}
+.card-sub{font-size:12px;color:var(--muted-2);margin-top:1px;line-height:1.4}
 .section-title{
   display:flex;align-items:center;gap:10px;margin:12px 2px 7px;
   font-size:11.5px;font-weight:800;color:#C9B583;letter-spacing:.02em;
@@ -86,7 +86,7 @@ h1,h2,h3{margin:0}
 .small{font-size:12px}
 .pill{
   display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;
-  font-size:10.5px;font-weight:800;background:rgba(255,255,255,.06);color:var(--ink);
+  font-size:12px;font-weight:800;background:rgba(255,255,255,.06);color:var(--ink);
   border:1px solid rgba(255,255,255,.12);white-space:nowrap;
 }
 .pill--gold{background:rgba(195,159,81,.10);color:var(--gold-300);border-color:var(--line)}
@@ -165,8 +165,8 @@ textarea{min-height:84px;resize:vertical;line-height:1.7}
   padding-bottom:var(--sab);
 }
 .tabbar button{
-  min-height:var(--nav-h);background:none;border:0;color:#6C7A93;display:flex;
-  flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:800;cursor:pointer;
+  min-height:var(--nav-h);background:none;border:0;color:#8B98B0;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:800;cursor:pointer;
 }
 .tabbar button.on{color:#D9B45C}
 .tabbar .ic{font-size:18px;line-height:1}
@@ -220,14 +220,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .lg-note{background:rgba(9,18,36,.80);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;text-align:center;font-size:12.5px;color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .lg-outline{min-height:44px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.55);color:#fff;font-weight:800;font-size:14px;cursor:pointer}
 .lg-white{min-height:50px;border-radius:14px;background:#fff;border:1px solid #E3E8F2;color:#0E1F42;font-weight:800;font-size:14px;cursor:pointer}
-.lg-demo{background:none;border:0;color:rgba(255,255,255,.62);font-size:11.5px;text-decoration:underline;cursor:pointer;padding:4px}
+.lg-demo{background:none;border:0;color:#fff;font-size:12.5px;text-decoration:underline;text-shadow:0 1px 2px rgba(0,0,0,.55);cursor:pointer;padding:4px}
 .lg-demo-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .lg-demo-row button{min-height:40px;border-radius:12px;border:1px dashed rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:12px}
 .lg-powered{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 14px);display:flex;align-items:center;justify-content:center;gap:8px;color:rgba(255,255,255,.85);font-size:10px;letter-spacing:.22em;font-weight:700;padding-top:6px;pointer-events:none}
 .lg-powered img{height:22px;width:auto;opacity:.92}
 
 /* ---------- aim footer (inner screens) ---------- */
-.aim-foot{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px 0 8px;margin-top:auto;color:rgba(255,255,255,.52);font-size:9.5px;letter-spacing:.2em;font-weight:700}
+.aim-foot{display:flex;align-items:center;justify-content:center;gap:8px;margin:20px 0 8px;margin-top:auto;color:rgba(255,255,255,.52);font-size:11.5px;letter-spacing:.2em;font-weight:700}
 .aim-foot img{height:20px;width:auto;opacity:.78}
 
 /* ---------- date field (native picker behind a clean field) ---------- */
@@ -280,7 +280,7 @@ var BRANCHES = [
   { id: "br-modern", name: "مدرسة مودرن", short: "مودرن", days: "الأحد والثلاثاء" },
   { id: "br-future", name: "مدرسة فيوتشر بيونيرز", short: "فيوتشر", days: "السبت والاثنين والأربعاء" },
   { id: "br-insight", name: "مدرسة انسايت", short: "انسايت", days: "السبت والأربعاء" },
-  { id: "br-october", name: "نادي أكتوبر (٢)", short: "الفردوس", days: "الاثنين والخميس" },
+  { id: "br-october", name: "نادي أكتوبر (2)", short: "الفردوس", days: "الاثنين والخميس" },
   { id: "br-pyramids", name: "نادي بيراميدز بارك", short: "بيراميدز", days: "الخميس" }
 ];
 var YEARS = [2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011];
@@ -685,7 +685,8 @@ function save() {
 function normalizeRole(raw) {
   const v = String(raw || "").trim().toLowerCase();
   if (v === "branch_manager") return "branch";
-  if (v === "admin" || v === "manager" || v === "branch_admin" || v === "area_manager") return "admin";
+  if (v === "branch_admin") return "branch";
+  if (v === "admin" || v === "manager" || v === "area_manager") return "admin";
   if (v === "player") return "player";
   return "coach";
 }
@@ -984,7 +985,8 @@ function loginView() {
   </div>`;
 }
 function registerView() {
-  const branchOpts = db.branches.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
+  /* زائر جديد لسه مفيش بيانات محمّلة: بنستخدم قائمة الفروع الثابتة */
+  const branchOpts = (db.branches.length ? db.branches : BRANCHES).map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
   return `<div class="wrap" style="padding-top:calc(var(--sat) + 14px)">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
       <img class="crest" src="${window.__CREST__ || ""}" alt="Lyon Aim" />
@@ -1008,7 +1010,7 @@ function registerView() {
           </div>
           <div class="field"><label>الفرع</label><select class="select" name="branchId" id="reg-branch">${branchOpts}</select></div>
         </div>
-        <div class="field"><label>المجموعة</label><select class="select" name="groupId" id="reg-group"></select></div>
+        <p class="note">المجموعة بتتحدد تلقائيًا حسب الفرع وسنة الميلاد بعد الموافقة.</p>
         <button class="btn btn--gold btn--block" type="submit">إرسال الطلب</button>
       </form>
     </div>
@@ -1104,7 +1106,7 @@ function playersView(user) {
     <div class="row2" style="margin-bottom:10px">
       <select class="select" id="filter-branch">
         <option value="">كل الفروع</option>
-        ${db.branches.map((b) => `<option value="${b.id}" ${ui.branchId === b.id ? "selected" : ""}>${esc(b.short)}</option>`).join("")}
+        ${(mine ? db.branches.filter((b) => mine.includes(b.id)) : db.branches).map((b) => `<option value="${b.id}" ${ui.branchId === b.id ? "selected" : ""}>${esc(b.short)}</option>`).join("")}
       </select>
       <input class="input" id="filter-q" placeholder="بحث بالاسم" value="${esc(q)}" />
     </div>
@@ -1121,7 +1123,7 @@ function playersView(user) {
     ${pending.length ? `<div class="section-title">طلبات تسجيل (${num(pending.length)})</div>${pending.map((p) => row(p, true)).join("")}` : ""}
     <div class="section-title">اللاعبون (${num(active.length)})</div>
     ${active.length ? active.map((p) => row(p, false)).join("") : `<div class="empty">مفيش لاعبين في الاختيار ده</div>`}
-    ${user.role === "admin" ? `<button class="btn btn--gold btn--block" id="add-player" style="margin-top:10px">+ إضافة لاعب</button>` : ""}
+    ${(user.role === "admin" || user.role === "branch") ? `<button class="btn btn--gold btn--block" id="add-player" style="margin-top:10px">+ إضافة لاعب</button>` : ""}
   </div>`;
 }
 function playerDetailView(playerId, user) {
@@ -1198,7 +1200,7 @@ function render() {
   const allowed = TABS[role].map((t) => t.id);
   const EXTRA = {
     admin: ["groups", "new-player", "requests", "coaches", "coach", "managers", "manager", "admins", "admin"],
-    branch: ["groups", "requests", "coaches", "coach"],
+    branch: ["groups", "requests", "coaches", "coach", "new-player"],
     coach: [],
     player: []
   };
@@ -1313,7 +1315,8 @@ function bindAuth() {
   if (rf) {
     const fillGroups = () => {
       const bid = document.getElementById("reg-branch").value;
-      document.getElementById("reg-group").innerHTML = db.groups.filter((g) => g.branchId === bid).map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+      const rg = document.getElementById("reg-group");
+      if (rg) rg.innerHTML = db.groups.filter((g) => g.branchId === bid).map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
     };
     document.getElementById("reg-branch").addEventListener("change", fillGroups);
     fillGroups();
@@ -1421,7 +1424,7 @@ var attendance = {
     }
     const branchGroups = groups.filter((g2) => g2.branchId === ui.attBranchId);
     if (!ui.groupId || !branchGroups.some((g2) => g2.id === ui.groupId)) ui.groupId = branchGroups.length ? branchGroups[0].id : "";
-    if (!ui.date) ui.date = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    if (!ui.date) ui.date = todayISO();
     const g = store.group(ui.groupId);
     if (!g) {
       return {
@@ -1447,6 +1450,7 @@ var attendance = {
     });
     const counts = ORDER.reduce((a, k) => ({ ...a, [k]: Object.values(draft).filter((v) => v === k).length }), {});
     const recent = store.sessionsFor(g.id).slice(0, 5);
+    const canOpenPlayers = (TABS[user.role] || []).some((t) => t.id === "players");
     const html = `<div class="wrap">
       ${pickers(branches, branchGroups, ui.attBranchId, g.id)}
       <div class="card" style="margin-top:10px">
@@ -1462,7 +1466,7 @@ var attendance = {
           <label class="datefield">
             <span class="datefield-val">${fmtDate(ui.date)}</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
-            <input type="date" id="date-input" value="${ui.date}" aria-label="تاريخ التدريب" />
+            <input type="date" id="date-input" value="${ui.date}" max="${todayISO()}" aria-label="تاريخ التدريب" />
           </label>
         </div>
       </div>
@@ -1486,7 +1490,9 @@ var attendance = {
       ${roster.length ? `<div class="save-row"><button class="btn btn--gold btn--block" id="save-att">حفظ حضور ${num(roster.length)} لاعب</button></div>` : `<div class="card" style="margin-top:12px">
         <div class="card-title" style="font-size:14px">المجموعة دي مفيش فيها لاعبين لسه</div>
         <p class="note" style="margin-top:6px">الحضور بيتسجل للمجموعة، واللاعبين لسه مش متوزعين على المجموعات. من شاشة اللاعبين، افتح كل لاعب واختار مجموعته، وبعدها هيظهر هنا وتقدر تسجل حضوره.</p>
-        <button class="btn btn--gold btn--block" id="go-players" style="margin-top:10px">افتح شاشة اللاعبين</button>
+        ${canOpenPlayers
+          ? `<button class="btn btn--gold btn--block" id="go-players" style="margin-top:10px">افتح شاشة اللاعبين</button>`
+          : `<p class="note" style="margin-top:10px">كلّم إدارة الفرع توّزع اللاعبين على المجموعات.</p>`}
       </div>`}
 
       <div class="section-title">آخر التدريبات</div>
@@ -1731,12 +1737,11 @@ function ensureRatings(month) {
     render();
   });
 }
-function lastMonths(n) {
+function lastMonths(n, from = new Date()) {
   const out = [];
-  const d = /* @__PURE__ */ new Date();
   for (let i = 0; i < n; i++) {
+    const d = new Date(from.getFullYear(), from.getMonth() - i, 1);
     out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
-    d.setMonth(d.getMonth() - 1);
   }
   return out;
 }
@@ -2131,7 +2136,7 @@ var newPlayerScreen = {
           <div class="row2">
             <div class="field"><label>سنة الميلاد</label><input class="input" name="birthYear" type="number" value="2016" min="2005" max="2023" required /></div>
             <div class="field"><label>الفرع</label><select class="select" name="branchId" id="np-branch">
-              ${db.branches.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}
+              ${(store.user && store.user.role === "branch" ? db.branches.filter((b) => (store.user.branchIds || []).includes(b.id)) : db.branches).map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}
             </select></div>
           </div>
           <div class="field"><label>المجموعة</label><select class="select" name="groupId" id="np-group"></select></div>
@@ -3161,6 +3166,9 @@ registerScreens({
   applySafeArea();
   if (sessionToken()) {
     await refreshRemote();
+    if (store.user && store.user.role === "player") {
+      try { await store.loadPlayerData(); } catch (e) {}
+    }
   }
   render();
 })();
