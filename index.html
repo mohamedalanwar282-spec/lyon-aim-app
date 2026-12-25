@@ -391,7 +391,7 @@ function buildSeed() {
 // src/api.js
 var API_KEY = "lyonaim.v2.api";
 var SESSION_KEY = "lyonaim.v2.session";
-var DEFAULT_API = "https://script.google.com/macros/s/AKfycbypL3Cxq2JRiTET2Gei7ZzWbbsyNTzv1RMccjQB3GgUPcL-UUsEmPxwTAdvw9tFWsG5YQ/exec";
+var DEFAULT_API = "https://script.google.com/macros/s/AKfycbx0im9tGVPl2OuYgnBQDWq-LsRzFSLrJCbyf0b6nuVcJgZInSQbKmgdjk1mbsUqf_JpZg/exec";
 function apiUrl() {
   try {
     const raw = localStorage.getItem(API_KEY);
@@ -1029,7 +1029,7 @@ function branchesView(user) {
   return `<div class="wrap">
     ${user.remote && (user.role === "admin" || user.role === "branch") ? `<div class="quick">
       <button class="btn btn--ghost btn--sm" data-nav="coaches">المدربين</button>
-      ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-nav="managers">مديرين الفروع</button>` : ""}
+      ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-nav="managers">مديرين الفروع</button><button class="btn btn--ghost btn--sm" data-nav="admins">المديرين</button>` : ""}
     </div>` : ""}
     <div class="section-title">الفروع (${num(list.length)})</div>
     ${cards}
@@ -1192,7 +1192,7 @@ function render() {
   const role = TABS[user.role] ? user.role : "coach";
   const allowed = TABS[role].map((t) => t.id);
   const EXTRA = {
-    admin: ["groups", "new-player", "requests", "coaches", "coach", "managers", "manager"],
+    admin: ["groups", "new-player", "requests", "coaches", "coach", "managers", "manager", "admins", "admin"],
     branch: ["groups", "requests", "coaches", "coach"],
     coach: [],
     player: []
@@ -2825,6 +2825,316 @@ var managerScreen = {
     };
   }
 };
+var userActive = (u) => !!u && u.active !== false;
+var userRoleLabel = (u) => {
+  const raw = String(u && u.role || "");
+  if (raw === "manager") return "مدير عام";
+  if (raw === "branch_manager") return "مدير فروع";
+  if (raw === "branch_admin") return "إداري فرع";
+  if (raw === "coach") return "مدرب";
+  if (raw === "player") return "لاعب";
+  return u && u.role_label || raw || "—";
+};
+var adminsOf = (list) => (list || []).filter((u) => normalizeRole(u.role) === "admin");
+var adminsScreen = {
+  render(route, user) {
+    if (!db.usersLoaded) {
+      db.usersLoaded = true;
+      api.listUsers().then((list) => {
+        db.remoteUsers = list || [];
+        render();
+      }).catch((err) => {
+        db.usersLoaded = false;
+        toast(err && err.message || "تعذّر تحميل المديرين", "bad");
+      });
+    }
+    const admins = adminsOf(db.remoteUsers).sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
+    const activeCount = admins.filter(userActive).length;
+    const card = (m) => {
+      const mine = String(m.id) === String(user.id);
+      return `<div class="card" data-admin="${esc(m.id)}" style="cursor:pointer">
+        <div class="card-head">
+          <div style="min-width:0">
+            <div class="card-title">${esc(m.name)}${mine ? ' <span class="pill pill--gold" style="margin-inline-start:6px">حسابك</span>' : ""}</div>
+            <div class="card-sub" dir="ltr" style="text-align:right">${esc(m.phone || "")}</div>
+          </div>
+          <span class="pill ${userActive(m) ? "pill--ok" : "pill--bad"}">${userActive(m) ? "مفعّل" : "موقوف"}</span>
+        </div>
+      </div>`;
+    };
+    const html = `<div class="wrap">
+      <button class="btn btn--ghost btn--sm" data-nav="branches" style="margin-bottom:10px">→ الفروع</button>
+      <button class="btn btn--gold btn--block" id="add-admin" style="margin-bottom:10px">+ إضافة مدير</button>
+      <div class="section-title">المديرين (${num(admins.length)})</div>
+      ${admins.length ? admins.map(card).join("") : `<div class="empty">${db.usersLoaded ? "مفيش مديرين لسه" : "بيتم التحميل…"}</div>`}
+      ${admins.length && activeCount <= 1 ? `<p class="note" style="margin-top:10px">فيه مدير فعّال واحد بس — الإيقاف مقفول لحد ما يبقى فيه مدير تاني.</p>` : ""}
+    </div>`;
+    return {
+      title: "المديرين",
+      html,
+      mount() {
+        const add = document.getElementById("add-admin");
+        if (add) add.onclick = () => go("admin/new");
+        document.querySelectorAll("[data-admin]").forEach((c) => {
+          c.onclick = () => go("admin/" + c.dataset.admin);
+        });
+      }
+    };
+  }
+};
+var adminScreen = {
+  render(route, user) {
+    const id = route.param && route.param !== "new" ? String(route.param) : "";
+    if (!db.usersLoaded) {
+      db.usersLoaded = true;
+      api.listUsers().then((list) => {
+        db.remoteUsers = list || [];
+        render();
+      }).catch((err) => {
+        db.usersLoaded = false;
+        toast(err && err.message || "تعذّر تحميل المديرين", "bad");
+      });
+    }
+    const all = db.remoteUsers || [];
+    const m = id ? all.find((u) => String(u.id) === id) : null;
+    if (id && !m && !all.length) return { title: "مدير", html: `<div class="wrap"><div class="empty">بيتم التحميل…</div></div>` };
+    if (id && !m) return { title: "مدير", html: `<div class="wrap"><button class="btn btn--ghost btn--sm" data-nav="admins" style="margin-bottom:10px">→ المديرين</button><div class="empty">المدير مش موجود</div></div>` };
+    const mine = !!m && String(m.id) === String(user.id);
+    const activeAdmins = adminsOf(all).filter(userActive);
+    const lastActive = !!m && userActive(m) && activeAdmins.length <= 1;
+    const canToggle = !!m && !mine && !lastActive;
+    const candidates = all.filter((u) => userActive(u) && (String(u.role) === "coach" || String(u.role) === "branch_manager" || String(u.role) === "branch_admin") && String(u.id) !== String(user.id));
+    const html = `<div class="wrap">
+      <button class="btn btn--ghost btn--sm" data-nav="admins" style="margin-bottom:10px">→ المديرين</button>
+      <div class="card">
+        <div class="card-title">${id ? mine ? "حسابك" : "تعديل مدير" : "إضافة مدير"}</div>
+        ${mine ? `<p class="note" style="margin-top:6px">ده حسابك إنت — التعديل والإيقاف مقفولين من الشاشة دي عشان ما تقفلش نفسك بالغلط.</p>` : ""}
+        <form id="admin-form" style="margin-top:10px">
+          <div class="field"><label>الاسم</label><input class="input" name="name" required ${mine ? "disabled" : ""} value="${esc(m ? m.name : "")}" placeholder="اسم المدير" /></div>
+          <div class="field"><label>الموبايل</label><input class="input" name="phone" type="tel" inputmode="tel" required ${mine ? "disabled" : ""} value="${esc(m ? m.phone : "")}" placeholder="01xxxxxxxxx" dir="ltr" /></div>
+          <div class="field"><label>الرقم السري${id ? " (اختياري)" : ""}</label>
+            <input class="input" name="password" type="password" inputmode="numeric" ${id ? "" : "required"} ${mine ? "disabled" : ""} placeholder="${id ? "سيبها فاضية لو مش عايز تغيّرها" : "4 أرقام على الأقل"}" />
+            ${mine ? "" : `<button type="button" class="mini" id="admin-gen" style="margin-top:6px">توليد رقم سري</button>`}
+          </div>
+          <div id="admin-convert" class="hidden" style="margin:2px 0 10px"></div>
+          <div id="admin-error" class="lg-error hidden" style="margin:2px 0 10px"></div>
+          ${mine ? "" : `<button class="btn btn--gold btn--block" type="submit" id="admin-save">${id ? "حفظ التعديلات" : "إضافة المدير"}</button>`}
+        </form>
+      </div>
+      ${id ? `<div class="card">
+        <div class="branch-head"><span>حالة الحساب</span>
+          <span class="pill ${m.active === false ? "pill--bad" : "pill--ok"}">${m.active === false ? "موقوف" : "مفعّل"}</span>
+        </div>
+        <button class="btn btn--ghost btn--block" id="admin-toggle" style="margin-top:10px" ${canToggle ? "" : "disabled"}>${m.active === false ? "تفعيل الحساب" : "إيقاف الحساب"}</button>
+        ${mine ? `<p class="note" style="margin-top:8px">مينفعش توقف حسابك إنت من هنا.</p>` : lastActive ? `<p class="note" style="margin-top:8px">ده آخر مدير فعّال — ضيف مدير تاني الأول قبل ما توقف ده.</p>` : ""}
+      </div>` : ""}
+      ${id ? "" : `<div class="card">
+        <div class="card-title">تحويل حساب موجود لمدير</div>
+        <p class="note" style="margin:6px 0 8px">اختار مدرب أو مدير فرع موجود، وهيتحوّل لمدير عام بنفس رقمه وباسورده. التحويل بيفصل الحساب عن فروعه.</p>
+        ${candidates.length ? `<select class="select" id="admin-conv-user">
+          ${candidates.map((u) => `<option value="${esc(u.id)}">${esc(u.name)} — ${esc(userRoleLabel(u))} — ${esc(u.phone || "")}</option>`).join("")}
+        </select>
+        <button type="button" class="btn btn--gold btn--block" id="admin-conv-go" style="margin-top:10px">تحويل الحساب لمدير</button>
+        <div id="admin-conv-msg" class="hidden" style="margin-top:8px;font-size:12px;font-weight:700;text-align:center;color:#F0B4B4"></div>` : `<div class="empty">مفيش مدربين أو مديرين فروع متاحين للتحويل</div>`}
+      </div>`}
+    </div>`;
+    return {
+      title: id ? mine ? "حسابك" : "تعديل مدير" : "إضافة مدير",
+      html,
+      mount() {
+        const form = document.getElementById("admin-form");
+        const errEl = document.getElementById("admin-error");
+        const showErr = (msg) => {
+          if (errEl) {
+            errEl.textContent = msg;
+            errEl.classList.remove("hidden");
+          }
+        };
+        const normPhone = (v) => String(v || "").replace(/[\u0660-\u0669]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\D/g, "");
+        const findOther = (phone) => (db.remoteUsers || []).find((u) => normPhone(u.phone) === normPhone(phone) && String(u.id) !== String(id || ""));
+        const convertEl = document.getElementById("admin-convert");
+        const saveBtnEl = document.getElementById("admin-save");
+        const hideConvert = () => {
+          if (convertEl) {
+            convertEl.classList.add("hidden");
+            convertEl.innerHTML = "";
+          }
+          if (saveBtnEl) saveBtnEl.classList.remove("hidden");
+        };
+        const showConvert = (u) => {
+          if (!convertEl) return;
+          if (saveBtnEl) saveBtnEl.classList.add("hidden");
+          const self = String(u.id) === String(user.id);
+          if (self) {
+            convertEl.innerHTML = `<div style="border:1px solid #7A2A2A;background:rgba(122,42,42,.18);border-radius:14px;padding:12px;font-size:12px;font-weight:700;color:#F0B4B4;line-height:1.7">ده رقم حسابك إنت — مش هينفع تحوّله أو تعدّله من هنا.</div>`;
+            convertEl.classList.remove("hidden");
+            return;
+          }
+          const already = String(u.role) === "manager";
+          convertEl.innerHTML = `<div style="border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.08);border-radius:14px;padding:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div style="min-width:0">
+                <div style="font-weight:800;font-size:13.5px">${esc(u.name || "")}</div>
+                <div style="font-size:11.5px;color:#9AA6C4;margin-top:2px" dir="ltr">${esc(u.phone || "")}</div>
+              </div>
+              <span class="pill" style="background:rgba(212,175,55,.16);color:#E8C766">${esc(userRoleLabel(u))}</span>
+            </div>
+            <div style="font-size:12px;color:#C9D2E6;margin-top:10px;line-height:1.8">الرقم ده مسجل بالفعل. التحويل بيحوّل نفس الحساب لمدير عام بكل الصلاحيات، وبيسيب الرقم السري زي ما هو.</div>
+            <button type="button" class="btn btn--gold btn--block" id="admin-convert-go" style="margin-top:10px" ${already ? "disabled" : ""}>${already ? "الحساب مدير بالفعل" : "تحويل الحساب لمدير"}</button>
+            <div id="admin-convert-error" class="hidden" style="margin-top:8px;font-size:12px;font-weight:700;color:#F0B4B4;text-align:center"></div>
+          </div>`;
+          convertEl.classList.remove("hidden");
+          const goBtn = document.getElementById("admin-convert-go");
+          const ce = document.getElementById("admin-convert-error");
+          const fail = (msg) => {
+            if (ce) {
+              ce.textContent = msg;
+              ce.classList.remove("hidden");
+            }
+          };
+          if (goBtn && !already) goBtn.onclick = async () => {
+            goBtn.disabled = true;
+            goBtn.textContent = "بيتم التحويل…";
+            try {
+              await api.saveUser({ id: u.id, name: u.name, phone: u.phone, role: "manager" });
+              db.usersLoaded = false;
+              await refreshRemote();
+              toast("تم تحويل الحساب لمدير ✓", "ok");
+              go("admins");
+            } catch (err) {
+              fail(err && err.message || "تعذّر التحويل");
+              goBtn.disabled = false;
+              goBtn.textContent = "تحويل الحساب لمدير";
+            }
+          };
+        };
+        const phoneInput = form ? form.querySelector("input[name=phone]") : null;
+        if (phoneInput) phoneInput.addEventListener("input", hideConvert);
+        const genBtn = document.getElementById("admin-gen");
+        if (genBtn && form) genBtn.onclick = () => {
+          const inp = form.querySelector("input[name=password]");
+          if (!inp) return;
+          const pw = String(Math.floor(1e5 + Math.random() * 9e5));
+          inp.type = "text";
+          inp.value = pw;
+          genBtn.textContent = "رقم سري جديد";
+          genBtn.style.color = "#E8C766";
+          toast("اتولّد رقم سري — انسخه وابعته للمدير", "ok");
+        };
+        const tg = document.getElementById("admin-toggle");
+        if (tg && canToggle) {
+          tg.onclick = async () => {
+            tg.disabled = true;
+            try {
+              await api.setUserActive(m.id, m.active === false);
+              db.usersLoaded = false;
+              toast(m.active === false ? "تم تفعيل الحساب ✓" : "تم إيقاف الحساب ✓", "ok");
+              go("admins");
+            } catch (err) {
+              showErr(err && err.message || "تعذّر تغيير حالة الحساب");
+              tg.disabled = false;
+            }
+          };
+        }
+        const convGo = document.getElementById("admin-conv-go");
+        const convMsg = document.getElementById("admin-conv-msg");
+        if (convGo) {
+          let armed = false;
+          const sel = document.getElementById("admin-conv-user");
+          convGo.onclick = async () => {
+            const target = (db.remoteUsers || []).find((u) => String(u.id) === String(sel && sel.value));
+            if (!target) return;
+            if (!armed) {
+              armed = true;
+              convGo.textContent = "متأكد؟ اضغط تاني للتحويل";
+              if (convMsg) {
+                convMsg.textContent = `${target.name} هيتحوّل لمدير عام وهيفقد ربطه بفروعه.`;
+                convMsg.classList.remove("hidden");
+              }
+              setTimeout(() => {
+                if (!armed) return;
+                armed = false;
+                convGo.textContent = "تحويل الحساب لمدير";
+                if (convMsg) convMsg.classList.add("hidden");
+              }, 6e3);
+              return;
+            }
+            armed = false;
+            convGo.disabled = true;
+            convGo.textContent = "بيتم التحويل…";
+            try {
+              await api.saveUser({ id: target.id, name: target.name, phone: target.phone, role: "manager" });
+              db.usersLoaded = false;
+              await refreshRemote();
+              toast("تم تحويل الحساب لمدير ✓", "ok");
+              go("admins");
+            } catch (err) {
+              convGo.disabled = false;
+              convGo.textContent = "تحويل الحساب لمدير";
+              if (convMsg) {
+                convMsg.textContent = err && err.message || "تعذّر التحويل";
+                convMsg.classList.remove("hidden");
+              }
+            }
+          };
+        }
+        if (form && !mine) form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const d = Object.fromEntries(new FormData(form));
+          if (errEl) {
+            errEl.textContent = "";
+            errEl.classList.add("hidden");
+          }
+          const other = findOther(d.phone);
+          if (other) {
+            showConvert(other);
+            return;
+          }
+          hideConvert();
+          const btn = document.getElementById("admin-save");
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = "بيتم الحفظ…";
+          }
+          try {
+            const payload = { name: String(d.name || "").trim(), phone: String(d.phone || "").trim(), role: "manager" };
+            if (id) payload.id = id;
+            if (String(d.password || "")) payload.password = String(d.password);
+            await api.saveUser(payload);
+            db.usersLoaded = false;
+            await refreshRemote();
+            toast(id ? "تم حفظ المدير ✓" : "تمت إضافة المدير ✓", "ok");
+            go("admins");
+          } catch (err) {
+            const msg = err && err.message || "تعذّر الحفظ — جرّب تاني";
+            if (/مسجل لمستخدم آخر/.test(msg)) {
+              db.usersLoaded = false;
+              try {
+                const list = await api.listUsers();
+                db.remoteUsers = list || [];
+              } catch (e2) {
+              }
+              const again = findOther(d.phone);
+              if (btn) {
+                btn.disabled = false;
+                btn.textContent = id ? "حفظ التعديلات" : "إضافة المدير";
+              }
+              if (again) {
+                showConvert(again);
+                return;
+              }
+            }
+            showErr(msg);
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = id ? "حفظ التعديلات" : "إضافة المدير";
+            }
+          }
+        });
+      }
+    };
+  }
+};
 registerScreens({
   branches: branchesScreen,
   groups: groupScreen,
@@ -2835,6 +3145,8 @@ registerScreens({
   coach: coachScreen,
   managers: managersScreen,
   manager: managerScreen,
+  admins: adminsScreen,
+  admin: adminScreen,
   attendance,
   ratings,
   me,
