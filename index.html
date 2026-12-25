@@ -935,7 +935,20 @@ var TABS = {
     { id: "my-ratings", label: "تقييمي", icon: ICONS.star }
   ]
 };
-var ui = { groupId: "", date: "", branchId: "", attBranchId: "", ratingMonth: monthKey() };
+var ui = { groupId: "", date: "", branchId: "", attBranchId: "", ratingMonth: monthKey(), ratingBranchId: "", ratingGroupId: "" };
+var RATING_PICK = "lyonaim.v2.ratingspick";
+function readRatingsPick() {
+  try {
+    return JSON.parse(localStorage.getItem(RATING_PICK) || "{}") || {};
+  } catch (e) {
+    return {};
+  }
+}
+function saveRatingsPick() {
+  try {
+    localStorage.setItem(RATING_PICK, JSON.stringify({ branchId: ui.ratingBranchId || "", groupId: ui.ratingGroupId || "" }));
+  } catch (e) { }
+}
 function applySafeArea() {
   const root = document.documentElement;
   let top = 0;
@@ -1457,6 +1470,46 @@ function groupOnlyPicker(groups, current) {
     ${groups.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(g.name)} — ${esc(store.branchName(g.branchId))}</option>`).join("")}
   </select>`;
 }
+/* اختيار المجموعة في التقييمات: فلتر فرع + قايمة متجمعة بالفرع */
+function ratingGroupPicker(groups, branchId, current) {
+  const branches = branchesOf(groups);
+  const visible = branchId ? groups.filter((g) => g.branchId === branchId) : groups;
+  const byBranch = branches.map((b) => ({ b, list: visible.filter((g) => g.branchId === b.id) })).filter((x) => x.list.length);
+  const opts = byBranch.length
+    ? byBranch.map(({ b, list }) => `<optgroup label="${esc(b.name)}">${list.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</optgroup>`).join("")
+    : `<option value="">مفيش مجموعات في الفرع ده</option>`;
+  return `<div class="card" style="margin-bottom:10px">
+    <div class="row2">
+      <div class="field" style="margin:0">
+        <label>الفرع</label>
+        <select class="select" id="rating-branch">
+          <option value="" ${branchId ? "" : "selected"}>كل الفروع</option>
+          ${branches.map((b) => `<option value="${b.id}" ${branchId === b.id ? "selected" : ""}>${esc(b.short || b.name)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <label>المجموعة</label>
+        <select class="select" id="group-select" ${byBranch.length ? "" : "disabled"}>${opts}</select>
+      </div>
+    </div>
+  </div>`;
+}
+function bindRatingPickers() {
+  const bsel = document.getElementById("rating-branch");
+  if (bsel) bsel.onchange = () => {
+    ui.ratingBranchId = bsel.value;
+    const remembered = store.group(ui.ratingGroupId);
+    if (!remembered || (bsel.value && remembered.branchId !== bsel.value)) ui.ratingGroupId = "";
+    saveRatingsPick();
+    render();
+  };
+  const gsel = document.getElementById("group-select");
+  if (gsel) gsel.onchange = () => {
+    ui.ratingGroupId = gsel.value;
+    saveRatingsPick();
+    render();
+  };
+}
 function pickers(branches, branchGroups, branchId, groupId) {
   return `<div class="card" style="margin-bottom:10px">
     <div class="field" style="margin:0 0 10px">
@@ -1667,8 +1720,24 @@ var ratings = {
     if (route.param) return ratingEditor(route.param, user);
     const groups = myGroups(user);
     if (!groups.length) return { title: "التقييمات", html: `<div class="wrap"><div class="empty">مفيش مجموعات مربوطة بحسابك.</div></div>` };
-    if (!ui.groupId || !groups.some((g2) => g2.id === ui.groupId)) ui.groupId = groups[0].id;
-    const g = store.group(ui.groupId);
+    const savedPick = readRatingsPick();
+    if (!ui.ratingBranchId && savedPick.branchId) ui.ratingBranchId = savedPick.branchId;
+    if (!ui.ratingGroupId && savedPick.groupId) ui.ratingGroupId = savedPick.groupId;
+    const branchFilter = ui.ratingBranchId || "";
+    const visibleGroups = branchFilter ? groups.filter((g2) => g2.branchId === branchFilter) : groups;
+    let g = visibleGroups.filter((g2) => g2.id === ui.ratingGroupId)[0] || null;
+    if (!g) g = visibleGroups.filter((g2) => store.activePlayersIn(g2.id).length)[0] || visibleGroups[0] || null;
+    if (!g) {
+      return {
+        title: "التقييمات",
+        html: `<div class="wrap">${ratingGroupPicker(groups, branchFilter, "")}<div class="empty">مفيش مجموعات في الفرع ده.</div></div>`,
+        mount() {
+          bindRatingPickers();
+        }
+      };
+    }
+    ui.ratingGroupId = g.id;
+    saveRatingsPick();
     const month = ui.ratingMonth || monthKey();
     ensureRatings(month);
     const roster = store.activePlayersIn(g.id);
@@ -1676,7 +1745,7 @@ var ratings = {
     const loadErr = db.ratingsError && db.ratingsError[month] || "";
     const monthOpts = lastMonths(4).map((m) => `<option value="${m}" ${m === month ? "selected" : ""}>${monthLabel(m)}</option>`).join("");
     const html = `<div class="wrap">
-      ${groupOnlyPicker(groups, g.id)}
+      ${ratingGroupPicker(groups, branchFilter, g.id)}
       <div class="field" style="margin-top:10px">
         <label>الشهر</label>
         <select class="select" id="month-select">${monthOpts}</select>
@@ -1701,11 +1770,7 @@ var ratings = {
       title: "التقييمات",
       html,
       mount() {
-        const gsel = document.getElementById("group-select");
-        if (gsel) gsel.onchange = () => {
-          ui.groupId = gsel.value;
-          render();
-        };
+        bindRatingPickers();
         const ms = document.getElementById("month-select");
         if (ms) ms.onchange = () => {
           ui.ratingMonth = ms.value;
