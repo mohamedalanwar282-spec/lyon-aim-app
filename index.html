@@ -266,6 +266,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .chip input:focus-visible + span{box-shadow:0 0 0 3px rgba(195,159,81,.35)}
 .chip--all{align-self:center;min-width:0;padding:9px 12px;border-radius:999px;border:1px dashed rgba(195,159,81,.5);
   background:rgba(195,159,81,.07);color:var(--gold-300);font:inherit;font-size:12px;font-weight:800;line-height:1;cursor:pointer}
+.splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:radial-gradient(120% 90% at 50% 0%,#16233c 0%,#0b1424 60%,#070d18 100%)}
+.splash img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 8px 24px rgba(195,159,81,.35))}
+.splash-title{font-size:15px;font-weight:900;letter-spacing:.14em;color:#E3C88C}
+.splash-sub{font-size:12.5px;font-weight:700;color:#9FB0C8}
+.splash-bar{width:150px;height:4px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:4px}
+.splash-bar span{display:block;width:40%;height:100%;border-radius:999px;background:linear-gradient(90deg,#CDA85C,#E7CE97);animation:splashmove 1.1s ease-in-out infinite}
+@keyframes splashmove{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
 .hint{font-size:11px;color:var(--muted-2);line-height:1.5}
 .confirm{background:rgba(195,159,81,.08);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
@@ -619,6 +627,18 @@ function mapBootstrap(d) {
 var KEY = "lyonaim.v2";
 var SESSION = "lyonaim.v2.session";
 var esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+/* توحيد الحروف العربية قبل المقارنة: أحمد = احمد، فاطمة = فاطمه */
+var normAr = (s) => String(s == null ? "" : s)
+  .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+  .replace(/[أإآٱ]/g, "ا")
+  .replace(/[ىي]/g, "ي")
+  .replace(/ؤ/g, "و")
+  .replace(/ئ/g, "ي")
+  .replace(/ة/g, "ه")
+  .replace(/[\u0660-\u0669]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+  .replace(/\s+/g, " ")
+  .trim()
+  .toLowerCase();
 var uid = (p) => p + Math.random().toString(36).slice(2, 8);
 var todayISO = () => {
   const d = /* @__PURE__ */ new Date();
@@ -949,6 +969,19 @@ function saveRatingsPick() {
     localStorage.setItem(RATING_PICK, JSON.stringify({ branchId: ui.ratingBranchId || "", groupId: ui.ratingGroupId || "" }));
   } catch (e) { }
 }
+var ATT_PICK = "lyonaim.v2.attpick";
+function readAttPick() {
+  try {
+    return JSON.parse(localStorage.getItem(ATT_PICK) || "{}") || {};
+  } catch (e) {
+    return {};
+  }
+}
+function saveAttPick() {
+  try {
+    localStorage.setItem(ATT_PICK, JSON.stringify({ branchId: ui.attBranchId || "", groupId: ui.groupId || "" }));
+  } catch (e) { }
+}
 function applySafeArea() {
   const root = document.documentElement;
   let top = 0;
@@ -1002,10 +1035,15 @@ function ensureRegs() {
   if (!u || !u.remote || (u.role !== "admin" && u.role !== "branch")) return;
   if (db.regsLoaded !== undefined) return;
   db.regsLoaded = true;
+  db.regsLoading = true;
   api.registrations().then((d) => {
     db.registrations = (d && d.requests) || [];
+    db.regsLoading = false;
     render();
-  }).catch(() => { db.regsLoaded = false; });
+  }).catch(() => {
+    db.regsLoaded = false;
+    db.regsLoading = false;
+  });
 }
 function tabbar(role, active) {
   const tabs = TABS[role] || TABS.coach;
@@ -1022,6 +1060,14 @@ function parseHash() {
 }
 function go(path) {
   location.hash = "#/" + path;
+}
+function splashView() {
+  return `<div class="splash">
+    <img src="${window.__CREST__ || ""}" alt="Lyon Aim" />
+    <div class="splash-title">LYON AIM ACADEMY</div>
+    <div class="splash-sub">بيتم التحميل…</div>
+    <div class="splash-bar"><span></span></div>
+  </div>`;
 }
 function loginView() {
   return `<div class="lg-screen" style="background-image:linear-gradient(180deg,rgba(6,14,28,.45),rgba(6,14,28,.72)),url('${window.__LOGIN_BG__ || ""}')">
@@ -1136,7 +1182,7 @@ function branchDetailView(branchId, user) {
           <div class="row-title">${esc(g.name)}</div>
           <div class="row-meta">${coach ? esc(coach.name) : "بدون مدرب"} · ${num(count)} لاعب</div>
         </div>
-        ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-edit-group="${g.id}">تعديل</button>` : ""}
+        ${(user.role === "admin" || (user.role === "branch" && (user.branchIds || []).includes(branchId))) ? `<button class="btn btn--ghost btn--sm" data-edit-group="${g.id}">تعديل</button>` : ""}
       </div>`;
   }).join("")}
     ${user.role === "admin" ? `<div class="card card--flat" style="margin-top:12px">
@@ -1155,15 +1201,16 @@ function branchDetailView(branchId, user) {
 function playersView(user) {
   const branchId = ui.branchId;
   const q = (ui.q || "").trim();
+  const nq = normAr(q);
   const mine = user.role === "branch" ? user.branchIds || [] : null;
-  let list = db.players.filter((p) => (!mine || mine.includes(p.branchId)) && (!branchId || p.branchId === branchId) && (!q || p.name.includes(q)));
+  let list = db.players.filter((p) => (!mine || mine.includes(p.branchId)) && (!branchId || p.branchId === branchId) && (!nq || normAr(p.name).includes(nq)));
   if (user.role === "coach") {
     const myGroups2 = db.groups.filter((g) => (g.coachIds || []).includes(user.id) || g.coachId === user.id).map((g) => g.id);
     list = list.filter((p) => myGroups2.includes(p.groupId));
   }
   const pending = list.filter((p) => p.status === "pending");
   const active = list.filter((p) => p.status !== "pending").sort((a, b) => a.name.localeCompare(b.name, "ar"));
-  const unassigned = (db.unassigned || []).filter((p) => (!branchId || p.branchId === branchId) && (!q || String(p.name).includes(q)));
+  const unassigned = (db.unassigned || []).filter((p) => (!branchId || p.branchId === branchId) && (!nq || normAr(p.name).includes(nq)));
   const row = (p, isPending) => `<div class="row" data-player="${p.id}" style="cursor:pointer">
     <span class="avatar">${esc(initials(p.name))}</span>
     <div class="row-main">
@@ -1235,7 +1282,7 @@ function playerDetailView(playerId, user) {
         <button class="btn btn--ghost" id="reject-player" data-id="${p.id}">رفض</button>
       </div>
     </div>` : ""}
-    ${user.role === "admin" ? `<details class="card">
+    ${(user.role === "admin" || user.role === "branch") ? `<details class="card">
       <summary style="cursor:pointer;font-size:14px;font-weight:700;color:#E3C88C">تغيير المجموعة</summary>
       <p class="note" style="margin-top:8px">اللاعب بيتحط أوتوماتيك في مجموعة مواليده. غيّرها بس لو عايز تحطه مع سنة تانية أو في مجموعة الحراس.</p>
       <div class="field" style="margin-top:8px">
@@ -1245,6 +1292,19 @@ function playerDetailView(playerId, user) {
         </select>
       </div>
       <button class="btn btn--gold btn--block" id="save-group">حفظ المجموعة</button>
+    </details>` : ""}
+    ${(user.role === "admin" || user.role === "branch") ? `<details class="card">
+      <summary style="cursor:pointer;font-size:14px;font-weight:700;color:#E3C88C">تعديل بيانات اللاعب</summary>
+      <form id="edit-player" style="margin-top:10px">
+        <div class="field"><label>الاسم</label><input class="input" name="name" required value="${esc(p.name)}" /></div>
+        <div class="row2">
+          <div class="field"><label>الموبايل</label><input class="input" name="phone" type="tel" inputmode="tel" dir="ltr" value="${esc(p.phone || "")}" /></div>
+          <div class="field"><label>سنة الميلاد</label><input class="input" name="birthYear" type="number" inputmode="numeric" min="1990" max="2035" value="${esc(p.birthYear || "")}" /></div>
+        </div>
+        <div class="field"><label>الفئة</label><input class="input" name="category" value="${esc(p.category || "")}" placeholder="اختياري" /></div>
+        <div class="field"><label>ملاحظات</label><input class="input" name="note" value="${esc(p.note || "")}" placeholder="اختياري" /></div>
+        <button class="btn btn--gold btn--block" type="submit" id="save-player">حفظ بيانات اللاعب</button>
+      </form>
     </details>` : ""}
     <div class="section-title">سجل الحضور</div>
     ${att.length ? att.slice(0, 12).map((a) => `<div class="row">
@@ -1510,21 +1570,46 @@ function bindRatingPickers() {
     render();
   };
 }
-function pickers(branches, branchGroups, branchId, groupId) {
+function attendancePickers(groups, branchId, current) {
+  const branches = branchesOf(groups);
+  const visible = branchId ? groups.filter((g) => g.branchId === branchId) : groups;
+  const byBranch = branches.map((b) => ({ b, list: visible.filter((g) => g.branchId === b.id) })).filter((x) => x.list.length);
+  const opts = byBranch.length
+    ? byBranch.map(({ b, list }) => `<optgroup label="${esc(b.name)}">${list.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</optgroup>`).join("")
+    : `<option value="">مفيش مجموعات في الفرع ده</option>`;
   return `<div class="card" style="margin-bottom:10px">
-    <div class="field" style="margin:0 0 10px">
-      <label>الفرع</label>
-      <select class="select" id="branch-select">
-        ${branches.map((b) => `<option value="${b.id}" ${branchId === b.id ? "selected" : ""}>${esc(b.name)}</option>`).join("")}
-      </select>
-    </div>
-    <div class="field" style="margin:0">
-      <label>المواليد (المجموعة)</label>
-      <select class="select" id="group-select" ${branchGroups.length ? "" : "disabled"}>
-        ${branchGroups.length ? branchGroups.map((g) => `<option value="${g.id}" ${groupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("") : "<option>مفيش مجموعات في الفرع ده</option>"}
-      </select>
+    <div class="row2">
+      <div class="field" style="margin:0">
+        <label>الفرع</label>
+        <select class="select" id="branch-select">
+          <option value="" ${branchId ? "" : "selected"}>كل الفروع</option>
+          ${branches.map((b) => `<option value="${b.id}" ${branchId === b.id ? "selected" : ""}>${esc(b.short || b.name)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field" style="margin:0">
+        <label>المجموعة</label>
+        <select class="select" id="group-select" ${byBranch.length ? "" : "disabled"}>${opts}</select>
+      </div>
     </div>
   </div>`;
+}
+function bindAttPickers() {
+  const bsel = document.getElementById("branch-select");
+  if (bsel) bsel.onchange = () => {
+    ui.attBranchId = bsel.value;
+    const remembered = store.group(ui.groupId);
+    if (!remembered || (bsel.value && remembered.branchId !== bsel.value)) ui.groupId = "";
+    ui.date = "";
+    saveAttPick();
+    render();
+  };
+  const gsel = document.getElementById("group-select");
+  if (gsel) gsel.onchange = () => {
+    ui.groupId = gsel.value;
+    ui.date = "";
+    saveAttPick();
+    render();
+  };
 }
 var attendance = {
   render(route, user) {
@@ -1533,29 +1618,26 @@ var attendance = {
       return { title: "الحضور", html: `<div class="wrap"><div class="empty">مفيش مجموعات مربوطة بحسابك. كلّم الإدارة.</div></div>` };
     }
     const branches = branchesOf(groups);
-    const current = store.group(ui.groupId);
-    if (!ui.attBranchId || !branches.some((b) => b.id === ui.attBranchId)) {
-      ui.attBranchId = current && current.branchId || (branches[0] || {}).id || "";
-    }
-    const branchGroups = groups.filter((g2) => g2.branchId === ui.attBranchId);
-    if (!ui.groupId || !branchGroups.some((g2) => g2.id === ui.groupId)) ui.groupId = branchGroups.length ? branchGroups[0].id : "";
-    if (!ui.date) ui.date = todayISO();
-    const g = store.group(ui.groupId);
+    const savedAtt = readAttPick();
+    if (!ui.attBranchId && savedAtt.branchId) ui.attBranchId = savedAtt.branchId;
+    if (!ui.groupId && savedAtt.groupId) ui.groupId = savedAtt.groupId;
+    if (ui.attBranchId && !branches.some((b) => b.id === ui.attBranchId)) ui.attBranchId = "";
+    const branchFilter = ui.attBranchId || "";
+    const visibleGroups = branchFilter ? groups.filter((g2) => g2.branchId === branchFilter) : groups;
+    let g = visibleGroups.filter((g2) => g2.id === ui.groupId)[0] || null;
+    if (!g) g = visibleGroups.filter((g2) => store.activePlayersIn(g2.id).length)[0] || visibleGroups[0] || null;
     if (!g) {
       return {
         title: "الحضور",
-        html: `<div class="wrap">${pickers(branches, branchGroups, ui.attBranchId, "")}<div class="empty">مفيش مجموعات في الفرع ده لسه.</div></div>`,
+        html: `<div class="wrap">${attendancePickers(groups, branchFilter, "")}<div class="empty">مفيش مجموعات في الفرع ده لسه.</div></div>`,
         mount() {
-          const bs = document.getElementById("branch-select");
-          if (bs) bs.onchange = () => {
-            ui.attBranchId = bs.value;
-            ui.groupId = "";
-            ui.date = "";
-            render();
-          };
+          bindAttPickers();
         }
       };
     }
+    ui.groupId = g.id;
+    saveAttPick();
+    if (!ui.date) ui.date = todayISO();
     const roster = store.activePlayersIn(g.id);
     const session = store.sessionFor(g.id, ui.date);
     const records = session ? store.attendanceFor(session.id) : [];
@@ -1567,7 +1649,7 @@ var attendance = {
     const recent = store.sessionsFor(g.id).slice(0, 5);
     const canOpenPlayers = (TABS[user.role] || []).some((t) => t.id === "players");
     const html = `<div class="wrap">
-      ${pickers(branches, branchGroups, ui.attBranchId, g.id)}
+      ${attendancePickers(groups, branchFilter, g.id)}
       <div class="card" style="margin-top:10px">
         <div class="card-head">
           <div>
@@ -1607,8 +1689,24 @@ var attendance = {
         <p class="note" style="margin-top:6px">الحضور بيتسجل للمجموعة، واللاعبين لسه مش متوزعين على المجموعات. من شاشة اللاعبين، افتح كل لاعب واختار مجموعته، وبعدها هيظهر هنا وتقدر تسجل حضوره.</p>
         ${canOpenPlayers
           ? `<button class="btn btn--gold btn--block" id="go-players" style="margin-top:10px">افتح شاشة اللاعبين</button>`
-          : `<p class="note" style="margin-top:10px">كلّم إدارة الفرع توّزع اللاعبين على المجموعات.</p>`}
+          : ((db.unassigned || []).some((p) => p.branchId === g.branchId)
+            ? `<p class="note" style="margin-top:10px">لو اللاعب مش متوزّع على أي مجموعة، هتلاقيه تحت وضمّه للمجموعة دي.</p>`
+            : `<p class="note" style="margin-top:10px">كلّم إدارة الفرع توّزع اللاعبين على المجموعات.</p>`)}
       </div>`}
+
+      ${(() => {
+        const pool = (db.unassigned || []).filter((p) => p.branchId === g.branchId);
+        if (!pool.length) return "";
+        return `<div class="card" style="margin-top:10px">
+          <div class="card-title" style="font-size:14px">من غير مجموعة في الفرع (${num(pool.length)})</div>
+          <p class="note" style="margin-top:4px">ضمّهم للمجموعة دي وهيظهروا في الحضور والتقييمات.</p>
+          ${pool.slice(0, 12).map((p) => `<div class="row" style="margin-top:6px">
+            <div class="row-main"><div class="row-title">${esc(p.name)}</div><div class="row-meta">مواليد ${esc(p.birthYear)}</div></div>
+            <button class="btn btn--ghost btn--sm" data-join="${esc(p.id)}">ضم للمجموعة</button>
+          </div>`).join("")}
+          ${pool.length > 12 ? `<div class="row-meta" style="margin-top:6px">و ${num(pool.length - 12)} كمان</div>` : ""}
+        </div>`;
+      })()}
 
       <div class="section-title">آخر التدريبات</div>
       ${recent.length ? recent.map((s) => {
@@ -1627,19 +1725,7 @@ var attendance = {
       title: "الحضور",
       html,
       mount() {
-        const bsel = document.getElementById("branch-select");
-        if (bsel) bsel.onchange = () => {
-          ui.attBranchId = bsel.value;
-          ui.groupId = "";
-          ui.date = "";
-          render();
-        };
-        const gsel = document.getElementById("group-select");
-        if (gsel) gsel.onchange = () => {
-          ui.groupId = gsel.value;
-          ui.date = "";
-          render();
-        };
+        bindAttPickers();
         const di = document.getElementById("date-input");
         if (di) di.onchange = () => {
           ui.date = di.value || ui.date;
@@ -1666,6 +1752,41 @@ var attendance = {
         });
         const gp = document.getElementById("go-players");
         if (gp) gp.onclick = () => go("players");
+        document.querySelectorAll("[data-join]").forEach((b) => {
+          b.onclick = async () => {
+            const pid = b.dataset.join;
+            const pl = (db.unassigned || []).filter((x) => x.id === pid)[0];
+            if (!pl) return;
+            b.disabled = true;
+            b.textContent = "بيتم…";
+            try {
+              if (!user.remote) {
+                pl.groupId = g.id;
+                save();
+                toast("تم ضم اللاعب للمجموعة ✓", "ok");
+                render();
+                return;
+              }
+              await api.savePlayer({
+                id: pl.id,
+                full_name: pl.name,
+                birth_year: pl.birthYear,
+                branch_id: pl.branchId,
+                guardian_phone: pl.phone || "",
+                note: pl.note || "",
+                category: pl.category || "",
+                group_id: g.id
+              });
+              await refreshRemote();
+              toast("تم ضم اللاعب للمجموعة ✓", "ok");
+              render();
+            } catch (err) {
+              toast(err && err.message || "تعذّر ضم اللاعب", "bad");
+              b.disabled = false;
+              b.textContent = "ضم للمجموعة";
+            }
+          };
+        });
         const saveBtn = document.getElementById("save-att");
         if (saveBtn) saveBtn.onclick = async () => {
           const date = ui.date;
@@ -1684,7 +1805,7 @@ var attendance = {
                 if (found) found.status = r.status;
                 else db.attendance.push({ id: "att-" + r.playerId + "-" + date, playerId: r.playerId, date, status: r.status, groupId: g.id, branchId: g.branchId, sessionId: sid });
               });
-              toast("تم حفظ الحضور في الشيت ✓", "ok");
+              toast("تم حفظ الحضور ✓", "ok");
               render();
             } catch (err) {
               toast(err && err.message || "تعذّر الحفظ — جرّب تاني", "bad");
@@ -1751,7 +1872,6 @@ var ratings = {
         <select class="select" id="month-select">${monthOpts}</select>
       </div>
       <div class="section-title">تقييم ${monthLabel(month)} (${num(roster.length)} لاعب)</div>
-      <button class="btn btn--ghost btn--block btn--sm" id="copy-ratings" style="margin-bottom:10px">نسخ تقييمات الشهر للشيت</button>
       ${roster.length ? roster.map((p) => {
       const r = store.ratingFor(p.id, month);
       const meta = r ? `متوسط ${num(store.avg(r))} · ${SKILLS.map((s) => `${s.label} ${num(r[s.key])}`).join(" · ")}` : loading ? "بيتم التحميل…" : loadErr ? `تعذّر تحميل تقييمات الشهر — ${esc(loadErr)}` : "لسه مفيش تقييم للشهر ده";
@@ -1777,49 +1897,6 @@ var ratings = {
           if (db.ratingsTried) delete db.ratingsTried[ms.value];
           if (db.ratingsError) delete db.ratingsError[ms.value];
           render();
-        };
-        const cp = document.getElementById("copy-ratings");
-        if (cp) cp.onclick = async () => {
-          const head = ["id", "player_id", "branch_id", "month", "pace", "shooting", "passing", "stamina", "note", "by", "updated_at"];
-          const lines = [head.join("	")];
-          roster.forEach((p) => {
-            const r = store.ratingFor(p.id, month);
-            if (!r) return;
-            lines.push([
-              r.id,
-              p.id,
-              p.branchId,
-              month,
-              r.pace,
-              r.shooting,
-              r.passing,
-              r.stamina,
-              String(r.note || "").replace(/\s+/g, " "),
-              r.by || "",
-              r.at || ""
-            ].join("	"));
-          });
-          const text = lines.join("\n");
-          if (lines.length === 1) {
-            toast("مفيش تقييمات محفوظة للشهر ده", "bad");
-            return;
-          }
-          try {
-            await navigator.clipboard.writeText(text);
-            toast("تم نسخ " + (lines.length - 1) + " تقييم — الصقه في تاب التقييمات", "ok");
-          } catch (e) {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-              document.execCommand("copy");
-              toast("تم نسخ التقييمات", "ok");
-            } catch (e2) {
-              toast("تعذّر النسخ", "bad");
-            }
-            ta.remove();
-          }
         };
         document.querySelectorAll("[data-rate]").forEach((r) => {
           r.onclick = () => go("ratings/" + r.dataset.rate);
@@ -2229,6 +2306,55 @@ var playersScreen = {
               sg.textContent = label;
             }
           };
+          const ef = document.getElementById("edit-player");
+          if (ef) ef.onsubmit = async (e) => {
+            e.preventDefault();
+            const d = Object.fromEntries(new FormData(ef));
+            const btn = document.getElementById("save-player");
+            const label = btn ? btn.textContent : "";
+            const name = String(d.name || "").trim();
+            if (!name) {
+              toast("اسم اللاعب مطلوب", "bad");
+              return;
+            }
+            if (btn) {
+              btn.disabled = true;
+              btn.textContent = "بيتم الحفظ…";
+            }
+            const p0 = store.player(route.param);
+            try {
+              if (!user.remote) {
+                p0.name = name;
+                p0.phone = String(d.phone || "").trim();
+                p0.birthYear = d.birthYear || p0.birthYear;
+                p0.category = String(d.category || "");
+                p0.note = String(d.note || "");
+                save();
+                toast("تم حفظ بيانات اللاعب ✓", "ok");
+                render();
+                return;
+              }
+              await api.savePlayer({
+                id: p0.id,
+                full_name: name,
+                birth_year: d.birthYear ? Number(d.birthYear) : p0.birthYear,
+                branch_id: p0.branchId,
+                guardian_phone: String(d.phone || "").trim(),
+                note: String(d.note || ""),
+                category: String(d.category || ""),
+                group_id: p0.groupId || ""
+              });
+              await refreshRemote();
+              toast("تم حفظ بيانات اللاعب ✓", "ok");
+              render();
+            } catch (err) {
+              toast(err && err.message || "تعذّر حفظ بيانات اللاعب", "bad");
+              if (btn) {
+                btn.disabled = false;
+                btn.textContent = label;
+              }
+            }
+          };
           const ap = document.getElementById("approve-player");
           if (ap && user.remote) {
             ap.parentElement.parentElement.remove();
@@ -2390,11 +2516,14 @@ var requestsScreen = {
     }
     if (!db.regsLoaded) {
       db.regsLoaded = true;
+      db.regsLoading = true;
       api.registrations().then((d) => {
         db.registrations = d && d.requests || [];
+        db.regsLoading = false;
         render();
       }).catch((err) => {
         db.regsLoaded = false;
+        db.regsLoading = false;
         toast(err && err.message || "تعذّر تحميل الطلبات", "bad");
       });
     }
@@ -2422,7 +2551,7 @@ var requestsScreen = {
           <button class="iconbtn" id="refresh-regs">تحديث</button>
         </div>
       </div>
-      ${pending.length ? pending.map(card).join("") : `<div class="card"><div class="empty">مفيش طلبات جديدة</div></div>`}
+      ${pending.length ? pending.map(card).join("") : `<div class="card"><div class="empty">${db.regsLoading ? "بيتم التحميل…" : "مفيش طلبات جديدة"}</div></div>`}
       ${db.lastAccepted ? `<div class="card" style="border-color:rgba(95,191,138,.5)">
         <div class="card-title" style="font-size:14px">تم قبول ${esc(db.lastAccepted.name)}</div>
         <p class="note" style="margin-top:6px">ابعت البيانات دي للاعب — بيدخل بيها التطبيق:</p>
@@ -2490,11 +2619,14 @@ var coachesScreen = {
   render(route, user) {
     if (!db.usersLoaded) {
       db.usersLoaded = true;
+      db.usersLoading = true;
       api.listUsers().then((list) => {
         db.remoteUsers = list || [];
+        db.usersLoading = false;
         render();
       }).catch((err) => {
         db.usersLoaded = false;
+        db.usersLoading = false;
         toast(err && err.message || "تعذّر تحميل المدربين", "bad");
       });
     }
@@ -2516,7 +2648,7 @@ var coachesScreen = {
       <button class="btn btn--ghost btn--sm" data-nav="branches" style="margin-bottom:10px">→ الفروع</button>
       <button class="btn btn--gold btn--block" id="add-coach" style="margin-bottom:10px">+ إضافة مدرب</button>
       <div class="section-title">المدربين (${num(coaches.length)})</div>
-      ${coaches.length ? coaches.map(card).join("") : `<div class="empty">${db.usersLoaded ? "مفيش مدربين لسه" : "بيتم التحميل…"}</div>`}
+      ${coaches.length ? coaches.map(card).join("") : `<div class="empty">${db.usersLoading ? "بيتم التحميل…" : "مفيش مدربين لسه"}</div>`}
     </div>`;
     return {
       title: "المدربين",
@@ -3336,6 +3468,8 @@ registerScreens({
 });
 (async () => {
   applySafeArea();
+  const bootApp = document.getElementById("app");
+  if (bootApp) bootApp.innerHTML = splashView();
   if (sessionToken()) {
     await refreshRemote();
     if (store.user && store.user.role === "player") {
