@@ -90,6 +90,10 @@ h1,h2,h3{margin:0}
   border:1px solid rgba(255,255,255,.12);white-space:nowrap;
 }
 .pill--gold{background:rgba(195,159,81,.10);color:var(--gold-300);border-color:var(--line)}
+.tabbar button{position:relative}
+.reg-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#E2453F;color:#fff;font-size:11px;font-weight:800;line-height:1;margin-inline-start:6px;box-shadow:0 0 0 2px rgba(226,69,63,.18)}
+.tabbar .tabbadge{position:absolute;top:5px;left:50%;margin-left:6px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#E2453F;color:#fff;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+
 .pill--ok{background:rgba(95,191,138,.14);color:#9EE0BB;border-color:rgba(95,191,138,.38)}
 .pill--bad{background:rgba(226,69,63,.14);color:#FFB4B0;border-color:rgba(226,69,63,.38)}
 
@@ -936,11 +940,32 @@ function header(screen, user) {
 function aimFoot() {
   return `<div class="aim-foot" dir="ltr"><span>POWERED BY</span><img src="${window.__AIM__ || ""}" alt="AIM" /></div>`;
 }
+function pendingRegsCount(user) {
+  if (!user || (user.role !== "admin" && user.role !== "branch")) return 0;
+  const mine = user.role === "branch" ? user.branchIds || [] : null;
+  return (db.registrations || []).filter((r) => String(r.status) === "pending" && (!mine || mine.indexOf(r.branch_id) >= 0)).length;
+}
+function syncAppBadge(n) {
+  try {
+    if (n > 0 && navigator.setAppBadge) navigator.setAppBadge(n);
+    else if (navigator.clearAppBadge) navigator.clearAppBadge();
+  } catch (e) {}
+}
+function ensureRegs() {
+  const u = store.user;
+  if (!u || !u.remote || (u.role !== "admin" && u.role !== "branch")) return;
+  if (db.regsLoaded !== undefined) return;
+  db.regsLoaded = true;
+  api.registrations().then((d) => {
+    db.registrations = (d && d.requests) || [];
+    render();
+  }).catch(() => { db.regsLoaded = false; });
+}
 function tabbar(role, active) {
   const tabs = TABS[role] || TABS.coach;
   return `<nav class="tabbar" style="grid-template-columns:repeat(${tabs.length},1fr)">
-    ${tabs.map((t) => `<button data-nav="${t.id}" class="${active === t.id ? "on" : ""}">
-      <span class="ic">${t.icon}</span><span>${t.label}</span></button>`).join("")}
+    ${(() => { const pend = pendingRegsCount(store.user); return tabs.map((t) => `<button data-nav="${t.id}" class="${active === t.id ? "on" : ""}">
+      <span class="ic">${t.icon}</span><span>${t.label}</span>${t.id === "players" && pend > 0 ? `<span class="tabbadge">${num(pend)}</span>` : ""}</button>`).join(""); })()}
   </nav>`;
 }
 function parseHash() {
@@ -1036,6 +1061,7 @@ function branchesView(user) {
   return `<div class="wrap">
     ${user.remote && (user.role === "admin" || user.role === "branch") ? `<div class="quick">
       <button class="btn btn--ghost btn--sm" data-nav="coaches">المدربين</button>
+      <button class="btn btn--ghost btn--sm" data-nav="requests">طلبات التسجيل${pendingRegsCount(user) > 0 ? `<span class="reg-badge">${num(pendingRegsCount(user))}</span>` : ""}</button>
       ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-nav="managers">مديرين الفروع</button><button class="btn btn--ghost btn--sm" data-nav="admins">المديرين</button>` : ""}
     </div>` : ""}
     <div class="section-title">الفروع (${num(list.length)})</div>
@@ -1110,7 +1136,7 @@ function playersView(user) {
       </select>
       <input class="input" id="filter-q" placeholder="بحث بالاسم" value="${esc(q)}" />
     </div>
-    ${user.remote && (user.role === "admin" || user.role === "branch") ? `<button class="btn btn--ghost btn--block" id="open-requests" style="margin-bottom:10px">طلبات التسجيل</button>` : ""}
+    ${user.remote && (user.role === "admin" || user.role === "branch") ? `<button class="btn btn--ghost btn--block" id="open-requests" style="margin-bottom:10px">طلبات التسجيل${pendingRegsCount(user) > 0 ? `<span class="reg-badge">${num(pendingRegsCount(user))}</span>` : ""}</button>` : ""}
     ${unassigned.length ? `<div class="card card--flat" style="margin-bottom:10px">
       <div class="card-title" style="font-size:13.5px">من غير مجموعة (${num(unassigned.length)})</div>
       <p class="note" style="margin-top:4px">الفرع مش فيه مجموعة للمواليد بتاعتهم، فمش ظاهرين في الحضور ولا التقييمات.</p>
@@ -1195,6 +1221,8 @@ function render() {
     bindRegisterDate();
     return;
   }
+  ensureRegs();
+  syncAppBadge(pendingRegsCount(user));
   const route = parseHash();
   const role = TABS[user.role] ? user.role : "coach";
   const allowed = TABS[role].map((t) => t.id);
