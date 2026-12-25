@@ -256,6 +256,16 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
   font-size:11.5px;font-weight:800;color:#C9B583;margin:12px 2px 6px;letter-spacing:.02em}
 .mini{background:none;border:0;padding:2px 4px;color:var(--gold-300);font-size:11px;font-weight:800;cursor:pointer}
 .branch-head:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.chip{position:relative;display:inline-flex;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chip input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.chip > span{display:inline-flex;align-items:center;justify-content:center;min-width:62px;padding:9px 12px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.14);background:var(--panel-3);color:#DCE3EE;font-size:13px;font-weight:800;line-height:1;
+  transition:background .15s,color .15s,border-color .15s}
+.chip input:checked + span{background:linear-gradient(180deg,#E0C083,#CDA85C);border-color:#E7CE97;color:#221A0B;box-shadow:0 4px 12px rgba(195,159,81,.25)}
+.chip input:focus-visible + span{box-shadow:0 0 0 3px rgba(195,159,81,.35)}
+.chip--all{align-self:center;min-width:0;padding:9px 12px;border-radius:999px;border:1px dashed rgba(195,159,81,.5);
+  background:rgba(195,159,81,.07);color:var(--gold-300);font:inherit;font-size:12px;font-weight:800;line-height:1;cursor:pointer}
 .hint{font-size:11px;color:var(--muted-2);line-height:1.5}
 .confirm{background:rgba(195,159,81,.08);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
@@ -2481,14 +2491,17 @@ var coachScreen = {
     const owned = new Set(c ? coachGroupsOf(c.id).map((g) => String(g.id)) : []);
     const branchOpts = visibleBranches.map((b) => `<option value="${b.id}" ${b.id === branchId ? "selected" : ""}>${esc(b.name)}</option>`).join("");
     const byBranch = visibleBranches.map((b) => ({ b, list: db.groups.filter((g) => g.branchId === b.id) })).filter((x) => x.list.length);
+    const chipLabel = (name) => {
+      const m = String(name || "").match(/(\d{4})/);
+      return m ? m[1] : String(name || "");
+    };
     const groupBoxes = byBranch.length ? byBranch.map(({ b, list }) => `<div class="branch-head">
             <span>${esc(b.name)}</span>
-            <button type="button" class="mini" data-all="${esc(b.id)}">تحديد الكل</button>
           </div>
-          ${list.map((g) => `<label class="checkrow">
+          <div class="chips">${list.map((g) => `<label class="chip">
             <input type="checkbox" data-gid="${esc(g.id)}" data-gbranch="${esc(b.id)}" ${owned.has(String(g.id)) ? "checked" : ""} />
-            <span>${esc(g.name)}</span>
-          </label>`).join("")}`).join("") : `<p class="note">مفيش مجموعات لسه.</p>`;
+            <span>${esc(chipLabel(g.name))}</span>
+          </label>`).join("")}<button type="button" class="chip--all" data-all="${esc(b.id)}">الكل</button></div>`).join("") : `<p class="note">مفيش مجموعات لسه.</p>`;
     const html = `<div class="wrap">
       <button class="btn btn--ghost btn--sm" data-nav="coaches" style="margin-bottom:10px">→ المدربين</button>
       <div class="card">
@@ -2532,7 +2545,7 @@ var coachScreen = {
           document.querySelectorAll("[data-all]").forEach((btn) => {
             const boxes = boxesOf(btn.dataset.all);
             const on = boxes.length > 0 && boxes.every((x) => x.checked);
-            btn.textContent = on ? "إلغاء الكل" : "تحديد الكل";
+            btn.textContent = on ? "إلغاء الكل" : "الكل";
           });
         };
         document.querySelectorAll("[data-all]").forEach((btn) => {
