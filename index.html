@@ -1188,9 +1188,9 @@ function playerDetailView(playerId, user) {
         <button class="btn btn--ghost" id="reject-player" data-id="${p.id}">رفض</button>
       </div>
     </div>` : ""}
-    ${user.role === "admin" ? `<div class="card">
-      <div class="card-title" style="font-size:14px">مجموعة اللاعب</div>
-      <p class="note">اختار مجموعة عشان اللاعب يظهر في الحضور والتقييمات.</p>
+    ${user.role === "admin" ? `<details class="card">
+      <summary style="cursor:pointer;font-size:14px;font-weight:700;color:#E3C88C">تغيير المجموعة</summary>
+      <p class="note" style="margin-top:8px">اللاعب بيتحط أوتوماتيك في مجموعة مواليده. غيّرها بس لو عايز تحطه مع سنة تانية أو في مجموعة الحراس.</p>
       <div class="field" style="margin-top:8px">
         <select class="select" id="player-group">
           <option value="">بدون مجموعة</option>
@@ -1198,7 +1198,7 @@ function playerDetailView(playerId, user) {
         </select>
       </div>
       <button class="btn btn--gold btn--block" id="save-group">حفظ المجموعة</button>
-    </div>` : ""}
+    </details>` : ""}
     <div class="section-title">سجل الحضور</div>
     ${att.length ? att.slice(0, 12).map((a) => `<div class="row">
       <div class="row-main"><div class="row-title">${fmtDate(a.date)}</div><div class="row-meta">${dayName(a.date)}</div></div>
