@@ -465,9 +465,87 @@ var api = {
   setUserActive: (id, active) => call("setUserActive", { id, active }),
   groups: () => call("groups", {}, "GET"),
   saveGroup: (group) => call("saveGroup", { group }),
+  playerData: () => call("playerData", {}, "GET"),
+  ratings: (month) => call("ratings", { month }, "GET"),
+  saveRating: (rating) => call("saveRating", { rating }),
+  news: () => call("news", {}, "GET"),
+  saveNews: (post) => call("saveNews", { post }),
+  deleteNews: (id) => call("deleteNews", { id }),
   acceptRegistration: (payload) => call("acceptRegistration", payload),
   rejectRegistration: (payload) => call("rejectRegistration", payload)
 };
+function mapPlayerData(d) {
+  const p = d.player || null;
+  const player = p ? {
+    id: p.id,
+    name: p.full_name || p.name || "",
+    phone: p.guardian_phone || "",
+    birthYear: p.birth_year || "",
+    branchId: p.branch_id,
+    groupId: p.group_id || "",
+    status: p.status || "active",
+    note: p.note || "",
+    category: p.category || "",
+    rawGroup: p.group_id || ""
+  } : null;
+  const groups = (d.groups || []).map((g) => ({
+    id: g.id,
+    name: g.name,
+    branchId: g.branch_id,
+    coachIds: g.coaches || [],
+    coachName: g.coach || "",
+    days: g.days || "",
+    note: g.note || ""
+  }));
+  const attendance2 = (d.attendance || []).map((r) => ({
+    playerId: r.player_id,
+    date: String(r.date).slice(0, 10),
+    status: r.status === "absent" ? "absent" : "present",
+    branchId: r.branch_id,
+    groupId: r.group_id || ""
+  }));
+  const subscriptions = (d.subscriptions || []).map((s) => ({
+    id: s.id,
+    month: String(s.month || "").slice(0, 7),
+    amount: Number(s.amount || 0),
+    status: s.status === "paid" ? "paid" : "unpaid",
+    paidAt: String(s.paid_at || ""),
+    dueDate: String(s.due_date || ""),
+    receiptId: s.receipt_id || ""
+  }));
+  const receipts = (d.receipts || []).map((r) => ({
+    id: r.id,
+    no: r.no || "",
+    month: String(r.month || "").slice(0, 7),
+    amount: Number(r.amount || 0),
+    paidAt: String(r.paid_at || ""),
+    method: r.method || ""
+  }));
+  const ratings2 = (d.ratings || []).map((r) => ({
+    id: r.id,
+    playerId: r.player_id,
+    month: String(r.month || "").slice(0, 7),
+    pace: Number(r.pace || 0),
+    shooting: Number(r.shooting || 0),
+    passing: Number(r.passing || 0),
+    stamina: Number(r.stamina || 0),
+    note: r.note || "",
+    by: r.by || "",
+    at: r.at || ""
+  }));
+  const prices = d.prices || {};
+  const dueAmount = Number(d.due_amount || 0) || Number(p && prices[p.category] || 0) || 0;
+  return {
+    player,
+    groups,
+    attendance: attendance2,
+    subscriptions,
+    receipts,
+    ratings: ratings2,
+    dueAmount,
+    currency: d.settings && d.settings.currency || "ج.م"
+  };
+}
 function mapBootstrap(d) {
   const branches = (d.branches || []).map((b) => ({ id: b.id, name: b.name, short: b.short || b.name, days: b.days || "" }));
   const groups = (d.groups || []).map((g) => ({
@@ -566,7 +644,9 @@ var EMPTY = () => ({
   attendance: [],
   ratings: [],
   registrations: [],
-  unassigned: []
+  unassigned: [],
+  subs: [],
+  receipts: []
 });
 var db = (() => {
   let data = null;
@@ -631,7 +711,34 @@ var store = {
   async login(phone, password) {
     const r = await api.login(phone, password);
     await applyBootstrap(await api.bootstrap());
+    if (normalizeRole((r.user || {}).role) === "player") {
+      try {
+        await this.loadPlayerData();
+      } catch (e) {
+      }
+    }
     return r.user;
+  },
+  /* بيانات اللاعب: هو + حضوره + اشتراكاته */
+  async loadPlayerData() {
+    const m = mapPlayerData(await api.playerData());
+    if (m.player) db.players = [m.player];
+    if (m.groups.length) db.groups = m.groups;
+    db.attendance = m.attendance.map((r, i) => ({
+      id: "att-" + i,
+      playerId: r.playerId,
+      date: r.date,
+      status: r.status,
+      groupId: r.groupId,
+      branchId: r.branchId
+    }));
+    db.subs = m.subscriptions;
+    db.receipts = m.receipts;
+    db.ratings = m.ratings;
+    db.dueAmount = m.dueAmount;
+    db.currency = m.currency;
+    deriveGroups();
+    return m;
   },
   demoLogin(userId) {
     if (!db.users.length) seedDemo();
@@ -696,11 +803,11 @@ function deriveGroups() {
     }
     const year = String(p.birthYear || "").slice(0, 4);
     const list = byBranch[p.branchId] || [];
+    const plain = (v) => String(v || "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
     let hit = null;
     if (/^\d{4}$/.test(year)) {
-      const exact = new RegExp("^مواليد\\s*" + year + "\\s*$");
-      const prefix = new RegExp("^مواليد\\s*" + year + "(?!\\d)");
-      hit = list.filter((g) => exact.test(String(g.name).trim()))[0] || list.filter((g) => prefix.test(String(g.name).trim()))[0] || list.filter((g) => String(g.name).indexOf(year) >= 0)[0];
+      const named = list.map((g) => ({ g, name: plain(g.name).trim() }));
+      hit = (named.filter((x) => new RegExp("^مواليد\\s*" + year + "\\s*$").test(x.name))[0] || named.filter((x) => new RegExp("^مواليد\\s*" + year + "(?!\\d)").test(x.name))[0] || named.filter((x) => x.name.indexOf(year) >= 0)[0] || {}).g || null;
     }
     if (hit) {
       p.groupId = hit.id;
@@ -754,7 +861,9 @@ var ICONS = {
   players: svg('<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><path d="M17 5.5a3 3 0 0 1 0 5.8M18.5 14.6c1.9.7 3 2.2 3 4.4"/>'),
   check: svg('<rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 3v3M16 3v3M7.5 14.2l2.6 2.6 5-5.4"/>'),
   star: svg('<path d="M12 3.6l2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/>'),
-  me: svg('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/>')
+  me: svg('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/>'),
+  news: svg('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7 9h10M7 12.5h10M7 16h6"/>'),
+  wallet: svg('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="14.5" r="1.2"/>')
 };
 var TABS = {
   admin: [
@@ -1483,6 +1592,7 @@ var ratings = {
     if (!ui.groupId || !groups.some((g2) => g2.id === ui.groupId)) ui.groupId = groups[0].id;
     const g = store.group(ui.groupId);
     const month = ui.ratingMonth || monthKey();
+    ensureRatings(month);
     const roster = store.activePlayersIn(g.id);
     const monthOpts = lastMonths(4).map((m) => `<option value="${m}" ${m === month ? "selected" : ""}>${monthLabel(m)}</option>`).join("");
     const html = `<div class="wrap">
@@ -1569,6 +1679,31 @@ var ratings = {
     };
   }
 };
+function ensureRatings(month) {
+  if (!store.user || !store.user.remote) return;
+  db.ratingsLoaded = db.ratingsLoaded || {};
+  if (db.ratingsLoaded[month]) return;
+  db.ratingsLoaded[month] = true;
+  api.ratings(month).then((d) => {
+    const rows = d && d.ratings || [];
+    db.ratings = db.ratings.filter((r) => r.month !== month).concat(rows.map((r) => ({
+      id: r.id,
+      playerId: r.player_id,
+      month: String(r.month || "").slice(0, 7),
+      pace: Number(r.pace || 0),
+      shooting: Number(r.shooting || 0),
+      passing: Number(r.passing || 0),
+      stamina: Number(r.stamina || 0),
+      note: r.note || "",
+      by: r.by || "",
+      at: r.at || ""
+    })));
+    render();
+  }).catch((err) => {
+    db.ratingsLoaded[month] = false;
+    toast(err && err.message || "تعذّر تحميل التقييمات", "bad");
+  });
+}
 function lastMonths(n) {
   const out = [];
   const d = /* @__PURE__ */ new Date();
@@ -1582,6 +1717,7 @@ function ratingEditor(playerId, user) {
   const p = store.player(playerId);
   if (!p) return { title: "تقييم", html: `<div class="wrap"><div class="empty">اللاعب مش موجود</div></div>` };
   const month = ui.ratingMonth || monthKey();
+  ensureRatings(month);
   const existing = store.ratingFor(p.id, month);
   const prev = store.ratingsFor(p.id).find((r) => r.month !== month) || null;
   const val = (k) => existing ? existing[k] : prev ? prev[k] : 70;
@@ -1623,13 +1759,36 @@ function ratingEditor(playerId, user) {
         };
       });
       refreshAvg();
-      form.onsubmit = (e) => {
+      form.onsubmit = async (e) => {
         e.preventDefault();
         const note = form.querySelector("textarea").value.trim();
+        const vals = {};
+        SKILLS.forEach((s) => {
+          vals[s.key] = Number(form.querySelector(`[data-skill="${s.key}"]`).value);
+        });
+        const btn = form.querySelector("button[type=submit]");
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "بيتم الحفظ…";
+        }
+        if (store.user && store.user.remote) {
+          try {
+            await api.saveRating({ player_id: p.id, month, note, ...vals });
+            db.ratingsLoaded = {};
+            toast("تم حفظ التقييم ✓", "ok");
+            go("ratings");
+          } catch (err) {
+            toast(err && err.message || "تعذّر حفظ التقييم", "bad");
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = "حفظ التقييم";
+            }
+          }
+          return;
+        }
         const rec = existing || { id: uid("r-"), playerId: p.id, month, by: user.id, at: "" };
         SKILLS.forEach((s) => {
-          const el = form.querySelector(`[data-skill="${s.key}"]`);
-          rec[s.key] = Number(el.value);
+          rec[s.key] = vals[s.key];
         });
         rec.note = note;
         rec.by = user.id;
@@ -1657,7 +1816,11 @@ var me = {
           <div>
             <div class="card-sub">${esc((store.branch(p.branchId) || {}).name || "")}</div>
             <div class="card-title" style="font-size:19px;margin-top:2px">${esc(p.name)}</div>
-            <div class="card-sub">${esc((store.group(p.groupId) || {}).name || "")} · مواليد ${esc(p.birthYear)}</div>
+            <div class="card-sub">${(() => {
+      const gname = (store.group(p.groupId) || {}).name || "";
+      const yr = String(p.birthYear || "");
+      return gname.indexOf("مواليد") >= 0 || !yr ? esc(gname) : `${esc(gname)} · مواليد ${esc(yr)}`;
+    })()}</div>
           </div>
           <span class="avatar" style="width:44px;height:44px;border-radius:14px;font-size:15px">${esc(initials(p.name))}</span>
         </div>
@@ -1717,13 +1880,32 @@ var branchesScreen = {
         html: branchDetailView(route.param, user),
         mount() {
           const gf = document.getElementById("group-form");
-          if (gf) gf.onsubmit = (e) => {
+          if (gf) gf.onsubmit = async (e) => {
             e.preventDefault();
             const d = Object.fromEntries(new FormData(gf));
-            db.groups.push({ id: uid("g-"), branchId: gf.dataset.branch, name: d.name.trim(), coachId: d.coachId || null });
-            save();
-            toast("تمت إضافة المجموعة ✓", "ok");
-            render();
+            const btn = gf.querySelector("button[type=submit]");
+            if (btn) {
+              btn.disabled = true;
+              btn.textContent = "بيتم الحفظ…";
+            }
+            try {
+              await api.saveGroup({
+                name: String(d.name || "").trim(),
+                branch_id: gf.dataset.branch,
+                coaches: d.coachId ? [d.coachId] : [],
+                note: "",
+                days: ""
+              });
+              await refreshRemote();
+              toast("تمت إضافة المجموعة ✓", "ok");
+              render();
+            } catch (err) {
+              toast(err && err.message || "تعذّر حفظ المجموعة", "bad");
+              if (btn) {
+                btn.disabled = false;
+                btn.textContent = "إضافة";
+              }
+            }
           };
           document.querySelectorAll("[data-edit-group]").forEach((b) => {
             b.onclick = () => go("groups/" + b.dataset.editGroup);
@@ -1832,7 +2014,10 @@ var playersScreen = {
             }
           };
           const ap = document.getElementById("approve-player");
-          if (ap) ap.onclick = () => {
+          if (ap && user.remote) {
+            ap.parentElement.parentElement.remove();
+          }
+          if (ap && !user.remote) ap.onclick = () => {
             const p = store.player(ap.dataset.id);
             p.status = "active";
             if (!db.users.some((u) => u.playerId === p.id)) {
@@ -1923,23 +2108,34 @@ var newPlayerScreen = {
         bs.onchange = fill;
         fill();
         const f = document.getElementById("new-player");
-        f.onsubmit = (e) => {
+        f.onsubmit = async (e) => {
           e.preventDefault();
           const d = Object.fromEntries(new FormData(f));
-          const p = {
-            id: uid("p-"),
-            name: d.name.trim(),
-            phone: d.phone.trim(),
-            birthYear: Number(d.birthYear),
-            branchId: d.branchId,
-            groupId: d.groupId,
-            status: "active",
-            createdAt: todayISO()
-          };
-          db.players.push(p);
-          save();
-          toast("تمت إضافة اللاعب ✓", "ok");
-          go("players");
+          const btn = f.querySelector("button[type=submit]");
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = "بيتم الحفظ…";
+          }
+          try {
+            await api.savePlayer({
+              full_name: String(d.name || "").trim(),
+              guardian_phone: String(d.phone || "").trim(),
+              birth_year: Number(d.birthYear),
+              branch_id: d.branchId,
+              group_id: d.groupId || "",
+              category: "",
+              note: ""
+            });
+            await refreshRemote();
+            toast("تمت إضافة اللاعب ✓", "ok");
+            go("players");
+          } catch (err) {
+            toast(err && err.message || "تعذّر حفظ اللاعب", "bad");
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = "إضافة اللاعب";
+            }
+          }
         };
       }
     };
