@@ -814,7 +814,7 @@ function header(screen, user) {
   </div></header>`;
 }
 function aimFoot() {
-  return `<div class="aim-foot"><span>POWERED BY</span><img src="${window.__AIM__ || ""}" alt="AIM" /></div>`;
+  return `<div class="aim-foot" dir="ltr"><span>POWERED BY</span><img src="${window.__AIM__ || ""}" alt="AIM" /></div>`;
 }
 function tabbar(role, active) {
   const tabs = TABS[role] || TABS.coach;
@@ -861,7 +861,7 @@ function loginView() {
         </div>
       </div>` : ""}
     </div>
-    <div class="lg-powered"><span>POWERED BY</span><img src="${window.__AIM__ || ""}" alt="AIM" /></div>
+    <div class="lg-powered" dir="ltr"><span>POWERED BY</span><img src="${window.__AIM__ || ""}" alt="AIM" /></div>
   </div>`;
 }
 function registerView() {
