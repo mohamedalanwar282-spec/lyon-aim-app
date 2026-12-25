@@ -694,6 +694,29 @@ function normalizeRole(raw) {
   if (v === "player") return "player";
   return "coach";
 }
+/* مدير بيدرّب مجموعة فعلًا بيظهر كمدرب كمان — من غير ما يتغير دوره */
+function coachesAnyGroup(userId) {
+  if (!userId) return false;
+  return (db.groups || []).some((g) => String(g.coachId || "") === String(userId) || (g.coachIds || []).indexOf(String(userId)) >= 0);
+}
+function isCoachLike(u) {
+  if (!u) return false;
+  const r = normalizeRole(u.role);
+  if (r === "coach") return true;
+  return r === "admin" && coachesAnyGroup(u.id);
+}
+/* قائمة المستخدمين اللي بتغذي اختيار المدرب — من السيرفر في الوضع الحقيقي */
+function pickerUsers() {
+  return db.remote ? (db.remoteUsers || []) : (db.users || []);
+}
+function loadPickerUsers() {
+  if (!db.remote || db.usersLoaded) return;
+  db.usersLoaded = true;
+  api.listUsers().then((list) => {
+    db.remoteUsers = list || [];
+    render();
+  }).catch(() => { db.usersLoaded = false; });
+}
 var store = {
   get user() {
     const remote = getSession();
@@ -765,7 +788,7 @@ var store = {
   branch: (id) => db.branches.find((b) => b.id === id) || null,
   branchName: (id) => (db.branches.find((b) => b.id === id) || {}).short || "—",
   group: (id) => db.groups.find((g) => g.id === id) || null,
-  coach: (id) => db.users.find((u) => u.id === id) || null,
+  coach: (id) => db.users.find((u) => u.id === id) || (db.remoteUsers || []).find((u) => u.id === id) || null,
   groupsFor(branchId) {
     return db.groups.filter((g) => !branchId || g.branchId === branchId);
   },
@@ -1073,7 +1096,8 @@ function branchDetailView(branchId, user) {
   const b = store.branch(branchId);
   if (!b) return `<div class="wrap"><div class="empty">الفرع مش موجود</div></div>`;
   const groups = db.groups.filter((g) => g.branchId === branchId);
-  const coaches = db.users.filter((u) => u.role === "coach");
+  loadPickerUsers();
+  const coaches = pickerUsers().filter(isCoachLike);
   return `<div class="wrap">
     <button class="btn btn--ghost btn--sm" data-nav="branches" style="margin-bottom:10px">→ كل الفروع</button>
     <div class="card">
@@ -2007,10 +2031,11 @@ var branchesScreen = {
   }
 };
 var groupScreen = {
-  render(route) {
+  render(route, user) {
     const g = store.group(route.param);
     if (!g) return { title: "مجموعة", html: `<div class="wrap"><div class="empty">المجموعة مش موجودة</div></div>` };
-    const coaches = db.users.filter((u) => u.role === "coach");
+    loadPickerUsers();
+    const coaches = pickerUsers().filter(isCoachLike);
     const count = store.playersIn(g.id).length;
     const html = `<div class="wrap">
       <button class="btn btn--ghost btn--sm" data-nav="branches/${g.branchId}" style="margin-bottom:10px">→ ${esc(store.branchName(g.branchId))}</button>
@@ -2033,14 +2058,54 @@ var groupScreen = {
       html,
       mount() {
         const f = document.getElementById("edit-group");
-        f.onsubmit = (e) => {
+        if (!f) return;
+        const branchId = g.branchId;
+        f.onsubmit = async (e) => {
           e.preventDefault();
           const d = Object.fromEntries(new FormData(f));
-          g.name = d.name.trim();
-          g.coachId = d.coachId || null;
-          save();
-          toast("تم الحفظ ✓", "ok");
-          go("branches/" + g.branchId);
+          const btn = f.querySelector('button[type="submit"]');
+          const label = btn ? btn.textContent : "";
+          const restore = () => {
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = label;
+            }
+          };
+          const name = String(d.name || "").trim();
+          if (!name) {
+            toast("اسم المجموعة مطلوب", "bad");
+            return;
+          }
+          if (!db.remote) {
+            g.name = name;
+            g.coachId = d.coachId || null;
+            save();
+            toast("تم الحفظ ✓", "ok");
+            go("branches/" + branchId);
+            return;
+          }
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = "بيتم الحفظ…";
+          }
+          try {
+            await api.saveGroup({
+              id: g.id,
+              name,
+              branch_id: branchId,
+              coaches: d.coachId ? [d.coachId] : [],
+              note: g.note || "",
+              days: g.days || ""
+            });
+            await refreshRemote();
+            toast("تم الحفظ ✓", "ok");
+            const back = "#/branches/" + branchId;
+            if (location.hash === back) render();
+            else location.hash = back;
+          } catch (err) {
+            toast(err && err.message || "تعذّر حفظ المجموعة", "bad");
+            restore();
+          }
         };
       }
     };
@@ -2358,7 +2423,7 @@ var coachesScreen = {
         toast(err && err.message || "تعذّر تحميل المدربين", "bad");
       });
     }
-    const coaches = (db.remoteUsers || []).filter((u) => normalizeRole(u.role) === "coach").sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
+    const coaches = (db.remoteUsers || []).filter(isCoachLike).sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
     const card = (c) => {
       const n = coachGroupsOf(c.id).length;
       return `<div class="card" data-coach="${esc(c.id)}" style="cursor:pointer">
@@ -2438,7 +2503,7 @@ var coachScreen = {
           <div id="coach-error" class="lg-error hidden" style="margin:2px 0 10px"></div>
           <button class="btn btn--gold btn--block" type="submit" id="coach-save">${id ? "حفظ التعديلات" : "إضافة المدرب"}</button>
         </form>
-        ${id ? c.active === false ? `<button class="btn btn--gold btn--block" id="coach-enable" style="margin-top:10px">تفعيل الحساب</button>` : `<button class="btn btn--ghost btn--block" id="coach-disable" style="margin-top:10px">إيقاف وإزالة</button>
+        ${id ? normalizeRole(c.role) === "admin" ? `<p class="note" style="margin-top:10px">ده حساب مدير بيدرّب مجموعة — الإيقاف والتفعيل من شاشة المديرين.</p>` : c.active === false ? `<button class="btn btn--gold btn--block" id="coach-enable" style="margin-top:10px">تفعيل الحساب</button>` : `<button class="btn btn--ghost btn--block" id="coach-disable" style="margin-top:10px">إيقاف وإزالة</button>
              <div id="coach-confirm" class="confirm hidden" style="margin-top:10px">
                <p class="note">هيتوقف حساب ${esc(c.name)} ويتشال من كل مجموعاته. تقدر ترجّعه وتختار مجموعاته تاني في أي وقت.</p>
                <div class="row2" style="margin-top:8px">
@@ -2527,7 +2592,7 @@ var coachScreen = {
             yes.textContent = "بيتم…";
             try {
               await api.setUserActive(c.id, false);
-              await api.saveUser({ id: c.id, name: c.name, phone: c.phone, branch_id: c.branch_id, role: "coach", group_ids: [] });
+              await api.saveUser({ id: c.id, name: c.name, phone: c.phone, branch_id: c.branch_id, role: normalizeRole(c.role) === "admin" ? "manager" : "coach", group_ids: [] });
               db.usersLoaded = false;
               await refreshRemote();
               toast("تم إيقاف المدرب وإزالته من المجموعات ✓", "ok");
@@ -2552,7 +2617,8 @@ var coachScreen = {
             btn.textContent = "بيتم الحفظ…";
           }
           try {
-            const payload = { name: String(d.name || "").trim(), phone: String(d.phone || "").trim(), branch_id: d.branchId, role: "coach" };
+            const keepRole = id && c && normalizeRole(c.role) === "admin" ? "manager" : "coach";
+            const payload = { name: String(d.name || "").trim(), phone: String(d.phone || "").trim(), branch_id: d.branchId, role: keepRole };
             if (id) payload.id = id;
             if (String(d.password || "")) payload.password = String(d.password);
             payload.group_ids = [...document.querySelectorAll("[data-gid]")].filter((x) => x.checked).map((x) => x.dataset.gid);
