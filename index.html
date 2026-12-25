@@ -857,6 +857,11 @@ async function refreshRemote() {
     await applyBootstrap(await api.bootstrap());
     return true;
   } catch (e) {
+    const msg = String(e && e.message || "");
+    if (msg.indexOf("الجلسة") >= 0 || msg.indexOf("سجّل الدخول") >= 0 || msg.indexOf("تسجيل الدخول") >= 0) {
+      setSession(null);
+      try { location.reload(); } catch (x) { }
+    }
     return false;
   }
 }
