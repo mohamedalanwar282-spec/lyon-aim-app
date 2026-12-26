@@ -459,22 +459,36 @@ async function call(action, payload = {}, method = "POST") {
 async function callInner(action, payload = {}, method = "POST") {
   const base = apiUrl();
   const session = sessionToken();
-  if (method === "GET") {
-    const qs = new URLSearchParams({ action, session });
-    if (payload && Object.keys(payload).length) qs.set("payload", JSON.stringify(payload));
-    const res2 = await fetch(`${base}?${qs.toString()}`, { method: "GET" });
-    const body2 = await res2.json();
-    if (!body2.ok) throw new Error(body2.error || "خطأ في الاتصال");
-    return body2.data;
+  /* مهلة: أي نداء بيتقطع بعد ٢٥ ثانية بدل ما يعلّق الشاشة */
+  let ctl = null;
+  let timer = null;
+  if (typeof AbortController !== "undefined") {
+    ctl = new AbortController();
+    timer = setTimeout(() => {
+      try { ctl.abort(); } catch (e) { }
+    }, 25000);
   }
-  const res = await fetch(base, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ session, action, ...payload })
-  });
-  const body = await res.json();
-  if (!body.ok) throw new Error(body.error || "خطأ في الاتصال");
-  return body.data;
+  const opts = (extra) => (ctl ? { ...extra, signal: ctl.signal } : extra);
+  try {
+    if (method === "GET") {
+      const qs = new URLSearchParams({ action, session });
+      if (payload && Object.keys(payload).length) qs.set("payload", JSON.stringify(payload));
+      const res2 = await fetch(`${base}?${qs.toString()}`, opts({ method: "GET" }));
+      const body2 = await res2.json();
+      if (!body2.ok) throw new Error(body2.error || "خطأ في الاتصال");
+      return body2.data;
+    }
+    const res = await fetch(base, opts({
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ session, action, ...payload })
+    }));
+    const body = await res.json();
+    if (!body.ok) throw new Error(body.error || "خطأ في الاتصال");
+    return body.data;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 var api = {
   ping: () => call("ping", {}, "GET"),
@@ -3548,12 +3562,28 @@ registerScreens({
   applySafeArea();
   const bootApp = document.getElementById("app");
   if (bootApp) bootApp.innerHTML = splashView();
-  if (sessionToken()) {
+  let painted = false;
+  /* شاشة التحميل مايفضلش مفتوحة أكتر من ٢.٥ ثانية مهما حصل */
+  const guard = setTimeout(() => {
+    if (painted) return;
+    painted = true;
+    try { render(); } catch (e) { }
+  }, 2500);
+  const boot = (async () => {
+    if (!sessionToken()) return;
     await refreshRemote();
     if (store.user && store.user.role === "player") {
-      try { await store.loadPlayerData(); } catch (e) {}
+      try { await store.loadPlayerData(); } catch (e) { }
     }
-  }
+  })().catch(() => { });
+  boot.then(() => {
+    if (painted) {
+      try { render(); } catch (e) { }
+    }
+  });
+  await Promise.race([boot, new Promise((res) => setTimeout(res, 8000))]);
+  painted = true;
+  clearTimeout(guard);
   render();
 })();
 
