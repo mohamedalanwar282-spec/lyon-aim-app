@@ -106,6 +106,8 @@ h1,h2,h3{margin:0}
 }
 .btn:active{transform:scale(.985)}
 .btn--gold{background:linear-gradient(180deg,#E0C083,#CDA85C);color:#221A0B;border-color:#E7CE97;box-shadow:0 6px 16px rgba(195,159,81,.22)}
+.btn--danger{background:linear-gradient(180deg,#D97070,#B94A4A);color:#2A0707;border-color:#E09191;box-shadow:0 6px 16px rgba(185,74,74,.22)}
+.card--danger{border-color:rgba(217,112,112,.42)}
 .btn--ghost{background:transparent;border-color:rgba(255,255,255,.16);color:#C7D2E4}
 .btn--block{width:100%}
 .btn--sm{min-height:36px;font-size:12px;padding:0 12px;border-radius:9px}
@@ -522,6 +524,7 @@ var api = {
   saveAttendance: (groupId, date, branchId, rows) => call("saveAttendance", { groupId, date, branchId, rows }),
   register: (payload) => call("register", payload),
   savePlayer: (player) => call("savePlayer", { player }),
+  deletePlayer: (id) => call("deletePlayer", { id }),
   createPlayerAccount: (player, password) => call("createPlayerAccount", password ? { player, password } : { player }),
   resetPlayerPassword: (playerId) => call("resetPlayerPassword", { player_id: playerId }),
   registrations: () => call("registrations", {}, "GET"),
@@ -1498,7 +1501,20 @@ function playerDetailView(playerId, user) {
       <div class="row-main"><div class="row-title">${fmtDate(a.date)}</div><div class="row-meta">${dayName(a.date)}</div></div>
       <span class="pill ${a.status === "absent" ? "pill--bad" : "pill--ok"}">${STATUS_LABEL[a.status]}</span>
     </div>`).join("") : `<div class="empty">مفيش حضور مسجّل</div>`}
-  </div>`;
+  
+    ${user.role === "admin" ? `<div class="card card--danger">
+      <div class="card-title" style="font-size:14px;color:#FFB4B4">حذف اللاعب</div>
+      <p class="note" style="margin-top:4px">مسح اللاعب من النظام مع حضوره وتقييماته وكل بياناته. مفيش رجوع بعد كده.</p>
+      <button class="btn btn--danger btn--block" id="del-player" type="button" style="margin-top:8px">حذف اللاعب</button>
+      <div id="del-confirm" class="confirm hidden" style="margin-top:10px">
+        <p class="note">هتحذف «${esc(p.name)}» نهائيًا، وحضوره وتقييماته وكل بياناته هتتشال معاه. مفيش رجوع بعد كده.</p>
+        <div class="row2" style="margin-top:8px">
+          <button class="btn btn--ghost" id="del-cancel" type="button">إلغاء</button>
+          <button class="btn btn--danger" id="del-yes" type="button">حذف نهائي</button>
+        </div>
+      </div>
+    </div>` : ""}
+</div>`;
 }
 var STATUS_LABEL = { present: "حاضر", absent: "غائب" };
 var screens = {};
@@ -2512,6 +2528,35 @@ var playersScreen = {
           if (rp && rc) rp.onclick = () => {
             rc.classList.remove("hidden");
             rp.disabled = true;
+          };
+          const dp = document.getElementById("del-player");
+          const dc = document.getElementById("del-confirm");
+          if (dp && dc) dp.onclick = () => {
+            dc.classList.remove("hidden");
+            dp.disabled = true;
+          };
+          const dcx = document.getElementById("del-cancel");
+          if (dcx && dc) dcx.onclick = () => {
+            dc.classList.add("hidden");
+            if (dp) dp.disabled = false;
+          };
+          const dy = document.getElementById("del-yes");
+          if (dy) dy.onclick = async () => {
+            const pd = store.player(route.param);
+            if (!pd) return;
+            dy.disabled = true;
+            dy.textContent = "بيتم…";
+            try {
+              await api.deletePlayer(pd.id);
+              await refreshRemote();
+              toast("اتحذف", "ok");
+              go("players");
+              render();
+            } catch (err) {
+              toast(err && err.message || "تعذّر حذف اللاعب", "bad");
+              dy.disabled = false;
+              dy.textContent = "حذف نهائي";
+            }
           };
           const rcx = document.getElementById("reset-cancel");
           if (rcx && rc) rcx.onclick = () => {
