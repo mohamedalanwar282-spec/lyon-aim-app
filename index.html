@@ -108,6 +108,8 @@ h1,h2,h3{margin:0}
 .btn--gold{background:linear-gradient(180deg,#E0C083,#CDA85C);color:#221A0B;border-color:#E7CE97;box-shadow:0 6px 16px rgba(195,159,81,.22)}
 .btn--danger{background:linear-gradient(180deg,#D97070,#B94A4A);color:#2A0707;border-color:#E09191;box-shadow:0 6px 16px rgba(185,74,74,.22)}
 .card--danger{border-color:rgba(217,112,112,.42)}
+.reg-err{font-size:11.5px;color:#FFB4B4;margin-top:6px;line-height:1.6}
+.pill--sel{background:rgba(95,191,138,.14);color:#8FE0B4;border-color:rgba(95,191,138,.42)}
 .cfm-back{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,10,20,.74);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .cfm-card{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .cfm-title{font-size:15px;font-weight:900;color:#E3C88C;text-align:center}
@@ -532,6 +534,7 @@ var api = {
   savePlayer: (player) => call("savePlayer", { player }),
   deletePlayer: (id) => call("deletePlayer", { id }),
   logoutAll: (userId) => call("logoutAll", userId ? { user_id: userId, id: userId } : {}),
+  setPlayerSelection: (playerId, groupId) => call("setPlayerSelection", { player_id: playerId, group_id: groupId === undefined ? null : groupId }),
   createPlayerAccount: (player, password) => call("createPlayerAccount", password ? { player, password } : { player }),
   resetPlayerPassword: (playerId) => call("resetPlayerPassword", { player_id: playerId }),
   registrations: () => call("registrations", {}, "GET"),
@@ -563,7 +566,9 @@ function mapPlayerData(d) {
     status: p.status || "active",
     note: p.note || "",
     category: p.category || "",
-    rawGroup: p.group_id || ""
+    rawGroup: p.group_id || "",
+    selectionGroupId: p.selection_group_id || "",
+    selectionTeam: p.selection_team || ""
   } : null;
   const groups = (d.groups || []).map((g) => ({
     id: g.id,
@@ -645,7 +650,9 @@ function mapBootstrap(d) {
     status: p.status || "active",
     note: p.note || "",
     category: p.category || "",
-    rawGroup: p.group_id || ""
+    rawGroup: p.group_id || "",
+    selectionGroupId: p.selection_group_id || "",
+    selectionTeam: p.selection_team || ""
   }));
   const seenIds = new Set(players.map((p) => String(p.id)));
   (d.roster || []).forEach((r) => {
@@ -660,7 +667,9 @@ function mapBootstrap(d) {
       status: "active",
       note: "",
       category: "",
-      rawGroup: r.group_id || ""
+      rawGroup: r.group_id || "",
+      selectionGroupId: r.selection_group_id || "",
+      selectionTeam: r.selection_team || ""
     });
   });
   const attendance2 = (d.attendance || []).map((r) => ({
@@ -948,6 +957,17 @@ function normalizeRole(raw) {
   if (v === "player") return "player";
   return "coach";
 }
+/* فرق السيلكشن = أي مجموعة في فرع بيراميدز */
+var SELECTION_BRANCH = "br-pyramids";
+function isSelectionGroup(g) {
+  return !!g && String(g.branchId || "") === SELECTION_BRANCH;
+}
+function selectionGroups() {
+  return db.groups.filter(isSelectionGroup).slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
+}
+function selectionBadge(p) {
+  return p && p.selectionTeam ? `<span class="pill pill--sel">${esc(p.selectionTeam)}</span>` : "";
+}
 /* إداري الفرع بيترجم لـ branch، بس مش المفروض يشوف باسورد اللاعبين */
 function isBranchAdminSession() {
   const s = getSession();
@@ -1058,7 +1078,7 @@ var store = {
     return db.groups.filter((g) => !branchId || g.branchId === branchId);
   },
   playersIn(groupId) {
-    return db.players.filter((p) => p.groupId === groupId).sort((a, b) => a.name.localeCompare(b.name, "ar"));
+    return db.players.filter((p) => p.groupId === groupId || p.selectionGroupId === groupId).sort((a, b) => a.name.localeCompare(b.name, "ar"));
   },
   activePlayersIn(groupId) {
     return this.playersIn(groupId).filter((p) => p.status !== "pending");
@@ -1354,7 +1374,7 @@ function loginView() {
       <div class="lg-note">لو نسيت الرقم السري، كلّم مدير النظام.</div>
       <div class="lg-ver">الإصدار ${APP_VERSION}</div>
       <button class="lg-outline" id="open-register">سجّل نفسك (لاعب جديد)</button>
-      <button class="lg-white" id="login-retry">إعادة المحاولة</button>
+      <button class="lg-white hidden" id="login-retry">إعادة المحاولة</button>
       ${/[?&]demo=1/.test(location.search) ? `<button class="lg-demo" id="show-demo">معاينة ببيانات تجريبية</button>
       <div id="demo-box" class="hidden">
         <div class="lg-demo-row">
@@ -1381,7 +1401,9 @@ function registerView() {
     </div>
     <div class="card">
       <form id="reg-form">
-        <div class="field"><label>اسم اللاعب</label><input class="input" name="name" required placeholder="الاسم بالكامل" /></div>
+        <div class="field"><label>اسم اللاعب</label><input class="input" name="name" id="reg-name" required placeholder="الاسم الثلاثي" />
+          <div class="reg-err hidden" id="reg-name-err">اكتب اسمك ثلاثي — الاسم واسم الأب والجد</div>
+        </div>
         <div class="field"><label>رقم الموبايل (ولي الأمر)</label><input class="input" name="phone" type="tel" inputmode="tel" required placeholder="01xxxxxxxxx" /></div>
         <div class="row2">
           <div class="field"><label>تاريخ الميلاد</label>
@@ -1420,7 +1442,6 @@ function branchesView(user) {
     ${user.remote && (user.role === "admin" || user.role === "branch") ? `<div class="quick">
       <button class="btn btn--ghost btn--sm" data-nav="coaches">المدربين</button>
       <button class="btn btn--ghost btn--sm" data-nav="requests">طلبات التسجيل${pendingRegsCount(user) > 0 ? `<span class="reg-badge">${num(pendingRegsCount(user))}</span>` : ""}</button>
-      ${canFixNames(user) ? `<button class="btn btn--ghost btn--sm" data-nav="fixnames">أسماء تحتاج تصحيح${playersNeedingFix(user).length ? `<span class="reg-badge">${num(playersNeedingFix(user).length)}</span>` : ""}</button>` : ""}
       ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-nav="managers">مديرين الفروع</button><button class="btn btn--ghost btn--sm" data-nav="admins">مدير النظام</button>` : ""}
     </div>` : ""}
     <div class="section-title">الفروع (${num(list.length)})</div>
@@ -1484,6 +1505,7 @@ function playersView(user) {
       <div class="row-title">${esc(p.name)}</div>
       <div class="row-meta">${esc((store.branch(p.branchId) || {}).name || "")} · مواليد ${esc(p.birthYear)}</div>
     </div>
+    ${!isPending ? selectionBadge(p) : ""}
     ${isPending ? `<span class="pill pill--gold">طلب جديد</span>` : (() => {
     const n = store.attendanceForPlayer(p.id).filter((a) => a.status === "present").length;
     return n ? `<span class="pill">${num(n)} حضور</span>` : "";
@@ -1540,6 +1562,7 @@ function playerDetailView(playerId, user) {
         <div class="kpi"><b>${rating ? store.avg(rating) : "—"}</b><span>التقييم</span></div>
       </div>
       <div class="row-meta" style="margin-top:10px">مواليد ${esc(p.birthYear)} · ${esc(p.phone)}</div>
+      ${p.selectionTeam ? `<div style="margin-top:10px">${selectionBadge(p)}</div>` : ""}
     </div>
     ${isPending && user.role === "admin" ? `<div class="card">
       <div class="card-title" style="font-size:14px">الموافقة على التسجيل</div>
@@ -1560,6 +1583,20 @@ function playerDetailView(playerId, user) {
       </div>
       <button class="btn btn--gold btn--block" id="save-group">حفظ المجموعة</button>
     </details>` : ""}
+    ${user.role === "admin" ? `<div class="card">
+      <div class="card-title" style="font-size:14px">فريق السيلكشن</div>
+      <p class="note" style="margin-top:4px">اللاعب بيفضل في فرعه الأساسي، وممكن كمان يكون في فريق سيلكشن في نادي بيراميدز.</p>
+      ${p.selectionTeam ? `<div class="creds-row" style="margin-top:10px"><span>الفريق الحالي</span><b>${esc(p.selectionTeam)}</b></div>` : ""}
+      <div class="field" style="margin-top:10px">
+        <label>${p.selectionTeam ? "تغيير الفريق" : "اختار فريق السيلكشن"}</label>
+        <select class="select" id="sel-group">
+          <option value="">— اختار فريق —</option>
+          ${selectionGroups().map((g) => `<option value="${esc(g.id)}" ${p.selectionGroupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}
+        </select>
+      </div>
+      <button class="btn btn--gold btn--block" id="sel-save" type="button" style="margin-top:8px">${p.selectionTeam ? "حفظ التغيير" : "ضم لفريق السيلكشن"}</button>
+      ${p.selectionGroupId ? `<button class="btn btn--ghost btn--block" id="sel-clear" type="button" style="margin-top:8px">فك الارتباط</button>` : ""}
+    </div>` : ""}
     ${canManagePlayerPassword(user) ? `<div class="card">
       <div class="card-title" style="font-size:14px">باسورد اللاعب</div>
       <p class="note" style="margin-top:4px">لو اللاعب نسي الباسورد، اعمل واحد جديد وابعتهوله.</p>
@@ -1626,8 +1663,8 @@ function render() {
   const role = TABS[user.role] ? user.role : "coach";
   const allowed = TABS[role].map((t) => t.id);
   const EXTRA = {
-    admin: ["groups", "new-player", "requests", "coaches", "coach", "managers", "manager", "admins", "admin", "fixnames"],
-    branch: ["groups", "requests", "coaches", "coach", "new-player", "fixnames"],
+    admin: ["groups", "new-player", "requests", "coaches", "coach", "managers", "manager", "admins", "admin"],
+    branch: ["groups", "requests", "coaches", "coach", "new-player"],
     coach: [],
     player: []
   };
@@ -1706,6 +1743,8 @@ function bindAuth() {
         box.textContent = msg;
         box.classList.remove("hidden");
       }
+      const rtb = document.getElementById("login-retry");
+      if (rtb) rtb.classList.remove("hidden");
       if (btn) {
         btn.disabled = false;
         btn.textContent = "دخول";
@@ -1763,9 +1802,23 @@ function bindAuth() {
     };
     document.getElementById("reg-branch").addEventListener("change", fillGroups);
     fillGroups();
+    const nameInp = document.getElementById("reg-name");
+    const nameErr = document.getElementById("reg-name-err");
+    const regWords = (v) => String(v || "").trim().split(/[\s\u00A0\u200f\u200e\-_]+/).filter(function (x) { return x.length > 0; }).length;
+    if (nameInp && nameErr) {
+      nameInp.addEventListener("input", () => {
+        if (regWords(nameInp.value) >= 3) nameErr.classList.add("hidden");
+      });
+    }
     rf.addEventListener("submit", async (e) => {
       e.preventDefault();
       const d = Object.fromEntries(new FormData(rf));
+      if (regWords(d.name) < 3) {
+        if (nameErr) nameErr.classList.remove("hidden");
+        if (nameInp) nameInp.focus();
+        return;
+      }
+      if (nameErr) nameErr.classList.add("hidden");
       const btn = rf.querySelector("button[type=submit]");
       if (btn) {
         btn.disabled = true;
@@ -2618,6 +2671,52 @@ var playersScreen = {
           if (rp && rc) rp.onclick = () => {
             rc.classList.remove("hidden");
             rp.disabled = true;
+          };
+          const selv = document.getElementById("sel-save");
+          if (selv) selv.onclick = async () => {
+            const pd = store.player(route.param);
+            const box = document.getElementById("sel-group");
+            const gid = box ? box.value : "";
+            if (!pd) return;
+            if (!gid) {
+              toast("اختار فريق السيلكشن الأول", "bad");
+              return;
+            }
+            const lbl = selv.textContent;
+            selv.disabled = true;
+            selv.textContent = "بيتم…";
+            try {
+              await api.setPlayerSelection(pd.id, gid);
+              await refreshRemote();
+              toast("تم الضم لفريق السيلكشن ✓", "ok");
+              render();
+            } catch (err) {
+              toast(err && err.message || "تعذّر ضم اللاعب", "bad");
+              selv.disabled = false;
+              selv.textContent = lbl;
+            }
+          };
+          const selc = document.getElementById("sel-clear");
+          if (selc) selc.onclick = () => {
+            const pd = store.player(route.param);
+            if (!pd) return;
+            showConfirmModal({
+              title: "فك الارتباط بفريق السيلكشن",
+              text: "هيتشال «" + (pd.selectionTeam || "الفريق") + "» من اللاعب. باقي بياناته زي ما هي.",
+              okLabel: "فك الارتباط",
+              danger: true,
+              onOk: async () => {
+                try {
+                  await api.setPlayerSelection(pd.id, null);
+                  await refreshRemote();
+                  toast("اتفك الارتباط ✓", "ok");
+                  render();
+                } catch (err) {
+                  toast(err && err.message || "تعذّر فك الارتباط", "bad");
+                  throw err;
+                }
+              }
+            });
           };
           const dp = document.getElementById("del-player");
           const dc = document.getElementById("del-confirm");
@@ -3843,140 +3942,6 @@ var adminScreen = {
     };
   }
 };
-/* ===== أسماء تحتاج تصحيح ===== */
-var fixNamesQuery = "";
-function nameWordCount(name) {
-  return String(name || "").trim().split(/[\s\u00A0\u200f\u200e\-_]+/).filter(function (x) { return x.length > 0; }).length;
-}
-function nameNeedsFix(name) {
-  const n = String(name || "").trim();
-  if (!n) return true;
-  if (/[A-Za-z]/.test(n)) return true;
-  if (/[0-9]/.test(n)) return true;
-  return nameWordCount(n) < 4;
-}
-function fixCounter(n) {
-  if (!n) return "مفيش أسماء";
-  if (n === 1) return "باقي اسم واحد";
-  if (n === 2) return "باقي اسمين";
-  if (n <= 10) return "باقي " + num(n) + " أسماء";
-  return "باقي " + num(n) + " اسم";
-}
-function canFixNames(user) {
-  if (!user) return false;
-  if (isBranchAdminSession()) return false;
-  return user.role === "admin" || user.role === "branch";
-}
-function playersNeedingFix(user) {
-  const mine = user && user.role === "branch" ? (user.branchIds || []) : null;
-  return (db.players || []).filter(function (p) {
-    if (String(p.status || "") === "pending") return false;
-    if (mine && mine.indexOf(p.branchId) < 0) return false;
-    return nameNeedsFix(p.name);
-  });
-}
-var fixNamesScreen = {
-  render(route, user) {
-    if (!canFixNames(user)) {
-      return { title: "أسماء تحتاج تصحيح", html: `<div class="wrap"><div class="empty">الشاشة دي لمدير النظام ومدير الفروع بس.</div></div>` };
-    }
-    const bad = playersNeedingFix(user);
-    const branchOf = (p) => {
-      const b = store.branch(p.branchId);
-      return (b && (b.short || b.name)) || "—";
-    };
-    const row = (p) => `<div class="card" data-fixrow="${esc(p.id)}" style="padding:12px">
-      <div class="card-head">
-        <div style="min-width:0">
-          <div class="card-title" style="font-size:15px">${esc(p.name)}</div>
-          <div class="card-sub">${esc(branchOf(p))} · مواليد ${esc(p.birthYear || "")}</div>
-          <div class="row-meta" dir="ltr" style="text-align:right">${esc(p.phone || "")}</div>
-        </div>
-        <span class="pill pill--gold">محتاج تصحيح</span>
-      </div>
-      <div class="field" style="margin-top:10px">
-        <label>الاسم الصحيح</label>
-        <input class="input" data-fixname value="${esc(p.name || "")}" />
-      </div>
-      <button class="btn btn--gold btn--block" data-fixsave type="button" style="margin-top:8px">حفظ</button>
-    </div>`;
-    const listHtml = (q) => {
-      const t = String(q || "").trim().toLowerCase();
-      const rows = !t ? bad : bad.filter((p) => String(p.name || "").toLowerCase().indexOf(t) >= 0 || String(p.phone || "").indexOf(t) >= 0);
-      if (!rows.length) return `<div class="empty">${bad.length ? "مفيش نتايج للبحث ده" : "مفيش أسماء محتاجة تصحيح"}</div>`;
-      return rows.map(row).join("");
-    };
-    const html = `<div class="wrap">
-      <button class="btn btn--ghost btn--sm" data-nav="branches" style="margin-bottom:10px">→ الفروع</button>
-      <div class="card">
-        <div class="card-head">
-          <div style="min-width:0">
-            <div class="card-title" style="font-size:15px">أسماء تحتاج تصحيح</div>
-            <div class="card-sub">الاسم لازم يكون رباعي بحروف عربية</div>
-          </div>
-          <span class="pill pill--gold">${fixCounter(bad.length)}</span>
-        </div>
-        <div class="field" style="margin-top:10px">
-          <input class="input" id="fix-q" placeholder="ابحث بالاسم أو الموبايل" value="${esc(fixNamesQuery)}" />
-        </div>
-      </div>
-      <div id="fix-list">${listHtml(fixNamesQuery)}</div>
-    </div>`;
-    return {
-      title: "أسماء تحتاج تصحيح",
-      html,
-      mount() {
-        const listEl = document.getElementById("fix-list");
-        const bind = () => {
-          if (!listEl) return;
-          listEl.querySelectorAll("[data-fixrow]").forEach((card) => {
-            const id = card.getAttribute("data-fixrow");
-            const inp = card.querySelector("[data-fixname]");
-            const btn = card.querySelector("[data-fixsave]");
-            if (!btn) return;
-            btn.onclick = async () => {
-              const p = (db.players || []).filter((x) => String(x.id) === String(id))[0];
-              if (!p) return;
-              const val = String((inp && inp.value) || "").trim().replace(/\s+/g, " ");
-              if (!val) {
-                toast("اكتب الاسم الأول", "bad");
-                return;
-              }
-              btn.disabled = true;
-              btn.textContent = "بيتم…";
-              try {
-                await api.savePlayer({
-                  id: p.id,
-                  full_name: val,
-                  birth_year: p.birthYear,
-                  branch_id: p.branchId,
-                  guardian_phone: p.phone || "",
-                  note: p.note || "",
-                  category: p.category || "",
-                  group_id: p.groupId || ""
-                });
-                await refreshRemote();
-                toast(nameNeedsFix(val) ? "اتحفظ — الاسم لسه محتاج تصحيح" : "تم حفظ الاسم ✓", "ok");
-                render();
-              } catch (err) {
-                toast(err && err.message || "تعذّر حفظ الاسم", "bad");
-                btn.disabled = false;
-                btn.textContent = "حفظ";
-              }
-            };
-          });
-        };
-        const q = document.getElementById("fix-q");
-        if (q) q.oninput = () => {
-          fixNamesQuery = q.value;
-          if (listEl) listEl.innerHTML = listHtml(fixNamesQuery);
-          bind();
-        };
-        bind();
-      }
-    };
-  }
-};
 registerScreens({
   branches: branchesScreen,
   groups: groupScreen,
@@ -3989,7 +3954,6 @@ registerScreens({
   manager: managerScreen,
   admins: adminsScreen,
   admin: adminScreen,
-  fixnames: fixNamesScreen,
   attendance,
   ratings,
   me,
