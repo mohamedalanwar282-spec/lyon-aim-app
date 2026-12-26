@@ -225,6 +225,16 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
   background:rgba(221,35,38,.14);border:1px solid rgba(221,35,38,.5);color:#FFD9D9;font-size:12px;font-weight:800;text-align:center;line-height:1.6}
 .demo-tag{background:#DD2326;color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:900}
 .demo-exit{background:#fff;color:#0E1F42;border:0;border-radius:999px;padding:7px 13px;font-size:11.5px;font-weight:900;cursor:pointer}
+.creds-back{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,10,20,.74);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.creds-card{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.creds-title{font-size:15px;font-weight:900;color:#E3C88C;text-align:center}
+.creds-name{font-size:16px;font-weight:800;margin-top:6px;text-align:center}
+.creds-note{font-size:11.5px;color:#9FB0C8;text-align:center;margin-top:6px;line-height:1.6}
+.creds-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--panel-3);border:1px solid rgba(255,255,255,.08)}
+.creds-row span{font-size:12px;color:#9FB0C8;font-weight:700}
+.creds-row b{font-size:16px;font-weight:900;letter-spacing:.05em}
+.creds-pass{color:#E7CE97}
+.creds-warn{font-size:11px;color:#FFB4B4;text-align:center;margin-top:10px;line-height:1.6}
 .lg-gold{margin-top:12px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#D9B978,#C39F51);color:#21190A;font-size:16px;font-weight:800;box-shadow:0 6px 16px rgba(195,159,81,.26);cursor:pointer}
 .lg-note{background:rgba(9,18,36,.80);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;text-align:center;font-size:12.5px;color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .lg-outline{min-height:44px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.55);color:#fff;font-weight:800;font-size:14px;cursor:pointer}
@@ -504,6 +514,8 @@ var api = {
   saveAttendance: (groupId, date, branchId, rows) => call("saveAttendance", { groupId, date, branchId, rows }),
   register: (payload) => call("register", payload),
   savePlayer: (player) => call("savePlayer", { player }),
+  createPlayerAccount: (player, password) => call("createPlayerAccount", password ? { player, password } : { player }),
+  resetPlayerPassword: (playerId) => call("resetPlayerPassword", { player_id: playerId }),
   registrations: () => call("registrations", {}, "GET"),
   ungroupedPlayers: () => call("ungroupedPlayers", {}, "GET"),
   listUsers: () => call("listUsers", {}, "GET"),
@@ -750,6 +762,53 @@ function dropDemoData() {
   db.usersLoaded = false;
   db.regsLoaded = undefined;
   save();
+}
+/* كارت بيانات الدخول: الباسورد بيظهر مرة واحدة هنا بس، ومش بيتخزن في أي مكان */
+function showCredsModal(info) {
+  const old = document.getElementById("creds-modal");
+  if (old) old.remove();
+  const wrap = document.createElement("div");
+  wrap.id = "creds-modal";
+  wrap.className = "creds-back";
+  wrap.innerHTML = `<div class="creds-card" dir="rtl">
+    <div class="creds-title">${esc(info.title || "بيانات دخول اللاعب")}</div>
+    <div class="creds-name">${esc(info.name || "")}</div>
+    ${info.note ? `<p class="creds-note">${esc(info.note)}</p>` : ""}
+    <div class="creds-row"><span>الموبايل</span><b dir="ltr">${esc(info.phone || "")}</b></div>
+    <div class="creds-row"><span>الباسورد</span><b dir="ltr" class="creds-pass">${esc(info.password || "")}</b></div>
+    <button class="btn btn--gold btn--block" id="creds-copy" type="button" style="margin-top:12px">نسخ الموبايل والباسورد</button>
+    <p class="creds-warn">الباسورد ده مش هيتشاف تاني — انسخه وابعته للاعب دلوقتي.</p>
+    <button class="btn btn--ghost btn--block" id="creds-close" type="button" style="margin-top:8px">تم</button>
+  </div>`;
+  document.body.appendChild(wrap);
+  const hide = () => wrap.remove();
+  const cp = document.getElementById("creds-copy");
+  cp.onclick = async () => {
+    const text = String(info.phone || "") + "\n" + String(info.password || "");
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch (e) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        ta.remove();
+      } catch (e2) {
+        ok = false;
+      }
+    }
+    cp.textContent = ok ? "تم النسخ ✓" : "تعذّر النسخ — انسخهم بإيدك";
+  };
+  document.getElementById("creds-close").onclick = hide;
+  wrap.onclick = (e) => {
+    if (e.target === wrap) hide();
+  };
 }
 function normalizeRole(raw) {
   const v = String(raw || "").trim().toLowerCase();
@@ -1358,6 +1417,18 @@ function playerDetailView(playerId, user) {
       </div>
       <button class="btn btn--gold btn--block" id="save-group">حفظ المجموعة</button>
     </details>` : ""}
+    ${(user.role === "admin" || user.role === "branch") ? `<div class="card">
+      <div class="card-title" style="font-size:14px">باسورد اللاعب</div>
+      <p class="note" style="margin-top:4px">لو اللاعب نسي الباسورد، اعمل واحد جديد وابعتهوله.</p>
+      <button class="btn btn--ghost btn--block" id="reset-pass" type="button" style="margin-top:8px">تغيير الباسورد</button>
+      <div id="reset-confirm" class="confirm hidden" style="margin-top:10px">
+        <p class="note">هيتعمل باسورد جديد والقديم هيبقى مش شغال. تكمل؟</p>
+        <div class="row2" style="margin-top:8px">
+          <button class="btn btn--ghost" id="reset-cancel" type="button">إلغاء</button>
+          <button class="btn btn--gold" id="reset-yes" type="button">أيوه، باسورد جديد</button>
+        </div>
+      </div>
+    </div>` : ""}
     ${(user.role === "admin" || user.role === "branch") ? `<details class="card">
       <summary style="cursor:pointer;font-size:14px;font-weight:700;color:#E3C88C">تعديل بيانات اللاعب</summary>
       <form id="edit-player" style="margin-top:10px">
@@ -2384,6 +2455,41 @@ var playersScreen = {
               sg.textContent = label;
             }
           };
+          const rp = document.getElementById("reset-pass");
+          const rc = document.getElementById("reset-confirm");
+          if (rp && rc) rp.onclick = () => {
+            rc.classList.remove("hidden");
+            rp.disabled = true;
+          };
+          const rcx = document.getElementById("reset-cancel");
+          if (rcx && rc) rcx.onclick = () => {
+            rc.classList.add("hidden");
+            if (rp) rp.disabled = false;
+          };
+          const ry = document.getElementById("reset-yes");
+          if (ry) ry.onclick = async () => {
+            const p1 = store.player(route.param);
+            if (!p1) return;
+            ry.disabled = true;
+            ry.textContent = "بيتم…";
+            try {
+              const res = await api.resetPlayerPassword(p1.id);
+              if (rc) rc.classList.add("hidden");
+              showCredsModal({
+                title: "باسورد جديد",
+                name: p1.name,
+                phone: res && res.phone || p1.phone || "",
+                password: res && res.password || "",
+                note: res && res.created_account ? "اللاعب كان ملوش حساب دخول — اتعمل دلوقتي." : ""
+              });
+            } catch (err) {
+              toast(err && err.message || "تعذّر تغيير الباسورد", "bad");
+            } finally {
+              ry.disabled = false;
+              ry.textContent = "أيوه، باسورد جديد";
+              if (rp) rp.disabled = false;
+            }
+          };
           const ef = document.getElementById("edit-player");
           if (ef) ef.onsubmit = async (e) => {
             e.preventDefault();
@@ -2537,7 +2643,7 @@ var newPlayerScreen = {
             btn.textContent = "بيتم الحفظ…";
           }
           try {
-            await api.savePlayer({
+            const res = await api.createPlayerAccount({
               full_name: String(d.name || "").trim(),
               guardian_phone: String(d.phone || "").trim(),
               birth_year: Number(d.birthYear),
@@ -2547,8 +2653,14 @@ var newPlayerScreen = {
               note: ""
             });
             await refreshRemote();
-            toast("تمت إضافة اللاعب ✓", "ok");
             go("players");
+            showCredsModal({
+              title: "تمت إضافة اللاعب ✓",
+              name: String(d.name || "").trim(),
+              phone: res && res.phone || String(d.phone || "").trim(),
+              password: res && res.password || "",
+              note: res && res.generated === false ? "باسورد من اختيارك." : "ده باسورد مؤقت، اللاعب يقدر يدخل بيه على طول."
+            });
           } catch (err) {
             toast(err && err.message || "تعذّر حفظ اللاعب", "bad");
             if (btn) {
