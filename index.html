@@ -220,6 +220,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .lg-input::placeholder{color:#9AA8BD}
 .lg-hint{font-size:11.5px;color:#8794A9;margin:5px 2px 0;text-align:right}
 .lg-error{margin-top:10px;background:#FBE6E6;color:#A81A1D;border:1px solid #F3C7C7;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:700;text-align:center}
+.lg-ok{margin-top:10px;background:#E6F6EC;color:#177A45;border:1px solid #BDE5CD;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:700;text-align:center}
+.demo-banner{max-width:520px;margin:10px auto 0;padding:10px 12px;border-radius:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
+  background:rgba(221,35,38,.14);border:1px solid rgba(221,35,38,.5);color:#FFD9D9;font-size:12px;font-weight:800;text-align:center;line-height:1.6}
+.demo-tag{background:#DD2326;color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:900}
+.demo-exit{background:#fff;color:#0E1F42;border:0;border-radius:999px;padding:7px 13px;font-size:11.5px;font-weight:900;cursor:pointer}
 .lg-gold{margin-top:12px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#D9B978,#C39F51);color:#21190A;font-size:16px;font-weight:800;box-shadow:0 6px 16px rgba(195,159,81,.26);cursor:pointer}
 .lg-note{background:rgba(9,18,36,.80);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;text-align:center;font-size:12.5px;color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .lg-outline{min-height:44px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.55);color:#fff;font-weight:800;font-size:14px;cursor:pointer}
@@ -717,6 +722,21 @@ function save() {
     return false;
   }
 }
+/* أي بيانات تجريبية على الجهاز بتتشال أول ما السيرفر يرد.
+   الفروع/المجموعات/اللاعبين/الحضور بيبقوا خلاص اتكتبوا من السيرفر قبل النداء ده. */
+function dropDemoData() {
+  db.users = [];
+  db.ratings = [];
+  db.registrations = [];
+  db.subs = [];
+  db.receipts = [];
+  db.unassigned = [];
+  db.demo = false;
+  db.remoteUsers = [];
+  db.usersLoaded = false;
+  db.regsLoaded = undefined;
+  save();
+}
 function normalizeRole(raw) {
   const v = String(raw || "").trim().toLowerCase();
   if (v === "branch_manager") return "branch";
@@ -936,6 +956,7 @@ async function applyBootstrap(d) {
   db.attendance = rows;
   db.sessions = sessions;
   db.remote = true;
+  if (db.demo === true) dropDemoData();
   deriveGroups();
   return m;
 }
@@ -1378,13 +1399,28 @@ function render() {
     return;
   }
   const view = screen.render(route, user);
-  const ribbon = user.remote ? "" : `<div style="max-width:520px;margin:0 auto;padding:8px 14px 0"><div class="pill pill--gold" style="width:100%;justify-content:center;font-weight:800">وضع تجريبي — بيانات وهمية على هذا الجهاز، مش من الشيت</div></div>`;
+  const demoOn = db.demo === true || !user.remote;
+  const ribbon = demoOn ? `<div class="demo-banner" dir="rtl">
+    <span class="demo-tag">وضع تجريبي</span>
+    <span>البيانات اللي على الشاشة وهمية على الجهاز — مش بيانات الأكاديمية.</span>
+    <button class="demo-exit" id="exit-demo" type="button">خروج من الوضع التجريبي</button>
+  </div>` : "";
   app.innerHTML = header(view, user) + ribbon + `<main style="padding-top:12px">${view.html}${aimFoot()}</main>` + tabbar(role, name);
   const lo = document.getElementById("logout");
   if (lo) lo.onclick = () => {
     store.logout();
     location.hash = "";
     render();
+  };
+  const exDemo = document.getElementById("exit-demo");
+  if (exDemo) exDemo.onclick = () => {
+    try {
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(SESSION);
+    } catch (e) { }
+    setSession(null);
+    location.hash = "";
+    location.reload();
   };
   if (view.mount) view.mount(user);
 }
@@ -1462,12 +1498,12 @@ function bindAuth() {
       await api.ping();
       if (eb) {
         eb.textContent = "الاتصال بالسيرفر شغال — تقدر تدخل دلوقتي";
-        eb.classList.remove("hidden");
+        eb.className = "lg-ok";
       }
     } catch (e) {
       if (eb) {
         eb.textContent = "مفيش اتصال بالسيرفر — اتأكد من الإنترنت";
-        eb.classList.remove("hidden");
+        eb.className = "lg-error";
       }
     } finally {
       rt.disabled = false;
