@@ -3028,12 +3028,6 @@ var requestsScreen = {
         </div>
       </div>
       ${pending.length ? pending.map(card).join("") : `<div class="card"><div class="empty">${db.regsLoading ? "بيتم التحميل…" : "مفيش طلبات جديدة"}</div></div>`}
-      ${db.lastAccepted ? `<div class="card" style="border-color:rgba(95,191,138,.5)">
-        <div class="card-title" style="font-size:14px">تم قبول ${esc(db.lastAccepted.name)}</div>
-        <p class="note" style="margin-top:6px">ابعت البيانات دي للاعب — بيدخل بيها التطبيق:</p>
-        <div class="row" style="margin-top:8px"><div class="row-main"><div class="row-title" dir="ltr">${esc(db.lastAccepted.phone)}</div><div class="row-meta">رقم الموبايل</div></div></div>
-        <div class="row"><div class="row-main"><div class="row-title" dir="ltr">${esc(db.lastAccepted.password)}</div><div class="row-meta">الرقم السري</div></div></div>
-      </div>` : ""}
     </div>`;
     return {
       title: "طلبات التسجيل",
@@ -3052,11 +3046,18 @@ var requestsScreen = {
             b.textContent = "جارٍ القبول…";
             try {
               const res = await api.acceptRegistration({ id });
-              db.lastAccepted = { name: reg ? reg.name : "", phone: res.phone || "", password: res.password || "" };
+              db.lastAccepted = null;
               db.registrations = (db.registrations || []).filter((r) => r.id !== id);
               await refreshRemote();
               toast("تم قبول اللاعب ✓", "ok");
               render();
+              showCredsModal({
+                title: "تم قبول اللاعب ✓",
+                name: reg ? reg.name : "",
+                phone: res && res.phone || (reg && reg.whatsapp) || "",
+                password: res && res.password || "",
+                note: "ده باسورد اللاعب — يقدر يدخل بيه على طول."
+              });
             } catch (err) {
               toast(err && err.message || "تعذّر القبول", "bad");
               b.disabled = false;
