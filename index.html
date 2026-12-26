@@ -1328,7 +1328,8 @@ function branchesView(user) {
     ${user.remote && (user.role === "admin" || user.role === "branch") ? `<div class="quick">
       <button class="btn btn--ghost btn--sm" data-nav="coaches">المدربين</button>
       <button class="btn btn--ghost btn--sm" data-nav="requests">طلبات التسجيل${pendingRegsCount(user) > 0 ? `<span class="reg-badge">${num(pendingRegsCount(user))}</span>` : ""}</button>
-      ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-nav="managers">مديرين الفروع</button><button class="btn btn--ghost btn--sm" data-nav="admins">المديرين</button>` : ""}
+      ${canFixNames(user) ? `<button class="btn btn--ghost btn--sm" data-nav="fixnames">أسماء تحتاج تصحيح${playersNeedingFix(user).length ? `<span class="reg-badge">${num(playersNeedingFix(user).length)}</span>` : ""}</button>` : ""}
+      ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-nav="managers">مديرين الفروع</button><button class="btn btn--ghost btn--sm" data-nav="admins">مدير النظام</button>` : ""}
     </div>` : ""}
     <div class="section-title">الفروع (${num(list.length)})</div>
     ${cards}
@@ -1520,8 +1521,8 @@ function render() {
   const role = TABS[user.role] ? user.role : "coach";
   const allowed = TABS[role].map((t) => t.id);
   const EXTRA = {
-    admin: ["groups", "new-player", "requests", "coaches", "coach", "managers", "manager", "admins", "admin"],
-    branch: ["groups", "requests", "coaches", "coach", "new-player"],
+    admin: ["groups", "new-player", "requests", "coaches", "coach", "managers", "manager", "admins", "admin", "fixnames"],
+    branch: ["groups", "requests", "coaches", "coach", "new-player", "fixnames"],
     coach: [],
     player: []
   };
@@ -3704,6 +3705,140 @@ var adminScreen = {
     };
   }
 };
+/* ===== أسماء تحتاج تصحيح ===== */
+var fixNamesQuery = "";
+function nameWordCount(name) {
+  return String(name || "").trim().split(/[\s\u00A0\u200f\u200e\-_]+/).filter(function (x) { return x.length > 0; }).length;
+}
+function nameNeedsFix(name) {
+  const n = String(name || "").trim();
+  if (!n) return true;
+  if (/[A-Za-z]/.test(n)) return true;
+  if (/[0-9]/.test(n)) return true;
+  return nameWordCount(n) < 4;
+}
+function fixCounter(n) {
+  if (!n) return "مفيش أسماء";
+  if (n === 1) return "باقي اسم واحد";
+  if (n === 2) return "باقي اسمين";
+  if (n <= 10) return "باقي " + num(n) + " أسماء";
+  return "باقي " + num(n) + " اسم";
+}
+function canFixNames(user) {
+  if (!user) return false;
+  if (isBranchAdminSession()) return false;
+  return user.role === "admin" || user.role === "branch";
+}
+function playersNeedingFix(user) {
+  const mine = user && user.role === "branch" ? (user.branchIds || []) : null;
+  return (db.players || []).filter(function (p) {
+    if (String(p.status || "") === "pending") return false;
+    if (mine && mine.indexOf(p.branchId) < 0) return false;
+    return nameNeedsFix(p.name);
+  });
+}
+var fixNamesScreen = {
+  render(route, user) {
+    if (!canFixNames(user)) {
+      return { title: "أسماء تحتاج تصحيح", html: `<div class="wrap"><div class="empty">الشاشة دي لمدير النظام ومدير الفروع بس.</div></div>` };
+    }
+    const bad = playersNeedingFix(user);
+    const branchOf = (p) => {
+      const b = store.branch(p.branchId);
+      return (b && (b.short || b.name)) || "—";
+    };
+    const row = (p) => `<div class="card" data-fixrow="${esc(p.id)}" style="padding:12px">
+      <div class="card-head">
+        <div style="min-width:0">
+          <div class="card-title" style="font-size:15px">${esc(p.name)}</div>
+          <div class="card-sub">${esc(branchOf(p))} · مواليد ${esc(p.birthYear || "")}</div>
+          <div class="row-meta" dir="ltr" style="text-align:right">${esc(p.phone || "")}</div>
+        </div>
+        <span class="pill pill--gold">محتاج تصحيح</span>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label>الاسم الصحيح</label>
+        <input class="input" data-fixname value="${esc(p.name || "")}" />
+      </div>
+      <button class="btn btn--gold btn--block" data-fixsave type="button" style="margin-top:8px">حفظ</button>
+    </div>`;
+    const listHtml = (q) => {
+      const t = String(q || "").trim().toLowerCase();
+      const rows = !t ? bad : bad.filter((p) => String(p.name || "").toLowerCase().indexOf(t) >= 0 || String(p.phone || "").indexOf(t) >= 0);
+      if (!rows.length) return `<div class="empty">${bad.length ? "مفيش نتايج للبحث ده" : "مفيش أسماء محتاجة تصحيح"}</div>`;
+      return rows.map(row).join("");
+    };
+    const html = `<div class="wrap">
+      <button class="btn btn--ghost btn--sm" data-nav="branches" style="margin-bottom:10px">→ الفروع</button>
+      <div class="card">
+        <div class="card-head">
+          <div style="min-width:0">
+            <div class="card-title" style="font-size:15px">أسماء تحتاج تصحيح</div>
+            <div class="card-sub">الاسم لازم يكون رباعي بحروف عربية</div>
+          </div>
+          <span class="pill pill--gold">${fixCounter(bad.length)}</span>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <input class="input" id="fix-q" placeholder="ابحث بالاسم أو الموبايل" value="${esc(fixNamesQuery)}" />
+        </div>
+      </div>
+      <div id="fix-list">${listHtml(fixNamesQuery)}</div>
+    </div>`;
+    return {
+      title: "أسماء تحتاج تصحيح",
+      html,
+      mount() {
+        const listEl = document.getElementById("fix-list");
+        const bind = () => {
+          if (!listEl) return;
+          listEl.querySelectorAll("[data-fixrow]").forEach((card) => {
+            const id = card.getAttribute("data-fixrow");
+            const inp = card.querySelector("[data-fixname]");
+            const btn = card.querySelector("[data-fixsave]");
+            if (!btn) return;
+            btn.onclick = async () => {
+              const p = (db.players || []).filter((x) => String(x.id) === String(id))[0];
+              if (!p) return;
+              const val = String((inp && inp.value) || "").trim().replace(/\s+/g, " ");
+              if (!val) {
+                toast("اكتب الاسم الأول", "bad");
+                return;
+              }
+              btn.disabled = true;
+              btn.textContent = "بيتم…";
+              try {
+                await api.savePlayer({
+                  id: p.id,
+                  full_name: val,
+                  birth_year: p.birthYear,
+                  branch_id: p.branchId,
+                  guardian_phone: p.phone || "",
+                  note: p.note || "",
+                  category: p.category || "",
+                  group_id: p.groupId || ""
+                });
+                await refreshRemote();
+                toast(nameNeedsFix(val) ? "اتحفظ — الاسم لسه محتاج تصحيح" : "تم حفظ الاسم ✓", "ok");
+                render();
+              } catch (err) {
+                toast(err && err.message || "تعذّر حفظ الاسم", "bad");
+                btn.disabled = false;
+                btn.textContent = "حفظ";
+              }
+            };
+          });
+        };
+        const q = document.getElementById("fix-q");
+        if (q) q.oninput = () => {
+          fixNamesQuery = q.value;
+          if (listEl) listEl.innerHTML = listHtml(fixNamesQuery);
+          bind();
+        };
+        bind();
+      }
+    };
+  }
+};
 registerScreens({
   branches: branchesScreen,
   groups: groupScreen,
@@ -3716,6 +3851,7 @@ registerScreens({
   manager: managerScreen,
   admins: adminsScreen,
   admin: adminScreen,
+  fixnames: fixNamesScreen,
   attendance,
   ratings,
   me,
