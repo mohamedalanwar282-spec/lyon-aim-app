@@ -108,6 +108,12 @@ h1,h2,h3{margin:0}
 .btn--gold{background:linear-gradient(180deg,#E0C083,#CDA85C);color:#221A0B;border-color:#E7CE97;box-shadow:0 6px 16px rgba(195,159,81,.22)}
 .btn--danger{background:linear-gradient(180deg,#D97070,#B94A4A);color:#2A0707;border-color:#E09191;box-shadow:0 6px 16px rgba(185,74,74,.22)}
 .card--danger{border-color:rgba(217,112,112,.42)}
+.cfm-back{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,10,20,.74);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.cfm-card{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.cfm-title{font-size:15px;font-weight:900;color:#E3C88C;text-align:center}
+.cfm-text{font-size:12.5px;color:#C7D2E4;text-align:center;margin-top:8px;line-height:1.75}
+.cfm-actions{display:flex;gap:8px;margin-top:14px}
+.cfm-actions .btn{flex:1;margin-top:0;font-size:12.5px;padding-left:6px;padding-right:6px}
 .btn--ghost{background:transparent;border-color:rgba(255,255,255,.16);color:#C7D2E4}
 .btn--block{width:100%}
 .btn--sm{min-height:36px;font-size:12px;padding:0 12px;border-radius:9px}
@@ -525,6 +531,7 @@ var api = {
   register: (payload) => call("register", payload),
   savePlayer: (player) => call("savePlayer", { player }),
   deletePlayer: (id) => call("deletePlayer", { id }),
+  logoutAll: (userId) => call("logoutAll", userId ? { user_id: userId, id: userId } : {}),
   createPlayerAccount: (player, password) => call("createPlayerAccount", password ? { player, password } : { player }),
   resetPlayerPassword: (playerId) => call("resetPlayerPassword", { player_id: playerId }),
   registrations: () => call("registrations", {}, "GET"),
@@ -795,6 +802,88 @@ function waLinkFor(phone, name, password) {
     + "الباسورد: " + String(password || "") + "\n"
     + "تقدر تدخل من هنا: https://mohamedalanwar282-spec.github.io/lyon-aim-app/";
   return "https://wa.me/" + num + "?text=" + encodeURIComponent(txt);
+}
+/* مودال تأكيد عام (مش للباسورد) */
+function showConfirmModal(opts) {
+  const o = opts || {};
+  const old = document.getElementById("cfm-modal");
+  if (old) old.remove();
+  const wrap = document.createElement("div");
+  wrap.id = "cfm-modal";
+  wrap.className = "cfm-back";
+  wrap.innerHTML = `<div class="cfm-card" dir="rtl">
+    <div class="cfm-title">${esc(o.title || "تأكيد")}</div>
+    <p class="cfm-text">${esc(o.text || "")}</p>
+    <div class="cfm-actions">
+      <button class="btn btn--ghost" id="cfm-cancel" type="button">إلغاء</button>
+      <button class="btn ${o.danger ? "btn--danger" : "btn--gold"}" id="cfm-ok" type="button">${esc(o.okLabel || "تأكيد")}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  const close = () => wrap.remove();
+  document.getElementById("cfm-cancel").onclick = close;
+  const ok = document.getElementById("cfm-ok");
+  ok.onclick = async () => {
+    ok.disabled = true;
+    ok.textContent = "بيتم…";
+    try {
+      await o.onOk();
+      close();
+    } catch (err) {
+      ok.disabled = false;
+      ok.textContent = o.okLabel || "تأكيد";
+    }
+  };
+  wrap.onclick = (e) => {
+    if (e.target === wrap) close();
+  };
+}
+function sessionsWord(n) {
+  if (!n) return "مفيش جلسات مفتوحة";
+  if (n === 1) return "اتقفل جلسة واحدة";
+  if (n === 2) return "اتقفلت جلستين";
+  if (n <= 10) return "اتقفل " + num(n) + " جلسات";
+  return "اتقفل " + num(n) + " جلسة";
+}
+/* تسجيل الخروج من كل الأجهزة: لمستخدم معيّن أو للحساب الحالي */
+function confirmLogoutAll(userId, userName, self) {
+  const who = userName ? " بتاعة «" + userName + "»" : "";
+  showConfirmModal({
+    title: "تسجيل الخروج من كل الأجهزة",
+    text: "هيتم تسجيل الخروج من كل الأجهزة" + who + ". متأكد؟",
+    okLabel: "تسجيل الخروج",
+    danger: true,
+    onOk: async () => {
+      try {
+        const res = await api.logoutAll(userId || null);
+        const n = Number(res && res.revoked) || 0;
+        toast(sessionsWord(n), "ok");
+        if (self) {
+          api.logout();
+          setSession(null);
+          location.hash = "";
+          render();
+        }
+      } catch (err) {
+        toast(err && err.message || "تعذّر تسجيل الخروج من الأجهزة", "bad");
+        throw err;
+      }
+    }
+  });
+}
+function bindLogoutButtons() {
+  document.querySelectorAll("[data-logout]").forEach((b) => {
+    b.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      confirmLogoutAll(b.getAttribute("data-logout"), b.getAttribute("data-logout-name") || "", false);
+    };
+  });
+  const self = document.getElementById("logout-all-self");
+  if (self) self.onclick = (e) => {
+    e.preventDefault();
+    confirmLogoutAll("", "", true);
+  };
 }
 function showCredsModal(info) {
   const old = document.getElementById("creds-modal");
@@ -1575,6 +1664,7 @@ function render() {
     location.reload();
   };
   if (view.mount) view.mount(user);
+  try { bindLogoutButtons(); } catch (e) { }
 }
 function bindRegisterDate() {
   const inp = document.getElementById("reg-birth");
@@ -2929,6 +3019,7 @@ var coachesScreen = {
           <span class="pill ${c.active === false ? "pill--bad" : "pill--ok"}">${c.active === false ? "موقوف" : "مفعّل"}</span>
         </div>
         <div class="row-meta" style="margin-top:6px">${esc(store.branchName(c.branch_id))} · ${num(n)} مجموعة</div>
+        ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-logout="${esc(c.id)}" data-logout-name="${esc(c.name)}" type="button" style="margin-top:8px">تسجيل الخروج من كل الأجهزة</button>` : ""}
       </div>`;
     };
     const html = `<div class="wrap">
@@ -3175,6 +3266,7 @@ var managersScreen = {
           <span class="pill ${m.active === false ? "pill--bad" : "pill--ok"}">${m.active === false ? "موقوف" : "مفعّل"}</span>
         </div>
         <div class="row-meta" style="margin-top:6px">${esc(names)}</div>
+        ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-logout="${esc(m.id)}" data-logout-name="${esc(m.name)}" type="button" style="margin-top:8px">تسجيل الخروج من كل الأجهزة</button>` : ""}
       </div>`;
     };
     const html = `<div class="wrap">
@@ -3475,6 +3567,7 @@ var adminsScreen = {
           </div>
           <span class="pill ${userActive(m) ? "pill--ok" : "pill--bad"}">${userActive(m) ? "مفعّل" : "موقوف"}</span>
         </div>
+        ${user.role === "admin" ? `<button class="btn btn--ghost btn--sm" data-logout="${esc(m.id)}" data-logout-name="${esc(m.name)}" type="button" style="margin-top:8px">تسجيل الخروج من كل الأجهزة</button>` : ""}
       </div>`;
     };
     const html = `<div class="wrap">
