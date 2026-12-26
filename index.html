@@ -245,8 +245,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .creds-row b{font-size:16px;font-weight:900;letter-spacing:.05em}
 .creds-pass{color:#E7CE97}
 .creds-warn{font-size:11px;color:#FFB4B4;text-align:center;margin-top:10px;line-height:1.6}
-.lg-ver{text-align:center;font-size:11.5px;color:rgba(255,255,255,.62);margin-top:10px;letter-spacing:.02em}
-.ver-foot{text-align:center;font-size:11px;color:#6E7F98;margin-top:16px}
+.lg-ver{position:absolute;left:18px;bottom:calc(var(--sab) + 14px);font-size:10.5px;color:rgba(255,255,255,.55);letter-spacing:.02em;white-space:nowrap;pointer-events:none}
+.foot-row{position:relative;display:flex;align-items:center;justify-content:center;margin-top:auto;padding-bottom:4px}
+.ver-foot{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:10.5px;color:#5E6E88;letter-spacing:.02em;white-space:nowrap;pointer-events:none}
 .creds-actions{display:flex;gap:8px;margin-top:12px}
 .creds-actions .btn{flex:1;min-width:0;margin-top:0;font-size:12.5px;padding-left:6px;padding-right:6px}
 .btn--wa{background:#25D366;color:#06240F;border-color:#1EBE5A;box-shadow:0 6px 16px rgba(37,211,102,.22)}
@@ -315,14 +316,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_VERSION = "15";
+var APP_BUILD = "16";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
 (function () {
   try {
     if (window.caches && caches.keys) { caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {}); }
     var secure = location.protocol === 'https:' || /^(localhost|127.0.0.1)$/.test(location.hostname);
     if ('serviceWorker' in navigator && secure) {
-      window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js?v=' + APP_VERSION, { updateViaCache: 'none' }).catch(function () {}); });
+      window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js?v=' + APP_BUILD, { updateViaCache: 'none' }).catch(function () {}); });
     }
   } catch (e) {}
 })();
@@ -443,7 +444,7 @@ function buildSeed() {
 }
 
 // src/api.js
-var APP_VERSION = window.APP_VERSION;  /* الرقم في أول الملف */
+var APP_BUILD = window.APP_BUILD;  /* الرقم في أول الملف */
 var API_KEY = "lyonaim.v2.api";
 var SESSION_KEY = "lyonaim.v2.session";
 var DEFAULT_API = "https://script.google.com/macros/s/AKfycbx0im9tGVPl2OuYgnBQDWq-LsRzFSLrJCbyf0b6nuVcJgZInSQbKmgdjk1mbsUqf_JpZg/exec";
@@ -1301,8 +1302,14 @@ function header(screen, user) {
     <button class="iconbtn" id="logout" aria-label="خروج">خروج</button>
   </div></header>`;
 }
+function buildFoot() {
+  return `<div class="ver-foot" dir="rtl">الإصدار ${APP_BUILD}</div>`;
+}
 function aimFoot() {
-  return `<div class="aim-foot" dir="ltr"><span>POWERED BY</span><img src="${window.__AIM__ || ""}" alt="AIM" /></div>`;
+  return `<div class="foot-row">
+    <div class="ver-foot" dir="rtl">الإصدار ${APP_BUILD}</div>
+    <div class="aim-foot" dir="ltr"><span>POWERED BY</span><img src="${window.__AIM__ || ""}" alt="AIM" /></div>
+  </div>`;
 }
 function pendingRegsCount(user) {
   if (!user || (user.role !== "admin" && user.role !== "branch")) return 0;
@@ -1372,7 +1379,6 @@ function loginView() {
         <button class="lg-gold" type="submit">دخول</button>
       </form>
       <div class="lg-note">لو نسيت الرقم السري، كلّم مدير النظام.</div>
-      <div class="lg-ver">الإصدار ${APP_VERSION}</div>
       <button class="lg-outline" id="open-register">سجّل نفسك (لاعب جديد)</button>
       <button class="lg-white hidden" id="login-retry">إعادة المحاولة</button>
       ${/[?&]demo=1/.test(location.search) ? `<button class="lg-demo" id="show-demo">معاينة ببيانات تجريبية</button>
@@ -1385,6 +1391,7 @@ function loginView() {
       </div>` : ""}
     </div>
     <div class="lg-powered" dir="ltr"><span>POWERED BY</span><img src="${window.__AIM__ || ""}" alt="AIM" /></div>
+    <div class="lg-ver">الإصدار ${APP_BUILD}</div>
   </div>`;
 }
 function registerView() {
@@ -2447,7 +2454,6 @@ var me = {
         <div class="row-main"><div class="row-title">${fmtDate(a.date)}</div><div class="row-meta">${dayName(a.date)}</div></div>
         <span class="pill ${a.status === "absent" ? "pill--bad" : "pill--ok"}">${STATUS_LABEL[a.status]}</span>
       </div>`).join("") : `<div class="empty">لسه مفيش حضور مسجّل</div>`}
-      <div class="ver-foot">الإصدار ${APP_VERSION}</div>
     </div>`;
     return { title: "حسابي", html };
   }
