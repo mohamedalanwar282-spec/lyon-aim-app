@@ -235,6 +235,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .creds-row b{font-size:16px;font-weight:900;letter-spacing:.05em}
 .creds-pass{color:#E7CE97}
 .creds-warn{font-size:11px;color:#FFB4B4;text-align:center;margin-top:10px;line-height:1.6}
+.creds-actions{display:flex;gap:8px;margin-top:12px}
+.creds-actions .btn{flex:1;min-width:0;margin-top:0;font-size:12.5px;padding-left:6px;padding-right:6px}
+.btn--wa{background:#25D366;color:#06240F;border-color:#1EBE5A;box-shadow:0 6px 16px rgba(37,211,102,.22)}
 .lg-gold{margin-top:12px;width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#D9B978,#C39F51);color:#21190A;font-size:16px;font-weight:800;box-shadow:0 6px 16px rgba(195,159,81,.26);cursor:pointer}
 .lg-note{background:rgba(9,18,36,.80);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;text-align:center;font-size:12.5px;color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .lg-outline{min-height:44px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.55);color:#fff;font-weight:800;font-size:14px;cursor:pointer}
@@ -764,6 +767,27 @@ function dropDemoData() {
   save();
 }
 /* كارت بيانات الدخول: الباسورد بيظهر مرة واحدة هنا بس، ومش بيتخزن في أي مكان */
+/* رقم واتساب دولي: بيقبل 01005387545 أو +201005387545 أو 0020... أو 1005387545 */
+function waNumber(raw) {
+  let d = String(raw || "").replace(/[^\d]/g, "");
+  if (!d) return "";
+  if (d.indexOf("00") === 0) d = d.slice(2);
+  if (d.charAt(0) === "0") d = "20" + d.replace(/^0+/, "");
+  else if (d.indexOf("20") === 0 && d.length >= 12) { /* دولي بالفعل */ }
+  else if (d.length === 10 && d.charAt(0) === "1") d = "20" + d;
+  if (!/^\d{10,15}$/.test(d)) return "";
+  return d;
+}
+/* رسالة واتساب جاهزة للاعب — الباسورد بيدخل اللينك في اللحظة بس، ومش بيتخزن */
+function waLinkFor(phone, name, password) {
+  const num = waNumber(phone);
+  if (!num) return "";
+  const txt = "أهلاً " + String(name || "").trim() + "، حسابك في تطبيق Lyon Aim Academy جاهز.\n"
+    + "الموبايل: " + String(phone || "").trim() + "\n"
+    + "الباسورد: " + String(password || "") + "\n"
+    + "تقدر تدخل من هنا: https://mohamedalanwar282-spec.github.io/lyon-aim-app/";
+  return "https://wa.me/" + num + "?text=" + encodeURIComponent(txt);
+}
 function showCredsModal(info) {
   const old = document.getElementById("creds-modal");
   if (old) old.remove();
@@ -776,7 +800,10 @@ function showCredsModal(info) {
     ${info.note ? `<p class="creds-note">${esc(info.note)}</p>` : ""}
     <div class="creds-row"><span>الموبايل</span><b dir="ltr">${esc(info.phone || "")}</b></div>
     <div class="creds-row"><span>الباسورد</span><b dir="ltr" class="creds-pass">${esc(info.password || "")}</b></div>
-    <button class="btn btn--gold btn--block" id="creds-copy" type="button" style="margin-top:12px">نسخ الموبايل والباسورد</button>
+    <div class="creds-actions">
+      <button class="btn btn--gold" id="creds-copy" type="button">نسخ البيانات</button>
+      <button class="btn btn--wa" id="creds-wa" type="button">إرسال على واتساب</button>
+    </div>
     <p class="creds-warn">الباسورد ده مش هيتشاف تاني — انسخه وابعته للاعب دلوقتي.</p>
     <button class="btn btn--ghost btn--block" id="creds-close" type="button" style="margin-top:8px">تم</button>
   </div>`;
@@ -805,6 +832,12 @@ function showCredsModal(info) {
     }
     cp.textContent = ok ? "تم النسخ ✓" : "تعذّر النسخ — انسخهم بإيدك";
   };
+  const wa = document.getElementById("creds-wa");
+  const link = waLinkFor(info.phone, info.name, info.password);
+  if (wa) {
+    if (!link) wa.style.display = "none";
+    else wa.onclick = () => { window.open(link, "_blank", "noopener"); };
+  }
   document.getElementById("creds-close").onclick = hide;
   wrap.onclick = (e) => {
     if (e.target === wrap) hide();
