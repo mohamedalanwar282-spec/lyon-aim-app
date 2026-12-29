@@ -651,7 +651,9 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "66";
+var APP_BUILD = "67";
+/* لينك التطبيق — مكان واحد بس، بيتغير هنا لما الدومين يتغير */
+var APP_URL = "https://mohamedalanwar282-spec.github.io/lyon-aim-app/";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
 (function () {
   try {
@@ -1132,6 +1134,13 @@ var I18N = {
     "menu.password": "تغيير كلمة السر",
     "menu.language": "اللغة",
     "menu.logout": "تسجيل الخروج",
+    "share.menu": "شارك التطبيق",
+    "share.title": "LYON AIM ACADEMY",
+    "share.text": "تطبيق LYON AIM ACADEMY — سجّل لاعبك وتابع الحضور والتقييمات",
+    "share.copied": "اتنسخ",
+    "share.copyFailed": "مش عرفت أنسخ. ده اللينك: ",
+    "players.allTeams": "كل الفرق",
+    "players.noTeam": "من غير فريق",
     "logout": "خروج",
     "role.admin": "إدارة الأكاديمية · مدير النظام",
     "role.branch": "مدير فرع",
@@ -1188,6 +1197,13 @@ var I18N = {
     "menu.password": "Change password",
     "menu.language": "Language",
     "menu.logout": "Log out",
+    "share.menu": "Share the app",
+    "share.title": "LYON AIM ACADEMY",
+    "share.text": "The LYON AIM ACADEMY app — register your player and follow attendance and ratings",
+    "share.copied": "Copied",
+    "share.copyFailed": "Could not copy. Here is the link: ",
+    "players.allTeams": "All teams",
+    "players.noTeam": "No team",
     "logout": "Log out",
     "role.admin": "Academy management · System admin",
     "role.branch": "Branch manager",
@@ -1513,7 +1529,7 @@ Object.assign(I18N.ar, {
  "common.willBeRemovedFrom": "» من السجل، وهتترجع البيانات زي ما كانت قبلها. متأكد؟",
  "common.working": "بيتم…",
  "common.writeYourFullName": "اكتب اسمك ثلاثي — الاسم واسم الأب والجد",
- "common.youCanSignIn": "تقدر تدخل من هنا: https://mohamedalanwar282-spec.github.io/lyon-aim-app/",
+ "common.youCanSignIn": "تقدر تدخل من هنا: {url}",
  "common.yourLyonAimAcademy": "، حسابك في تطبيق Lyon Aim Academy جاهز.\\n",
  "common.yourSessionEndedSign": "الجلسة انتهت — سجّل الدخول من جديد",
  "fifa_sil.back": "رجوع",
@@ -2052,7 +2068,7 @@ Object.assign(I18N.en, {
  "common.willBeRemovedFrom": "» will be removed from the log and the data goes back to how it was. Sure?",
  "common.working": "Working…",
  "common.writeYourFullName": "Write your full name — first, father, grandfather",
- "common.youCanSignIn": "You can sign in here: https://mohamedalanwar282-spec.github.io/lyon-aim-app/",
+ "common.youCanSignIn": "You can sign in here: {url}",
  "common.yourLyonAimAcademy": ", your Lyon Aim Academy account is ready.\\n",
  "common.yourSessionEndedSign": "Your session ended — sign in again",
  "fifa_sil.back": "Back",
@@ -2730,6 +2746,50 @@ function toast(msg, kind = "") {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.remove(), 2600);
 }
+/* شير التطبيق: شير الموبايل، ولو مش مدعوم أو فشل بينسخ اللينك */
+function copyText(v) {
+  return new Promise(function (resolve, reject) {
+    const fallback = function () {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = v;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, v.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) resolve(); else reject(new Error("copy"));
+      } catch (e) { reject(e); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      /* بعض المتصفحات بتفضل معلّقة من غير إذن النسخ، فمش بنستنى أكتر من 1.5 ثانية */
+      let done = false;
+      const timer = setTimeout(function () { if (!done) { done = true; fallback(); } }, 1500);
+      navigator.clipboard.writeText(v).then(function () { if (!done) { done = true; clearTimeout(timer); resolve(); } }).catch(function () { if (!done) { done = true; clearTimeout(timer); fallback(); } });
+    } else fallback();
+  });
+}
+async function shareApp() {
+  const url = APP_URL;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: t("share.title"), text: t("share.text"), url: url });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+  try {
+    await copyText(url);
+    toast(t("share.copied"), "ok");
+  } catch (e) {
+    toast(t("share.copyFailed") + url, "bad");
+  }
+}
 var EMPTY = () => ({
   version: 2,
   demo: false,
@@ -2808,7 +2868,7 @@ function waLinkFor(phone, name, password) {
   const txt = t("common.hi") + String(name || "").trim() + t("common.yourLyonAimAcademy")
     + t("common.mobile") + String(phone || "").trim() + "\n"
     + t("common.password") + String(password || "") + "\n"
-    + t("common.youCanSignIn");
+    + t("common.youCanSignIn", { url: APP_URL });
   return "https://wa.me/" + num + "?text=" + encodeURIComponent(txt);
 }
 /* مودال تأكيد عام (مش للباسورد) */
@@ -3537,7 +3597,7 @@ var TABS = {
     { id: "my-ratings", label: "tab.my-ratings", icon: ICONS.star }
   ]
 };
-var ui = { groupId: "", date: "", branchId: "", attBranchId: "", ratingMonth: monthKey(), ratingBranchId: "", ratingGroupId: "" };
+var ui = { groupId: "", date: "", branchId: "", attBranchId: "", teamId: "", ratingMonth: monthKey(), ratingBranchId: "", ratingGroupId: "" };
 var RATING_PICK = "lyonaim.v2.ratingspick";
 function readRatingsPick() {
   try {
@@ -3633,6 +3693,7 @@ function drawer(user, active) {
     <div class="drawer-foot">
       <button class="drawer-item" data-nav="profile" type="button"><span class="ic">${ICONS.me}</span><span>${esc(t("menu.profile"))}</span></button>
       <button class="drawer-item" data-nav="password" type="button"><span class="ic">${ICON_LOCK}</span><span>${esc(t("menu.password"))}</span></button>
+      <button class="drawer-item" id="drawer-share" type="button"><span class="ic">${ICON_SHARE}</span><span>${esc(t("share.menu"))}</span></button>
       <button class="drawer-item" id="drawer-lang" type="button"><span class="ic">${svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.7 2.6 14.3 0 17M12 3.5c-2.6 2.7-2.6 14.3 0 17"/>')}</span><span>${curLang() === "en" ? "العربية" : "English"}</span></button>
       <button class="drawer-item danger" id="drawer-logout" type="button"><span class="ic">${ICON_OUT}</span><span>${esc(t("menu.logout"))}</span></button>
     </div>
@@ -4000,19 +4061,26 @@ function playersView(user) {
   const mine = user.role === "branch" ? user.branchIds || [] : null;
   const selGids = branchId ? branchGroupIds(branchId) : [];
   const myGids = mine ? db.groups.filter((g) => mine.includes(g.branchId)).map((g) => g.id) : [];
+  /* فلتر الفريق: مجموعات الفرع الحقيقية اللي فيها لاعيبة (مش أسماء ثابتة) */
+  const selIds = (Array.isArray(db.selectionGroups) ? db.selectionGroups : []).map((g) => String(g.id));
+  const teamGroups = branchId ? db.groups.filter((g) => String(g.branchId) === String(branchId) && selIds.indexOf(String(g.id)) < 0 && !/سيلكشن|selection/i.test(String(g.name || "")) && db.players.some((p) => String(p.groupId) === String(g.id))).sort((a, b) => String(groupLabel(a)).localeCompare(String(groupLabel(b)), "ar")) : [];
+  if (ui.teamId && ui.teamId !== "__none__" && !teamGroups.some((g) => String(g.id) === String(ui.teamId))) ui.teamId = "";
+  const teamId = ui.teamId || "";
   let list = db.players.filter((p) => {
     let okBranch;
     if (branchId) okBranch = p.branchId === branchId || inBranchGroups(p, selGids);
     else okBranch = !mine || mine.includes(p.branchId) || inBranchGroups(p, myGids);
     return okBranch && (!nq || normAr(p.name).includes(nq));
   });
+  if (teamId === "__none__") list = list.filter((p) => !p.groupId || !teamGroups.some((g) => String(g.id) === String(p.groupId)));
+  else if (teamId) list = list.filter((p) => String(p.groupId) === String(teamId));
   if (user.role === "coach") {
     const myGroups2 = db.groups.filter((g) => (g.coachIds || []).includes(user.id) || g.coachId === user.id).map((g) => g.id);
     list = list.filter((p) => myGroups2.includes(p.groupId));
   }
   const pending = list.filter((p) => p.status === "pending");
   const active = list.filter((p) => p.status !== "pending").sort((a, b) => a.name.localeCompare(b.name, "ar"));
-  const unassigned = (db.unassigned || []).filter((p) => (!branchId || p.branchId === branchId) && (!nq || normAr(p.name).includes(nq)));
+  const unassigned = teamId ? [] : (db.unassigned || []).filter((p) => (!branchId || p.branchId === branchId) && (!nq || normAr(p.name).includes(nq)));
   const row = (p) => `<div class="row row--std" data-player="${p.id}" style="cursor:pointer">
     <span class="avatar" data-av="${esc(p.id)}">${esc(initials(p.name))}</span>
     <div class="row-main">
@@ -4029,6 +4097,11 @@ function playersView(user) {
       </select>
       <input class="input" id="filter-q" placeholder="${t("common.searchByName")}" value="${esc(q)}" />
     </div>
+    ${teamGroups.length ? `<select class="select" id="filter-team" style="margin-bottom:10px">
+      <option value="">${t("players.allTeams")}</option>
+      ${teamGroups.map((g) => `<option value="${esc(g.id)}" ${teamId === String(g.id) ? "selected" : ""}>${esc(groupLabel(g))}</option>`).join("")}
+      <option value="__none__" ${teamId === "__none__" ? "selected" : ""}>${t("players.noTeam")}</option>
+    </select>` : ""}
     ${(user.role === "admin" || user.role === "branch") ? `<button class="btn btn--gold btn--block" id="add-player" style="margin-bottom:10px">${t("ratings.addPlayer")}</button>` : ""}
     ${user.remote && canSeeUsersScreen(user) ? `<button class="btn btn--ghost btn--block" id="open-requests" style="margin-bottom:10px">${t("manager.registrationRequests")}${pendingRegsCount(user) > 0 ? `<span class="reg-badge">${num(pendingRegsCount(user))}</span>` : ""}</button>` : ""}
     ${unassigned.length ? `<div class="card card--flat" style="margin-bottom:10px">
@@ -4214,6 +4287,8 @@ function render() {
   });
   const dLang = document.getElementById("drawer-lang");
   if (dLang) dLang.onclick = () => toggleLang();
+  const dShare = document.getElementById("drawer-share");
+  if (dShare) dShare.onclick = () => { shareApp(); };
   const retryNet = document.getElementById("retry-net");
   if (retryNet) retryNet.onclick = async () => {
     retryNet.disabled = true;
@@ -6068,6 +6143,12 @@ var playersScreen = {
         const fb = document.getElementById("filter-branch");
         if (fb) fb.onchange = () => {
           ui.branchId = fb.value;
+          ui.teamId = "";
+          render();
+        };
+        const ft = document.getElementById("filter-team");
+        if (ft) ft.onchange = () => {
+          ui.teamId = ft.value;
           render();
         };
         const fq = document.getElementById("filter-q");
@@ -7352,6 +7433,7 @@ var ICON_MENU = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" str
 var ICON_LOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>';
 var ICON_GLOBE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.3 3.6 8.5S14.4 18.1 12 20.5C9.6 18.1 8.4 15.2 8.4 12S9.6 5.9 12 3.5z"/></svg>';
 var ICON_OUT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M14 5.5H7.5A2.5 2.5 0 0 0 5 8v8a2.5 2.5 0 0 0 2.5 2.5H14"/><path d="M16.5 8.5L20 12l-3.5 3.5M10 12h10"/></svg>';
+var ICON_SHARE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="17.5" cy="6" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18" r="2.6"/><path d="M8.8 10.7l6.4-3.4M8.8 13.3l6.4 3.4"/></svg>';
 function roleLabelOf(user) {
   var k = user && user.role ? "role." + user.role : "role.coach";
   return t(k);
