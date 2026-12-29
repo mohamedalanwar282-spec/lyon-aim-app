@@ -433,6 +433,19 @@ details.adv[open]>summary::after{content:"▴"}
 .rf-select{width:100%;min-height:0;padding:0;border:0;background:transparent;background-image:none;
   color:var(--ink);font-size:12px;font-weight:800;margin-top:1px;outline:none}
 .rf-select:focus{box-shadow:none}
+/* ---------- قايمة المجموعات: اسم المجموعة وتحته سطر المواليد ---------- */
+.gmenu{position:relative;width:100%}
+.gmenu-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font:inherit;font-size:13px;font-weight:800;text-align:start;cursor:pointer}
+.gmenu-btn .gm-txt{display:flex;flex-direction:column;min-width:0;gap:1px}
+.gmenu-btn .gm-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gmenu-btn .gm-caret{color:var(--gold-300);flex:0 0 auto;font-size:11px}
+.gm-sub{font-size:10.5px;font-weight:700;color:var(--muted-2);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmenu-list{position:absolute;z-index:60;top:calc(100% + 4px);inset-inline:0;max-height:58vh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.5);padding:6px}
+.gmenu-list.hidden{display:none}
+.gm-opt{width:100%;display:flex;flex-direction:column;gap:1px;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:800;text-align:start;cursor:pointer}
+.gm-opt.on{background:rgba(195,159,81,.14);color:var(--gold-300)}
+.gm-opt:active{background:rgba(255,255,255,.06)}
+.gm-sec{padding:8px 10px 4px;font-size:10.5px;font-weight:800;color:var(--muted-2)}
 .fcard{position:relative;border-radius:20px;padding:12px 14px 14px;overflow:hidden;margin-bottom:12px;
   background:linear-gradient(165deg,#16263F 0%,#0E1B31 45%,#080F1D 100%);
   border:1px solid rgba(201,162,39,.42);box-shadow:0 18px 38px rgba(0,0,0,.5)}
@@ -653,7 +666,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "68";
+var APP_BUILD = "69";
 /* لينك التطبيق — مكان واحد بس، بيتغير هنا لما الدومين يتغير */
 var APP_URL = "https://mohamedalanwar282-spec.github.io/lyon-aim-app/";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
@@ -1398,6 +1411,7 @@ Object.assign(I18N.ar, {
  "card.group": "مجموعة",
  "card.team": "فريق",
  "card.teams": "فرق",
+ "group.allYearsSub": "كل المواليد",
  "card.player": "لاعب",
  "coach.couldnTChangeThe": "تعذّر تغيير الباسورد",
  "coach.couldnTDeleteThe": "تعذّر حذف اللاعب",
@@ -1939,6 +1953,7 @@ Object.assign(I18N.en, {
  "card.group": "groups",
  "card.team": "team",
  "card.teams": "teams",
+ "group.allYearsSub": "All birth years",
  "card.player": "players",
  "coach.couldnTChangeThe": "Couldn't change the password",
  "coach.couldnTDeleteThe": "Couldn't delete the player",
@@ -4755,6 +4770,50 @@ function nextTrainingISO(groupId, from) {
   }
   return start;
 }
+/* سطر المواليد الصغير اللي تحت اسم المجموعة — من بيانات المجموعة نفسها */
+function groupYearsSub(g) {
+  if (!g) return "";
+  const ys = (Array.isArray(g.birthYears) ? g.birthYears : []).map(Number).filter((y) => y > 1900).sort((a, b) => a - b);
+  const uniq = [];
+  ys.forEach((y) => { if (uniq.indexOf(y) < 0) uniq.push(y); });
+  if (!uniq.length) return "";
+  const span = uniq[uniq.length - 1] - uniq[0] === uniq.length - 1;
+  if (span && uniq.length >= 12) return t("group.allYearsSub");
+  if (uniq.length === 1) return t("common.born") + uniq[0];
+  if (span) return t("common.born") + "\u2066" + uniq[0] + "–" + uniq[uniq.length - 1] + "\u2069";
+  return t("common.born") + "\u2066" + uniq.join(t("common.comma")) + "\u2069";
+}
+/* قايمة مجموعات مخصّصة: سطرين لكل مجموعة (الاسم + المواليد) */
+function groupMenuHtml(id, current, allItem, byBranch) {
+  const items = [];
+  if (allItem) items.push({ value: allItem.value, label: allItem.label, sub: "" });
+  byBranch.forEach(({ b, list }) => {
+    if (b) items.push({ sec: branchLabel(b) });
+    list.forEach((g) => items.push({ value: g.id, label: groupLabel(g), sub: groupYearsSub(g) }));
+  });
+  const cur = items.filter((it) => it.value === current)[0] || items.filter((it) => it.value)[0] || null;
+  return `<div class="gmenu" id="${esc(id)}">
+    <button class="gmenu-btn" type="button" id="${esc(id)}-btn">
+      <span class="gm-txt"><span class="gm-name">${esc(cur ? cur.label : t("ratings.noGroupsInThis"))}</span>${cur && cur.sub ? `<span class="gm-sub">${esc(cur.sub)}</span>` : ""}</span>
+      <span class="gm-caret">▾</span>
+    </button>
+    <div class="gmenu-list hidden" id="${esc(id)}-list">
+      ${items.map((it) => it.sec ? `<div class="gm-sec">${esc(it.sec)}</div>` : `<button class="gm-opt${it.value === current ? " on" : ""}" type="button" data-v="${esc(it.value)}"><span class="gm-name">${esc(it.label)}</span>${it.sub ? `<span class="gm-sub">${esc(it.sub)}</span>` : ""}</button>`).join("")}
+    </div>
+  </div>`;
+}
+/* فتح/قفل القايمة واختيار مجموعة */
+function bindGroupMenu(id, onPick) {
+  const root = document.getElementById(id);
+  if (!root) return;
+  const btn = document.getElementById(id + "-btn");
+  const list = document.getElementById(id + "-list");
+  if (btn && list) btn.onclick = (e) => { e.stopPropagation(); list.classList.toggle("hidden"); };
+  root.querySelectorAll(".gm-opt").forEach((el) => {
+    el.onclick = () => { list.classList.add("hidden"); onPick(el.dataset.v); };
+  });
+  document.addEventListener("click", (e) => { if (list && !root.contains(e.target)) list.classList.add("hidden"); });
+}
 function groupOnlyPicker(groups, current) {
   return `<select class="select" id="group-select">
     ${groups.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(groupLabel(g))} — ${esc(store.branchName(g.branchId))}</option>`).join("")}
@@ -4779,7 +4838,7 @@ function ratingGroupPicker(groups, branchId, current) {
       </div>
       <div class="field" style="margin:0">
         <label>${t("common.group")}</label>
-        <select class="select" id="group-select" ${byBranch.length ? "" : "disabled"}>${opts}</select>
+        ${groupMenuHtml("group-select", current, null, byBranch)}
       </div>
     </div>
   </div>`;
@@ -4793,18 +4852,18 @@ function bindRatingPickers() {
     saveRatingsPick();
     render();
   };
-  const gsel = document.getElementById("group-select");
-  if (gsel) gsel.onchange = () => {
-    ui.ratingGroupId = gsel.value;
+  bindGroupMenu("group-select", (v) => {
+    ui.ratingGroupId = v;
     saveRatingsPick();
     render();
-  };
+  });
 }
 function attendancePickers(groups, branchId, current) {
   const branches = branchesOf(groups);
   const visible = branchId ? groups.filter((g) => g.branchId === branchId) : groups;
   const byBranch = branches.map((b) => ({ b, list: visible.filter((g) => g.branchId === b.id) })).filter((x) => x.list.length);
   const allOpt = visible.length > 1 && (branchId || branches.length === 1) ? `<option value="__all__" ${current === "__all__" ? "selected" : ""}>${t("rating.allBirthYears")}</option>` : "";
+  const allItem = allOpt ? { value: "__all__", label: t("rating.allBirthYears") } : null;
   const opts = byBranch.length
     ? allOpt + byBranch.map(({ b, list }) => `<optgroup label="${esc(branchLabel(b))}">${list.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(groupLabel(g))}</option>`).join("")}</optgroup>`).join("")
     : `<option value="">${t("ratings.noGroupsInThis")}</option>`;
@@ -4819,7 +4878,7 @@ function attendancePickers(groups, branchId, current) {
       </div>
       <div class="field" style="margin:0">
         <label>${t("common.group")}</label>
-        <select class="select" id="group-select" ${byBranch.length ? "" : "disabled"}>${opts}</select>
+        ${groupMenuHtml("group-select", current, allItem, byBranch)}
       </div>
     </div>
   </div>`;
@@ -4835,13 +4894,12 @@ function bindAttPickers() {
     saveAttPick();
     render();
   };
-  const gsel = document.getElementById("group-select");
-  if (gsel) gsel.onchange = () => {
-    ui.groupId = gsel.value;
+  bindGroupMenu("group-select", (v) => {
+    ui.groupId = v;
     ui.date = "";
     saveAttPick();
     render();
-  };
+  });
 }
 var attendance = {
   render(route, user) {
@@ -5217,7 +5275,7 @@ var ratings = {
       : `<div class="rf locked"><div class="k">${t("common.branch")}</div><div class="v">${esc(store.branchName(branchId) || "—")}</div></div>`;
     const groupField = (user.role === "coach" && groupsInBranch.length <= 1)
       ? `<div class="rf locked"><div class="k">${t("common.group")}</div><div class="v">${esc((store.group(groupId) || {}).name || "—")}</div></div>`
-      : `<div class="rf"><div class="k">${t("common.group")}</div><select class="rf-select" id="rf-group">${groupOpts}</select></div>`;
+      : `<div class="rf"><div class="k">${t("common.group")}</div>${groupMenuHtml("rf-group", groupId, { value: "", label: t("branches.allGroups") }, [{ b: null, list: groupList }])}</div>`;
     const monthField = `<div class="rf rf--month"><div class="k">${t("branches.month")}</div><select class="rf-select" id="rf-month">${monthOpts}</select></div>`;
     const rowOf = (p) => {
       const r = store.ratingFor(p.id, month);
@@ -5252,11 +5310,10 @@ var ratings = {
           ui.ratingGroupId = "";
           render();
         };
-        const gg = document.getElementById("rf-group");
-        if (gg) gg.onchange = () => {
-          ui.ratingGroupId = gg.value;
+        bindGroupMenu("rf-group", (v) => {
+          ui.ratingGroupId = v;
           render();
-        };
+        });
         const mm = document.getElementById("rf-month");
         if (mm) mm.onchange = () => {
           ui.ratingMonth = mm.value;
