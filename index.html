@@ -691,7 +691,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "77";
+var APP_BUILD = "78";
 /* لينك التطبيق — مكان واحد بس، بيتغير هنا لما الدومين يتغير */
 var APP_URL = "https://mohamedalanwar282-spec.github.io/lyon-aim-app/";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
@@ -6286,41 +6286,62 @@ var playersScreen = {
             const isGk = String(d.goalkeeper || "") === "on";
             let newGroup = String(d.groupId || "") || p0.groupId || "";
             if (newBranch !== String(p0.branchId || "") && !String(d.groupId || "")) newGroup = groupForYear(newBranch, newYear);
+            const selNew = String(d.selectionGroupId || "");
+            /* نفس التغيير على الكائن المحلي — بيتطبّق فورًا بعد ما السيرفر يوافق */
+            const applyLocal = () => {
+              const q = store.player(p0.id) || p0;
+              q.name = name;
+              q.phone = String(d.phone || "").trim();
+              q.birthYear = newYear;
+              q.gender = String(d.gender || q.gender || "");
+              /* الفئة اتشالت من الفورم — بنحافظ على القيمة اللي في الداتا زي ما هي */
+              q.note = String(d.note || "");
+              q.branchId = newBranch;
+              q.groupId = newGroup;
+              q.goalkeeper = isGk;
+              q.selectionGroupId = selNew;
+            };
+            const payload = {
+              id: p0.id,
+              full_name: name,
+              birth_year: d.birthYear ? Number(d.birthYear) : p0.birthYear,
+              branch_id: newBranch,
+              guardian_phone: String(d.phone || "").trim(),
+              note: String(d.note || ""),
+              category: p0.category || "",
+              gender: String(d.gender || p0.gender || ""),
+              is_goalkeeper: isGk,
+              group_id: newGroup || ""
+            };
+            /* بعد الكتابة السيرفر بيرجّع قراءة متأخرة أحيانًا (كاش قراءة ٦٠ ثانية) —
+               بنتأكد إن التغيير رجع فعلًا، ولو لسه قديم بنكتبه تاني مرة واحدة */
+            const notApplied = () => {
+              const pv = store.player(p0.id);
+              if (!pv) return false;
+              return String(pv.groupId || "") !== String(newGroup || "") || String(pv.branchId || "") !== String(newBranch || "") || String(pv.birthYear || "") !== String(newYear || "");
+            };
             try {
               if (!user.remote) {
-                p0.name = name;
-                p0.phone = String(d.phone || "").trim();
-                p0.birthYear = newYear;
-                p0.gender = String(d.gender || p0.gender || "");
-                /* الفئة اتشالت من الفورم — بنحافظ على القيمة اللي في الداتا زي ما هي */
-                p0.note = String(d.note || "");
-                p0.branchId = newBranch;
-                p0.groupId = newGroup;
-                p0.goalkeeper = isGk;
-                p0.selectionGroupId = String(d.selectionGroupId || "");
+                applyLocal();
                 save();
                 toast(t("toast.playerSaved"), "ok");
                 render();
                 return;
               }
-              await api.savePlayer({
-                id: p0.id,
-                full_name: name,
-                birth_year: d.birthYear ? Number(d.birthYear) : p0.birthYear,
-                branch_id: newBranch,
-                guardian_phone: String(d.phone || "").trim(),
-                note: String(d.note || ""),
-                category: p0.category || "",
-                gender: String(d.gender || p0.gender || ""),
-                is_goalkeeper: isGk,
-                group_id: newGroup || ""
-              });
+              await api.savePlayer(payload);
               /* فريق السيلكشن بيتحفظ بنداء منفصل عن بيانات اللاعب */
-              const selNew = String(d.selectionGroupId || "");
               if (selNew !== String(p0.selectionGroupId || "")) {
                 await api.setPlayerSelection(p0.id, selNew || null);
               }
+              /* الحفظ رجع تمام → الشاشة بتتحدّث فورًا من غير ما نستنى قراءة السيرفر */
+              applyLocal();
+              render();
               await refreshRemote();
+              if (notApplied()) {
+                await api.savePlayer(payload);
+                await refreshRemote();
+              }
+              if (notApplied()) applyLocal();
               toast(t("toast.playerSaved"), "ok");
               render();
             } catch (err) {
