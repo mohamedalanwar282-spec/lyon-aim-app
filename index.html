@@ -614,7 +614,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "53";
+var APP_BUILD = "54";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
 (function () {
   try {
@@ -3453,7 +3453,7 @@ function branchesView(user) {
   const list = user.role === "branch" ? db.branches.filter((b) => (user.branchIds || []).includes(b.id)) : db.branches;
   const cards = list.map((b) => {
     const groups = db.groups.filter((g) => g.branchId === b.id);
-    const players = db.players.filter((p) => p.branchId === b.id && p.status !== "pending");
+    const players = playersInBranch(b.id);
     return `<div class="card" data-branch="${b.id}" style="cursor:pointer">
       <div class="card-head">
         <div style="min-width:0">
@@ -3512,6 +3512,28 @@ function branchDetailView(branchId, user) {
     </div>` : ""}
   </div>`;
 }
+function branchGroupIds(bid) {
+  return db.groups.filter((g) => g.branchId === bid).map((g) => g.id);
+}
+function inBranchGroups(p, gids) {
+  if (!p || !gids.length) return false;
+  return gids.indexOf(p.groupId) >= 0 || (p.selectionGroupId && gids.indexOf(p.selectionGroupId) >= 0);
+}
+/* لاعبو الفرع: المسجّلين عليه + اللي بيدربوا في مجموعاته (لاعب السيلكشن بيظهر في فرعه وفي فرع السيلكشن) */
+function playersInBranch(bid) {
+  const gids = branchGroupIds(bid);
+  const seen = {};
+  const out = [];
+  (db.players || []).forEach((p) => {
+    if (!p || p.status === "pending") return;
+    if (p.branchId !== bid && !inBranchGroups(p, gids)) return;
+    const key = String(p.id) + "|" + String(p.name || "") + "|" + String(p.birthYear || "");
+    if (seen[key]) return;
+    seen[key] = 1;
+    out.push(p);
+  });
+  return out;
+}
 function playerSub(p) {
   const br = store.branchName(p.branchId) || "";
   const sel = String(p.selectionTeam || "").trim();
@@ -3523,7 +3545,14 @@ function playersView(user) {
   const q = (ui.q || "").trim();
   const nq = normAr(q);
   const mine = user.role === "branch" ? user.branchIds || [] : null;
-  let list = db.players.filter((p) => (!mine || mine.includes(p.branchId)) && (!branchId || p.branchId === branchId) && (!nq || normAr(p.name).includes(nq)));
+  const selGids = branchId ? branchGroupIds(branchId) : [];
+  const myGids = mine ? db.groups.filter((g) => mine.includes(g.branchId)).map((g) => g.id) : [];
+  let list = db.players.filter((p) => {
+    let okBranch;
+    if (branchId) okBranch = p.branchId === branchId || inBranchGroups(p, selGids);
+    else okBranch = !mine || mine.includes(p.branchId) || inBranchGroups(p, myGids);
+    return okBranch && (!nq || normAr(p.name).includes(nq));
+  });
   if (user.role === "coach") {
     const myGroups2 = db.groups.filter((g) => (g.coachIds || []).includes(user.id) || g.coachId === user.id).map((g) => g.id);
     list = list.filter((p) => myGroups2.includes(p.groupId));
