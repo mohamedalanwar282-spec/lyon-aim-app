@@ -651,7 +651,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "65";
+var APP_BUILD = "66";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
 (function () {
   try {
@@ -951,7 +951,9 @@ function mapPlayerData(d) {
     selectionGroupId: p.selection_group_id || "",
     selectionTeam: p.selection_team || "",
     rank: d.group_rank && d.group_rank.rank ? { rank: Number(d.group_rank.rank), total: Number(d.group_rank.total || 0), month: String(d.group_rank.month || "") } : null,
-    coach: d.coach_name || ""
+    coach: d.coach_name || "",
+    lastLogin: p.last_login || p.lastLogin || "",
+    lastLoginSeen: hasOwnField(p, "last_login") || hasOwnField(p, "lastLogin")
   } : null;
   const groups = (d.groups || []).map((g) => ({
     id: g.id,
@@ -1058,7 +1060,9 @@ function mapBootstrap(d) {
     gkGroupId: p.goalkeeper_group_id || "",
     rawGroup: p.group_id || "",
     selectionGroupId: p.selection_group_id || "",
-    selectionTeam: p.selection_team || ""
+    selectionTeam: p.selection_team || "",
+    lastLogin: p.last_login || p.lastLogin || "",
+    lastLoginSeen: hasOwnField(p, "last_login") || hasOwnField(p, "lastLogin")
   }));
   const seenIds = new Set(players.map((p) => String(p.id)));
   (d.roster || []).forEach((r) => {
@@ -1076,7 +1080,9 @@ function mapBootstrap(d) {
       category: "",
       rawGroup: r.group_id || "",
       selectionGroupId: r.selection_group_id || "",
-      selectionTeam: r.selection_team || ""
+      selectionTeam: r.selection_team || "",
+      lastLogin: r.last_login || r.lastLogin || "",
+      lastLoginSeen: hasOwnField(r, "last_login") || hasOwnField(r, "lastLogin")
     });
   });
   const attendance2 = (d.attendance || []).map((r) => ({
@@ -1329,6 +1335,13 @@ Object.assign(I18N.ar, {
  "attendance.goalkeeper": "حارس مرمى",
  "attendance.noSelection": "بدون فريق سيلكشن",
  "attendance.goalkeeperYes": "اللاعب حارس مرمى",
+ "attendance.lastLogin": "آخر دخول",
+ "attendance.neverLoggedIn": "لسه ما دخلش",
+ "attendance.todayAt": "النهاردة {t}",
+ "attendance.yesterdayAt": "امبارح {t}",
+ "attendance.twoDaysAgo": "من يومين",
+ "attendance.daysAgo": "من {n} أيام",
+ "attendance.daysAgoLong": "من {n} يوم",
  "attendance.optional": "اختياري",
  "attendance.permanentlyTheirAttendanceRatings": "» نهائيًا، وحضوره وتقييماته وكل بياناته هتتشال معاه. مفيش رجوع بعد كده.",
  "attendance.playerPassword": "باسورد اللاعب",
@@ -1861,6 +1874,13 @@ Object.assign(I18N.en, {
  "attendance.goalkeeper": "Goalkeeper",
  "attendance.noSelection": "No selection team",
  "attendance.goalkeeperYes": "Player is a goalkeeper",
+ "attendance.lastLogin": "Last login",
+ "attendance.neverLoggedIn": "Never signed in",
+ "attendance.todayAt": "Today {t}",
+ "attendance.yesterdayAt": "Yesterday {t}",
+ "attendance.twoDaysAgo": "2 days ago",
+ "attendance.daysAgo": "{n} days ago",
+ "attendance.daysAgoLong": "{n} days ago",
  "attendance.optional": "Optional",
  "attendance.permanentlyTheirAttendanceRatings": "» permanently; their attendance, ratings and all data go with them. There is no undo.",
  "attendance.playerPassword": "Player password",
@@ -2576,6 +2596,39 @@ var fmtDate = (iso) => {
 };
 var initials = (name) => String(name || "?").trim().split(/\s+/)[0][0] || "?";
 var num = (n) => Number(n || 0).toLocaleString("en-US");
+/* ===== آخر دخول — الحقل (last_login) بيرجع للمدير العام بس ===== */
+var hasOwnField = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+function lastLoginInfo(o) {
+  if (!o) return { has: false, value: "" };
+  const has = o.lastLoginSeen === true || hasOwnField(o, "last_login") || hasOwnField(o, "lastLogin");
+  const raw = o.last_login || o.lastLogin || "";
+  return { has, value: raw ? String(raw) : "" };
+}
+function lastLoginLabel(v) {
+  if (!v) return t("attendance.neverLoggedIn");
+  const d = new Date(String(v).replace(" ", "T"));
+  if (!d || isNaN(d.getTime())) return "";
+  const dayOf = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((dayOf(new Date()) - dayOf(d)) / 86400000);
+  const h = d.getHours();
+  const clock = (h % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0") + " " + t(h >= 12 ? "login.pm" : "login.am");
+  if (days <= 0) return t("attendance.todayAt", { t: clock });
+  if (days === 1) return t("attendance.yesterdayAt", { t: clock });
+  if (days === 2) return t("attendance.twoDaysAgo");
+  if (days < 11) return t("attendance.daysAgo", { n: num(days) });
+  if (days < 30) return t("attendance.daysAgoLong", { n: num(days) });
+  return fmtDate(String(v).slice(0, 10));
+}
+/* سطر آخر دخول — فاضي خالص لو الدور مش مدير عام أو الحقل مش راجع من السيرفر */
+function lastLoginLine(o, user, onlyReal) {
+  if (!user || user.role !== "admin") return "";
+  const info = lastLoginInfo(o);
+  if (!info.has) return "";
+  if (onlyReal && !info.value) return "";
+  const label = lastLoginLabel(info.value);
+  if (!label) return "";
+  return t("attendance.lastLogin") + ": " + label;
+}
 var AR_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 var EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 /* نصوص جاية من الشيت (أيام التدريب، لافتات، سجل الحركة) — بتتحوّل للإنجليزي وقت العرض بس، والعربي زي ما هو */
@@ -3045,14 +3098,18 @@ function isGkGroup(g) {
 function gkGroupFor(branchId) {
   return db.groups.filter((g) => String(g.branchId) === String(branchId) && isGkGroup(g))[0] || null;
 }
-/* مجموعة حراس اللاعب: من الحقل اللي جاي من السيرفر، ولو مش موجود ندوّر على مجموعة الفرع */
+/* مجموعة حراس اللاعب: للحراس بس — أو لو مجموعته نفسها مجموعة الحراس.
+   مجرد وجود goalkeeper_group_id عند لاعب عادي مش دليل إنه حارس. */
 function gkGroupForPlayer(p) {
   if (!p) return null;
+  const own = store.group(p.groupId);
+  if (own && isGkGroup(own)) return own;
+  if (!p.goalkeeper) return null;
   if (p.gkGroupId) {
-    const own = db.groups.filter((g) => String(g.id) === String(p.gkGroupId))[0];
-    if (own) return own;
+    const linked = db.groups.filter((g) => String(g.id) === String(p.gkGroupId) && isGkGroup(g))[0];
+    if (linked) return linked;
   }
-  return p.goalkeeper ? gkGroupFor(p.branchId) : null;
+  return gkGroupFor(p.branchId);
 }
 /* بطاقة المجموعة اللي بتظهر في بيانات اللاعب */
 function playerGroupBox(p) {
@@ -3961,6 +4018,7 @@ function playersView(user) {
     <div class="row-main">
       ${nameTitle(p)}
       <div class="row-meta">${esc(playerSub(p))}</div>
+      ${lastLoginLine(p, user, true) ? `<div class="row-meta"><span class="rm-b">${esc(lastLoginLine(p, user, true))}</span></div>` : ""}
     </div>
   </div>`;
   return `<div class="wrap">
@@ -4018,6 +4076,7 @@ function playerDetailView(playerId, user) {
         <div class="kpi"><b>${rating ? store.avg(rating) : "—"}</b><span>${t("attendance.rating")}</span></div>
       </div>
       <div class="row-meta" style="margin-top:10px">${esc([p.gender ? (p.gender === "female" ? t("common.girl") : t("common.boy")) : "", p.birthYear ? t("attendance.born") + " " + p.birthYear : "", p.phone || ""].filter(Boolean).join(" · "))}</div>
+      ${lastLoginLine(p, user) ? `<div class="row-meta" style="margin-top:6px"><span class="rm-b">${esc(lastLoginLine(p, user))}</span></div>` : ""}
       ${playerGroupBox(p)}
       ${p.selectionTeam ? `<div style="margin-top:10px">${selectionBadge(p)}</div>` : ""}
     </div>
@@ -6267,11 +6326,13 @@ var coachesScreen = {
     const card = (c) => {
       const off = c.active === false;
       const sub = store.branchName(c.branch_id) || "";
+      const ll = lastLoginLine(c, user);
       return `<div class="row row--std" data-coach="${esc(c.id)}" style="cursor:pointer">
         <span class="avatar">${esc(initials(c.name))}</span>
         <div class="row-main">
           <div class="row-title"><span class="dot ${off ? "dot--off" : "dot--on"}"></span>${esc(enPerson(c.name, c.name_en))}</div>
           <div class="row-meta row-meta--flex"><span class="rm-b">${esc(sub)}</span>${c.phone ? `${sub ? `<span class="rm-sep">·</span>` : ""}<span class="rm-p" dir="ltr">${esc(c.phone)}</span>` : ""}</div>
+          ${ll ? `<div class="row-meta"><span class="rm-b">${esc(ll)}</span></div>` : ""}
         </div>
         ${user.role === "admin" ? `<button class="btn btn--ghost row-act" data-logout="${esc(c.id)}" data-logout-name="${esc(enPerson(c.name, c.name_en))}" type="button">${t("auto_upd_gap.signOutOfAll")}</button>` : ""}
       </div>`;
@@ -6331,10 +6392,12 @@ var coachScreen = {
             <input type="checkbox" data-gid="${esc(g.id)}" data-gbranch="${esc(b.id)}" ${owned.has(String(g.id)) ? "checked" : ""} />
             <span>${esc(dataLabel(chipLabel(g.name)))}</span>
           </label>`).join("")}<button type="button" class="chip--all" data-all="${esc(b.id)}">${t("admin.all")}</button></div>`).join("") : `<p class="note">${t("admin.noGroupsYet")}</p>`;
+    const coachLogin = c ? lastLoginLine(c, user) : "";
     const html = `<div class="wrap">
       <button class="btn btn--ghost btn--sm" data-nav="coaches" style="margin-bottom:10px">${t("admins.coaches2")}</button>
       <div class="card">
         <div class="card-title">${id ? t("admin.editCoach") : t("admin.addCoach")}</div>
+        ${coachLogin ? `<div class="row-meta" style="margin-top:6px"><span class="rm-b">${esc(coachLogin)}</span></div>` : ""}
         <form id="coach-form" style="margin-top:10px">
           <div class="field"><label>${t("manager.name")}</label><input class="input" name="name" required value="${esc(c ? c.name : "")}" placeholder="${t("admin.coachName")}" /></div>
           <div class="field"><label>${t("common.mobile2")}</label><input class="input" name="phone" type="tel" inputmode="tel" required value="${esc(c ? c.phone : "")}" placeholder="01xxxxxxxxx" dir="ltr" /></div>
