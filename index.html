@@ -160,6 +160,8 @@ textarea{min-height:84px;resize:vertical;line-height:1.7}
 .seg button.on[data-v="present"]{background:#1E4636;border-color:#3F8A63;color:#D8F3E4}
 .seg button.on[data-v="absent"]{background:#4A2029;border-color:#A3454F;color:#FFD9DB}
 /* صف الحضور: الاسم والزرارين في سطر واحد عشان تشوف أكبر عدد لاعبين على الشاشة */
+.pd-head{display:flex;align-items:center;gap:10px;min-width:0}
+.pd-av{width:44px;height:44px;border-radius:14px;font-size:15px;flex:0 0 auto}
 .att-row{display:flex;align-items:center;gap:10px;padding:7px 12px;margin-bottom:6px}
 .att-who{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
 .att-name{font-size:13px;font-weight:800;line-height:1.3;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -614,7 +616,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "54";
+var APP_BUILD = "55";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
 (function () {
   try {
@@ -3606,9 +3608,12 @@ function playerDetailView(playerId, user) {
     <button class="btn btn--ghost btn--sm" data-nav="players" style="margin-bottom:10px">${t("ratings.allPlayers")}</button>
     <div class="card">
       <div class="card-head">
-        <div>
-          <div class="card-title" style="font-size:18px">${esc(p.name)}</div>
-          <div class="card-sub">${esc((group || {}).name || "")} · ${esc((branch || {}).name || "")}</div>
+        <div class="pd-head">
+          <span class="avatar pd-av" data-av="${esc(p.id)}">${esc(initials(p.name))}</span>
+          <div style="min-width:0">
+            <div class="card-title" style="font-size:18px">${esc(p.name)}</div>
+            <div class="card-sub">${esc((group || {}).name || "")} · ${esc((branch || {}).name || "")}</div>
+          </div>
         </div>
         <span class="pill ${isPending ? "pill--gold" : "pill--ok"}">${isPending ? t("ratings.awaitingApproval") : t("ratings.approved")}</span>
       </div>
