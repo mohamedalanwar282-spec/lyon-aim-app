@@ -66,7 +66,7 @@ h1,h2,h3{margin:0}
 .appbar-name{font-size:16.5px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appbar-sub{font-size:10.5px;color:var(--muted-2);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iconbtn{
-  min-width:56px;min-height:38px;display:flex;align-items:center;justify-content:center;
+  min-width:56px;min-height:44px;display:flex;align-items:center;justify-content:center;
   border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;
   color:#C7D2E4;font-size:12px;font-weight:700;padding:0 12px;cursor:pointer;
 }
@@ -135,7 +135,7 @@ h1,h2,h3{margin:0}
 .cfm-actions .btn{flex:1;margin-top:0;font-size:12.5px;padding-left:6px;padding-right:6px}
 .btn--ghost{background:transparent;border-color:rgba(255,255,255,.16);color:#C7D2E4}
 .btn--block{width:100%}
-.btn--sm{min-height:36px;font-size:12px;padding:0 12px;border-radius:9px}
+.btn--sm{min-height:44px;font-size:12px;padding:0 12px;border-radius:9px}
 .btn:disabled{opacity:.55}
 
 /* ---------- forms ---------- */
@@ -165,7 +165,8 @@ textarea{min-height:84px;resize:vertical;line-height:1.7}
 /* خانة ثابتة للشعار: كل الشعارات على نفس العمود والاسم بيبدأ من نفس الحد */
 .rt-slot{flex:0 0 20px;width:20px;height:20px;display:flex;align-items:center;justify-content:center}
 /* في شاشة اللاعبين عمود الاسم محدود بنفس عرض عمود الاسم في التقييمات، فالشعار بيقعد بعده على نفس الخط */
-.rt-name--cap{max-width:calc(100% - 150px)}
+/* الشعار في آخر سطر الاسم، والاسم بياخد باقي المساحة كاملة */
+.row-title--badge .rt-slot{margin-inline-start:auto}
 .sel-crest{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:block;background:#fff;border:1.5px solid #C9A227;box-shadow:0 0 0 1px rgba(201,162,39,.28);box-sizing:border-box}
 .pd-head{display:flex;align-items:center;gap:10px;min-width:0}
 .pd-av{width:44px;height:44px;border-radius:14px;font-size:15px;flex:0 0 auto}
@@ -414,6 +415,7 @@ details.adv[open]>summary::after{content:"▴"}
 .confirm{background:rgba(195,159,81,.08);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
 .quick .btn{min-height:40px;font-size:12.5px}
+.quick>:nth-child(5){grid-column:1/-1}
 
 
 /* ---------- تقييمات فيفا (preview) ---------- */
@@ -524,7 +526,7 @@ details.adv[open]>summary::after{content:"▴"}
 /* خانة ثابتة للدرجة: الصفوف اللي من غير درجة بتحجز نفس المساحة فالشعار بيفضل على نفس العمود */
 .rrow .rpill{flex:0 0 36px;min-width:0;display:flex;align-items:center;justify-content:center}
 .rrow .row-main{flex:1;min-width:0}
-.rbtn{flex:none;min-height:0;height:30px;padding:0 12px;font-size:11px;border-radius:9px}
+.rbtn{flex:none;min-height:44px;height:44px;padding:0 12px;font-size:11px;border-radius:9px}
 
 #app.has-nav{padding-bottom:calc(var(--nav-h) + var(--sab) + 6px);min-height:100vh;min-height:100dvh}
 body.has-nav{padding-bottom:0}
@@ -548,10 +550,10 @@ body.has-nav{padding-bottom:0}
 .row--std .row-meta--flex .rm-y{flex:0 0 auto}
 .row--std .row-meta--dim{opacity:.65}
 .row--std .row-meta--flex .rm-p{flex:0 0 auto;direction:ltr;unicode-bidi:embed}
-.row--std .row-act{flex:0 0 auto;height:30px;min-height:30px;padding:0 10px;font-size:12px;line-height:1;white-space:nowrap}
-.row-act{flex:0 0 auto;height:30px;min-height:0;padding:0 10px;font-size:11px;border-radius:9px}
+.row--std .row-act{flex:0 0 auto;height:44px;min-height:44px;padding:0 10px;font-size:12px;line-height:1;white-space:nowrap}
+.row-act{flex:0 0 auto;height:44px;min-height:44px;padding:0 10px;font-size:11px;border-radius:9px}
 .rlist .rrow{margin-bottom:0}
-.mn-btn{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px}
+.mn-btn{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:11px}
 .mn-back{position:fixed;inset:0;z-index:80;display:flex;justify-content:flex-start;background:rgba(4,10,20,.62)}
 .mn-card{width:min(86vw,330px);height:100%;overflow:auto;background:#0E1B31;padding:calc(var(--sat) + 14px) 14px calc(var(--sab) + 16px);
   display:flex;flex-direction:column;gap:4px;box-shadow:0 0 40px rgba(0,0,0,.5)}
@@ -591,7 +593,7 @@ body.has-nav{padding-bottom:0}
 .offline-bar span{flex:1 1 auto;min-width:0}
 .offline-bar .btn{flex:0 0 auto;margin:0;min-height:32px;font-size:11.5px}
 /* ---------- language switch ---------- */
-.langbtn{flex:0 0 auto;min-width:42px;min-height:34px;padding:0 9px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#C7D2E4;font-size:11.5px;font-weight:800;cursor:pointer;letter-spacing:.02em}
+.langbtn{flex:0 0 auto;min-width:44px;min-height:44px;padding:0 9px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#C7D2E4;font-size:11.5px;font-weight:800;cursor:pointer;letter-spacing:.02em}
 .lg-lang{position:absolute;top:calc(var(--sat) + 12px);inset-inline-end:14px;z-index:2;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(9,18,36,.55);color:#fff;font-weight:800;font-size:12px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 /* ---------- sidebar drawer ---------- */
 .scrim{position:fixed;inset:0;z-index:60;background:rgba(4,10,22,.62);opacity:0;pointer-events:none;transition:opacity .18s ease}
@@ -635,7 +637,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "62";
+var APP_BUILD = "63";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
 (function () {
   try {
@@ -1120,7 +1122,7 @@ var I18N = {
     "pass.save": "تغيير كلمة السر",
     "pass.ok": "اتغيرت كلمة السر ✓",
     "pass.err.required": "لازم تملا كل الخانات",
-    "pass.err.short": "كلمة السر ٤ حروف أو أرقام على الأقل",
+    "pass.err.short": "كلمة السر 4 حروف أو أرقام على الأقل",
     "pass.err.match": "كلمة السر الجديدة مش متطابقة",
     "pass.dev": "الشاشة دي هتشتغل لما راوت السيرفر ينزل — دلوقتي مفيش أي تغيير بيتحفظ.",
     "lang.title": "اللغة",
@@ -1132,12 +1134,12 @@ var I18N = {
     "profile.photoSaved": "اتغيرت الصورة ✓",
     "profile.photoRemoved": "اتشالت الصورة ✓",
     "pass.logoutOthers": "سجّل الخروج من الأجهزة التانية",
-    "pass.err.long": "كلمة السر أطول من ٣٢ حرف",
+    "pass.err.long": "كلمة السر أطول من 32 حرف",
     "pass.err.same": "كلمة السر الجديدة لازم تختلف عن القديمة",
     "pass.okAll": "اتغيرت كلمة السر وخرجت من الأجهزة التانية ✓",
     "err.generic": "حصل خطأ — جرّب تاني",
-    "err.name": "الاسم لازم يكون بين ٢ و٦٠ حرف",
-    "err.phone": "رقم الموبايل لازم يبدأ بـ010/011/012/015 ويكون ١١ رقم",
+    "err.name": "الاسم لازم يكون بين 2 و60 حرف",
+    "err.phone": "رقم الموبايل لازم يبدأ بـ010/011/012/015 ويكون 11 رقم",
     "err.passwordRequired": "اكتب كلمة السر"
   },
   en: {
@@ -1258,8 +1260,8 @@ Object.assign(I18N.ar, {
  "admin.yesDeactivateAndRemove": "أيوه، إيقاف وإزالة",
  "admins.coach": "مدرب",
  "admins.coachNotFound": "المدرب مش موجود",
- "admins.coaches": "المدربين",
- "admins.coaches2": "→ المدربين",
+ "admins.coaches": "المدربون",
+ "admins.coaches2": "→ المدربون",
  "admins.noCoachesYet": "مفيش مدربين لسه",
  "api.sureTapAgainTo": "متأكد؟ اضغط تاني للتحويل",
  "api.willBecomeAGeneral": "هيتحوّل لمدير عام وهيفقد ربطه بفروعه.",
@@ -1317,7 +1319,7 @@ Object.assign(I18N.ar, {
  "auto_upd_gap.session": " جلسة",
  "auto_upd_gap.sessions": " جلسات",
  "auto_upd_gap.signOut": "تسجيل الخروج",
- "auto_upd_gap.signOutOfAll": "تسجيل الخروج من كل الأجهزة",
+ "auto_upd_gap.signOutOfAll": "خروج من كل الأجهزة",
  "auto_upd_gap.sure": ". متأكد؟",
  "auto_upd_gap.twoSessionsClosed": "اتقفلت جلستين",
  "auto_upd_gap.youWillBeSigned": "هيتم تسجيل الخروج من كل الأجهزة",
@@ -1340,7 +1342,7 @@ Object.assign(I18N.ar, {
  "coach.unlinkFromTheSelection": "فك الارتباط بفريق السيلكشن",
  "coach.willBeRemovedFrom": "» من اللاعب. باقي بياناته زي ما هي.",
  "coach.yesNewPassword": "أيوه، باسورد جديد",
- "common.academyManagementSystemManager": "إدارة الأكاديمية · مدير النظام",
+ "common.academyManagementSystemManager": "إدارة الأكاديمية · مدير عام",
  "common.action": "العملية",
  "common.actionUndone": "اتلغت الحركة ✓",
  "common.actions": "حركة",
@@ -1361,12 +1363,16 @@ Object.assign(I18N.ar, {
  "common.born": "مواليد ",
  "common.branch": "الفرع",
  "common.branchManager": "مدير فرع",
+ "common.branchManagerHeader": "إدارة الأكاديمية · مدير فرع",
+ "common.roleUnknown": "دور غير معروف",
+ "manager.oneRequestAwaiting": "طلب واحد مستني موافقة",
+ "manager.twoRequestsAwaiting": "طلبين مستنيين موافقة",
  "common.branchNotFound": "الفرع مش موجود",
  "common.branches": "الفروع (",
  "common.branches2": "→ الفروع",
  "common.cancel": "إلغاء",
  "common.coachPanel": "لوحة المدرب",
- "common.coaches": "المدربين (",
+ "common.coaches": "المدربون (",
  "common.comma": "،",
  "common.confirm": "تأكيد",
  "common.connectionError": "خطأ في الاتصال",
@@ -1395,7 +1401,7 @@ Object.assign(I18N.ar, {
  "common.jan": "يناير",
  "common.jul": "يوليو",
  "common.jun": "يونيو",
- "common.lastDays": "آخر ٧ أيام",
+ "common.lastDays": "آخر 7 أيام",
  "common.loadMore": "تحميل أكتر",
  "common.managerAdded": "تمت إضافة المدير ✓",
  "common.managerSaved": "تم حفظ المدير ✓",
@@ -1491,7 +1497,7 @@ Object.assign(I18N.ar, {
  "manager.registrationRequests": "طلبات التسجيل",
  "manager.reject": "رفض",
  "manager.rejecting": "جارٍ الرفض…",
- "manager.requestSAwaitingApproval": "طلب مستني موافقة",
+ "manager.requestSAwaitingApproval": "طلبات مستنية موافقة",
  "manager.thisIsADemo": "دي معاينة ببيانات تجريبية — القبول والرفض بيشتغلوا بعد الدخول بحساب الإدارة.",
  "manager.thisIsATemporary": "ده باسورد مؤقت، اللاعب أو اللاعبة يقدر يدخل بيه على طول.",
  "manager.thisIsThePlayer": "ده باسورد اللاعب أو اللاعبة — يقدر يدخل بيه على طول.",
@@ -1510,7 +1516,7 @@ Object.assign(I18N.ar, {
  "nav.activity": "سجل الحركة",
  "nav.admins": "المديرين",
  "nav.allBranches": "كل الفروع",
- "nav.coaches": "المدربين",
+ "nav.coaches": "المدربون",
  "nav.managers": "مديرين الفروع",
  "nav.newPlayer": "لاعب جديد",
  "nav.requests": "طلبات التسجيل",
@@ -1543,7 +1549,7 @@ Object.assign(I18N.ar, {
  "player.tryAgain": "إعادة المحاولة",
  "players.academyCoach": "كابتن الأكاديمية",
  "players.academyMessage": "رسالة الأكاديمية",
- "players.afterTrainingSlowBreaths": "بعد التمرين: ١٠ مرات شهيق بطيء وزفير بطيء لحد ما نفسك يهدى.",
+ "players.afterTrainingSlowBreaths": "بعد التمرين: 10 مرات شهيق بطيء وزفير بطيء لحد ما نفسك يهدى.",
  "players.allRatings": "→ كل التقييمات",
  "players.beforeYouShootLook": "قبل ما تسدد، بص على المرمى مرة واحدة وقرر فين هتحط الكورة.",
  "players.champion": "بطل",
@@ -1553,18 +1559,18 @@ Object.assign(I18N.ar, {
  "players.day": " يوم",
  "players.days": " أيام",
  "players.drinkWaterBeforeTraining": "اشرب مياه قبل التمرين مش بعده بس، قلة المياه بتخليك تتعب أسرع.",
- "players.easyMinuteRunsTwice": "جري خفيف ١٠ دقايق مرتين في الأسبوع، بسرعة تقدر تتكلم وانت بتجري.",
+ "players.easyMinuteRunsTwice": "جري خفيف 10 دقايق مرتين في الأسبوع، بسرعة تقدر تتكلم وانت بتجري.",
  "players.examplePassingImprovedNeeds": "مثال: تحسن في التمرير، محتاج شغل على التسديد",
- "players.firstSessionBringThe": "أول تدريب: هات الكورة، سلّم على كابتنك، وابدا بإحماء ٥ دقايق. مش مهم تبان شاطر من أول يوم، المهم تسمع وتجرّب.",
- "players.fiveShortMSprints": "٥ سباقات قصيرة ١٠ متر، وكل مرة حاول تبدأ أسرع من اللي قبلها.",
- "players.fiveTimesSecondsFast": "٥ مرات: جري سريع ٣٠ ثانية وبعده مشي دقيقة.",
- "players.fromNineStepsShoot": "من مسافة ٩ خطوات سدد في الزاوية البعيدة، وكرر لحد ما تدخل ٥ ورا بعض.",
+ "players.firstSessionBringThe": "أول تدريب: هات الكورة، سلّم على كابتنك، وابدا بإحماء 5 دقايق. مش مهم تبان شاطر من أول يوم، المهم تسمع وتجرّب.",
+ "players.fiveShortMSprints": "5 سباقات قصيرة 10 متر، وكل مرة حاول تبدأ أسرع من اللي قبلها.",
+ "players.fiveTimesSecondsFast": "5 مرات: جري سريع 30 ثانية وبعده مشي دقيقة.",
+ "players.fromNineStepsShoot": "من مسافة 9 خطوات سدد في الزاوية البعيدة، وكرر لحد ما تدخل 5 ورا بعض.",
  "players.hereYouLlFind": "هنا هتلاقي حضورك وتقييمك وبطاقتك، وكل حاجة عن تدريباتك.",
  "players.in": "فاضل ",
- "players.inTrainingSprintThe": "في التمرين: أول ٥ متر بعد ما تاخد الكورة اجري بأقصى سرعة، وبعدها هدّي.",
+ "players.inTrainingSprintThe": "في التمرين: أول 5 متر بعد ما تاخد الكورة اجري بأقصى سرعة، وبعدها هدّي.",
  "players.inTwoDays": "بعد يومين",
  "players.keepTheBallA": "خلي الكورة قريبة من رجلك مسافة خطوة صغيرة، الكورة البعيدة بتضيع.",
- "players.lineUpFiveCones": "حط ٥ أقماع على خط مستقيم وعدّي بينهم بالكورة ١٠ مرات.",
+ "players.lineUpFiveCones": "حط 5 أقماع على خط مستقيم وعدّي بينهم بالكورة 10 مرات.",
  "players.lookAroundOnceBefore": "قبل ما تمرر، بص حواليك مرة، التمريرة اللي بتيجي بعد بصّة بتبقى أدق.",
  "players.lyonAcademyManagement": "إدارة أكاديمية ليون",
  "players.moveTheSliderFor": "اضغط على الرقم اللي يناسب مهارة اللاعب. أي مهارة مش هتلمسها هتفضل من غير تقييم.",
@@ -1575,33 +1581,33 @@ Object.assign(I18N.ar, {
  "players.playerRating": "تقييم لاعب",
  "players.point": "نقطة",
  "players.points": "نقاط",
- "players.putAMarkOn": "حط علامة على الحيطة وسدد عليها ٢٠ مرة من مسافة ٦ خطوات.",
+ "players.putAMarkOn": "حط علامة على الحيطة وسدد عليها 20 مرة من مسافة 6 خطوات.",
  "players.ratingAndThereIs": "، ولسه مفيش تقييم لشهر ",
  "players.saveRating": "حفظ التقييم",
  "players.saving": "بيتم الحفظ…",
- "players.secondsOfRunningOn": "٢٠ ثانية جري في مكانك بأقصى سرعة، ٤٠ ثانية راحة، وكرر ٥ مرات.",
- "players.setTwoMarkersAnd": "حط اتنين واقفين ومرر بينهم من ٨ خطوات، ١٠ مرات على كل رجل.",
- "players.shootTimesWithYour": "جرب تسدد بالرجل التانية ١٠ مرات كل تمرين، ده بيخليك صعب على المدافعين.",
+ "players.secondsOfRunningOn": "20 ثانية جري في مكانك بأقصى سرعة، 40 ثانية راحة، وكرر 5 مرات.",
+ "players.setTwoMarkersAnd": "حط اتنين واقفين ومرر بينهم من 8 خطوات، 10 مرات على كل رجل.",
+ "players.shootTimesWithYour": "جرب تسدد بالرجل التانية 10 مرات كل تمرين، ده بيخليك صعب على المدافعين.",
  "players.shootWithTheLaces": "سدد بالمشط مش بالسن، وخلي رجلك تكمّل لقدام بعد الكورة.",
- "players.sleepHoursAndEat": "نام ٨ ساعات وأكل بروتين (بيض، لبن، فراخ)، العضلة بتكبر وانت نايم.",
- "players.sleepHoursSpeedShows": "نام ٨ ساعات، السرعة بتبان أكتر لما جسمك يكون مرتاح.",
- "players.squatsAndCoreExercises": "١٠ قرفصاء و١٠ تمرين للبطن قبل النوم كل يوم.",
+ "players.sleepHoursAndEat": "نام 8 ساعات وأكل بروتين (بيض، لبن، فراخ)، العضلة بتكبر وانت نايم.",
+ "players.sleepHoursSpeedShows": "نام 8 ساعات، السرعة بتبان أكتر لما جسمك يكون مرتاح.",
+ "players.squatsAndCoreExercises": "10 قرفصاء و10 تمرين للبطن قبل النوم كل يوم.",
  "players.text": "، ",
  "players.theNumbersAreFrom": "الأرقام من تقييم ",
- "players.threeMinutesOfSkipping": "نط الحبل ٣ دقايق قبل التمرين، ورجلك بتتعوّد تتحرك أسرع.",
+ "players.threeMinutesOfSkipping": "نط الحبل 3 دقايق قبل التمرين، ورجلك بتتعوّد تتحرك أسرع.",
  "players.toLyonAcademy": "في أكاديمية ليون",
  "players.today": "النهارده",
  "players.togetherWeMakeChampions": "معًا نصنع الأبطال 🦁",
  "players.tomorrow": "بكرة",
- "players.tryStandingOnOne": "حاول تقف على رجل واحدة ٣٠ ثانية، بيقوّي رجلك وتوازنك.",
+ "players.tryStandingOnOne": "حاول تقف على رجل واحدة 30 ثانية، بيقوّي رجلك وتوازنك.",
  "players.twoPoints": "نقطتين",
- "players.watchFiveMinutesOf": "اتفرج على ٥ دقايق لعب، وبعدها جرّب حركة واحدة منها في تمرينك.",
+ "players.watchFiveMinutesOf": "اتفرج على 5 دقايق لعب، وبعدها جرّب حركة واحدة منها في تمرينك.",
  "players.welcome": "ترحيب",
  "players.welcome2": "أهلاً يا",
  "players.whenYouFeelTired": "لما تحس إنك تعبان، كمّل دقيقتين زيادة، هنا الجسم بيتعلم يتحمل.",
  "players.whenYouLiftSomething": "لما تشيل حاجة تقيلة، خلي ضهرك مستقيم وارفع برجلك مش بضهرك.",
- "players.withADefenderIn": "قدامك لاعب: عدّيه من ناحية ٥ مرات، وبعدها من الناحية التانية.",
- "players.withATeammateSteps": "مع زميل على بعد ١٠ خطوات: ٣٠ تمريرة باليمين و٣٠ بالشمال.",
+ "players.withADefenderIn": "قدامك لاعب: عدّيه من ناحية 5 مرات، وبعدها من الناحية التانية.",
+ "players.withATeammateSteps": "مع زميل على بعد 10 خطوات: 30 تمريرة باليمين و30 بالشمال.",
  "players.workHardInTraining": "شد حيلك في التمرين، واسمع كلام كابتنك، وخليك دايمًا قد التحدي.",
  "players.yourAccountIsReady": "حسابك جاهز، وبقيت جزء من عيلة الأكاديمية.",
  "players.yourDribbling": "مراوغتك",
@@ -1855,7 +1861,7 @@ Object.assign(I18N.en, {
  "coach.unlinkFromTheSelection": "Unlink from the selection team",
  "coach.willBeRemovedFrom": "» will be removed from the player. The rest of the data stays as it is.",
  "coach.yesNewPassword": "Yes, new password",
- "common.academyManagementSystemManager": "Academy management · System manager",
+ "common.academyManagementSystemManager": "Academy management · General manager",
  "common.action": "Action",
  "common.actionUndone": "Action undone ✓",
  "common.actions": "actions",
@@ -1876,6 +1882,10 @@ Object.assign(I18N.en, {
  "common.born": "Born ",
  "common.branch": "Branch",
  "common.branchManager": "Branch manager",
+ "common.branchManagerHeader": "Academy management · Branch manager",
+ "common.roleUnknown": "Unknown role",
+ "manager.oneRequestAwaiting": "1 request awaiting approval",
+ "manager.twoRequestsAwaiting": "2 requests awaiting approval",
  "common.branchNotFound": "Branch not found",
  "common.branches": "Branches (",
  "common.branches2": "← Branches",
@@ -2266,6 +2276,7 @@ Object.assign(I18N.ar, {
   "toast.attendanceSaved": "تم حفظ الحضور ✓",
   "toast.ratingMissing": "لسه محتاج تقييم:",
   "toast.ratingSaved": "تم حفظ التقييم ✓",
+ "toast.branchNotSaved": "اتقبل، بس الفرع ماتغيّرش — السيرفر لسه مش بياخد فرع جديد وقت القبول",
   "toast.groupAdded": "تمت إضافة المجموعة ✓",
   "toast.branchAdded": "تمت إضافة الفرع ✓",
   "toast.groupNameRequired": "اسم المجموعة مطلوب",
@@ -2306,6 +2317,7 @@ Object.assign(I18N.en, {
   "toast.attendanceSaved": "Attendance saved ✓",
   "toast.ratingMissing": "Still needs a rating:",
   "toast.ratingSaved": "Rating saved ✓",
+  "toast.branchNotSaved": "Approved, but the branch did not change — the server does not accept a new branch at approval yet",
   "toast.groupAdded": "Group added ✓",
   "toast.branchAdded": "Branch added ✓",
   "toast.groupNameRequired": "Group name is required",
@@ -2340,7 +2352,7 @@ Object.assign(I18N.ar, {
   "home.branches": "الفروع",
   "unit.player": "لاعب",
   "unit.group": "مجموعة",
-  "nav.coaches": "المدربين",
+  "nav.coaches": "المدربون",
   "nav.requests": "طلبات التسجيل",
   "nav.managers": "مديرين الفروع",
   "nav.admins": "مدير النظام",
@@ -2822,14 +2834,22 @@ function showCredsModal(info) {
     if (e.target === wrap) hide();
   };
 }
+/* الأدوار: بنفهم الإنجليزي والعربي اللي السيرفر ممكن يكتبه في عمود الدور */
+var ROLE_MAP = {
+  "branch_manager": "branch", "branch_admin": "branch",
+  "admin": "admin", "manager": "admin", "area_manager": "admin",
+  "player": "player", "coach": "coach",
+  "مدير": "admin", "مدير عام": "admin", "المدير العام": "admin", "اداري": "admin",
+  "مدير فروع": "branch", "مدير فرع": "branch", "اداري فرع": "branch",
+  "مدرب": "coach", "كابتن": "coach",
+  "لاعب": "player", "لاعبه": "player"
+};
+function roleKey(raw) { return normAr(raw).toLowerCase(); }
 function normalizeRole(raw) {
-  const v = String(raw || "").trim().toLowerCase();
-  if (v === "branch_manager") return "branch";
-  if (v === "branch_admin") return "branch";
-  if (v === "admin" || v === "manager" || v === "area_manager") return "admin";
-  if (v === "player") return "player";
-  return "coach";
+  return ROLE_MAP[roleKey(raw)] || "coach";
 }
+/* دور مش معروف: بنعامله مدرب للصلاحيات، بس الهيدر بيقول إنه مش معروف بدل ما يداريه */
+function roleIsKnown(raw) { return !!ROLE_MAP[roleKey(raw)]; }
 /* فرق السيلكشن = أي مجموعة في فرع بيراميدز */
 var SELECTION_BRANCH = "br-pyramids";
 function isSelectionGroup(g) {
@@ -2854,11 +2874,16 @@ function crestSlot(p) {
   return `<span class="rt-slot">${isSelectionPlayer(p) ? crestImg() : ""}</span>`;
 }
 function nameTitle(p, mode) {
-  const cap = mode === "cap" ? " rt-name--cap" : "";
-  return `<div class="row-title row-title--badge"><span class="rt-name${cap}">${esc(p.name)}</span>${crestSlot(p)}</div>`;
+  return `<div class="row-title row-title--badge"><span class="rt-name">${esc(p.name)}</span>${crestSlot(p)}</div>`;
 }
 function attName(p) {
   return `<div class="att-name att-name--badge"><span class="rt-name">${esc(p.name)}</span>${crestSlot(p)}</div>`;
+}
+function requestsAwaiting(n) {
+  const c = Number(n) || 0;
+  if (c === 1) return t("manager.oneRequestAwaiting");
+  if (c === 2) return t("manager.twoRequestsAwaiting");
+  return num(c) + " " + t("manager.requestSAwaitingApproval");
 }
 function selectionBadge(p) {
   return p && p.selectionTeam ? `<span class="pill pill--sel">${esc(p.selectionTeam)}</span>` : "";
@@ -2906,6 +2931,8 @@ var store = {
         id: u.id || "me",
         name: enPerson(u.name || u.full_name, u.name_en || u.full_name_en) || t("branches.user"),
         role: normalizeRole(u.role),
+        roleRaw: String(u.role || ""),
+        roleKnown: u.role ? roleIsKnown(u.role) : true,
         branchId: u.branch_id || u.branchId || null,
         branchIds: u.branch_ids && u.branch_ids.length ? u.branch_ids : u.branch_id || u.branchId ? [u.branch_id || u.branchId] : [],
         playerId: u.player_id || u.playerId || null,
@@ -3253,7 +3280,7 @@ function drawer(user, active) {
 }
 function header(screen, user) {
   const coachSwitch = coachBranchSwitch(user);
-  const roleLabel = user.role === "admin" ? t("common.academyManagementSystemManager") : user.role === "branch" ? t("common.branchManager") : user.role === "coach" ? t("common.coachPanel") : (playerHeaderSub(user) || t("common.playerAccount"));
+  const roleLabel = !user.roleKnown ? t("common.roleUnknown") + (user.roleRaw ? " · " + user.roleRaw : "") : user.role === "admin" ? t("common.academyManagementSystemManager") : user.role === "branch" ? t("common.branchManagerHeader") : user.role === "coach" ? t("common.coachPanel") : (playerHeaderSub(user) || t("common.playerAccount"));
   return `<header class="appbar"><div class="appbar-in">
     <button class="iconbtn mn-btn" id="menu-btn" type="button" aria-label="${esc(t("menu"))}">${ICON_MENU}</button>
     ${crest()}
@@ -3453,7 +3480,8 @@ function loginView() {
 }
 function registerView() {
   /* زائر جديد لسه مفيش بيانات محمّلة: بنستخدم قائمة الفروع الثابتة */
-  const branchOpts = (db.branches.length ? db.branches : BRANCHES).map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
+  /* بيراميدز مكان تدريب السيلكشن، مش فرع بيتسجل فيه — مش بيظهر في فورم التسجيل */
+  const branchOpts = (db.branches.length ? db.branches : BRANCHES).filter((b) => String(b.id) !== SELECTION_BRANCH).map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
   return `<div class="wrap" style="padding-top:calc(var(--sat) + 14px)">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
       <img class="crest" src="${window.__CREST__ || ""}" alt="Lyon Aim" />
@@ -3610,7 +3638,7 @@ function playersView(user) {
   const row = (p) => `<div class="row row--std" data-player="${p.id}" style="cursor:pointer">
     <span class="avatar" data-av="${esc(p.id)}">${esc(initials(p.name))}</span>
     <div class="row-main">
-      ${nameTitle(p, "cap")}
+      ${nameTitle(p)}
       <div class="row-meta">${esc(playerSub(p))}</div>
     </div>
   </div>`;
@@ -3629,7 +3657,7 @@ function playersView(user) {
       <p class="note" style="margin-top:4px">${t("ratings.theBranchHasNo")}</p>
       ${unassigned.slice(0, 10).map((p) => `<div class="row row--std">
         <span class="avatar" data-av="${esc(p.id)}">${esc(initials(p.name))}</span>
-        <div class="row-main">${nameTitle(p, "cap")}
+        <div class="row-main">${nameTitle(p)}
         <div class="row-meta">${esc(playerSub(p))}</div></div>
       </div>`).join("")}
       ${unassigned.length > 10 ? `<div class="row-meta" style="margin-top:6px">${t("ratings.and")} ${num(unassigned.length - 10)} ${t("ratings.more")}</div>` : ""}
@@ -3646,7 +3674,7 @@ function playerDetailView(playerId, user) {
   const branch = store.branch(p.branchId);
   const att = store.attendanceForPlayer(p.id);
   const present = att.filter((a) => a.status === "present").length;
-  const rate = att.length ? Math.round(present / att.length * 100) : 0;
+  const rate = att.length ? Math.round(present / att.length * 100) : null;
   const rating = store.ratingsFor(p.id)[0] || null;
   const isPending = p.status === "pending";
   return `<div class="wrap">
@@ -3665,7 +3693,7 @@ function playerDetailView(playerId, user) {
       <div class="kpis" style="margin-top:12px">
         <div class="kpi"><b>${num(att.length)}</b><span>${t("attendance.sessions")}</span></div>
         <div class="kpi"><b>${num(present)}</b><span>${t("attendance.attended")}</span></div>
-        <div class="kpi"><b>${rate}%</b><span>${t("attendance.rate")}</span></div>
+        <div class="kpi"><b${rate === null ? ' class="kpi-na"' : ""}>${rate === null ? "—" : rate + "%"}</b><span>${t("attendance.rate")}</span></div>
         <div class="kpi"><b>${rating ? store.avg(rating) : "—"}</b><span>${t("attendance.rating")}</span></div>
       </div>
       <div class="row-meta" style="margin-top:10px">${p.gender ? esc(p.gender === "female" ? t("common.girl") : t("common.boy")) + " · " : ""}${t("attendance.born")} ${esc(p.birthYear)} · ${esc(p.phone)}</div>
@@ -5712,7 +5740,7 @@ var requestsScreen = {
           <button class="btn btn--ghost btn--sm" data-nav="players" style="margin-bottom:10px">${t("manager.players")}</button>
           <div class="card">
             <div class="card-title">${t("manager.registrationRequests")}</div>
-            <div class="card-sub">${num(demo.length)} ${t("manager.requestSAwaitingApproval")}</div>
+            <div class="card-sub">${requestsAwaiting(demo.length)}</div>
           </div>
           ${demo.length ? demo.map(cardD).join("") : `<div class="card"><div class="empty">${t("manager.noNewRequests")}</div></div>`}
           <p class="note">${t("manager.thisIsADemo")}</p>
@@ -5734,6 +5762,9 @@ var requestsScreen = {
     }
     const list = db.registrations || [];
     const pending = list.filter((r) => String(r.status) === "pending");
+    /* تغيير فرع الطلب قبل القبول: مدير الفرع بيشوف فروعه بس */
+    const regBranches = (db.branches.length ? db.branches : BRANCHES).filter((b) => String(b.id) !== SELECTION_BRANCH && (user.role !== "branch" || (user.branchIds || []).includes(b.id)));
+    const regBranchOpts = (sel) => regBranches.map((b) => `<option value="${b.id}" ${String(b.id) === String(sel) ? "selected" : ""}>${esc(b.name)}</option>`).join("");
     const card = (r) => `<div class="card" style="padding:10px 12px;border-radius:16px">
       <div class="row row--std row--std--auto" style="margin-bottom:0;padding:0;border:0;background:none">
         <span class="avatar">${esc(initials(r.name))}</span>
@@ -5744,6 +5775,10 @@ var requestsScreen = {
         </div>
         <span class="pill pill--gold">${t("manager.underReview")}</span>
       </div>
+      <div class="field" style="margin-top:10px">
+        <label>${t("common.branch")}</label>
+        <select class="select" data-regbranch="${esc(r.id)}">${regBranchOpts(r.branch_id)}</select>
+      </div>
       <div class="row2" style="margin-top:10px">
         <button class="btn btn--gold" data-accept="${esc(r.id)}">${t("manager.approve")}</button>
         <button class="btn btn--ghost" data-reject="${esc(r.id)}">${t("manager.reject")}</button>
@@ -5753,7 +5788,7 @@ var requestsScreen = {
       <button class="btn btn--ghost btn--sm" data-nav="players" style="margin-bottom:10px">${t("manager.players")}</button>
       <div class="card">
         <div class="card-head">
-          <div><div class="card-title">${t("manager.registrationRequests")}</div><div class="card-sub">${num(pending.length)} ${t("manager.requestSAwaitingApproval")}</div></div>
+          <div><div class="card-title">${t("manager.registrationRequests")}</div><div class="card-sub">${requestsAwaiting(pending.length)}</div></div>
           <button class="iconbtn" id="refresh-regs">${t("manager.refresh")}</button>
         </div>
       </div>
@@ -5775,11 +5810,15 @@ var requestsScreen = {
             b.disabled = true;
             b.textContent = t("manager.approving");
             try {
-              const res = await api.acceptRegistration({ id });
+              const sel = document.querySelector('[data-regbranch="' + id + '"]');
+              const branchId = sel ? sel.value : "";
+              const res = await api.acceptRegistration(branchId ? { id, branch_id: branchId } : { id });
               db.lastAccepted = null;
               db.registrations = (db.registrations || []).filter((r) => r.id !== id);
               await refreshRemote();
-              toast(t("toast.playerAccepted"), "ok");
+              const savedBranch = res && res.player && (res.player.branch_id || res.player.branchId) || "";
+              const branchMissed = branchId && savedBranch && String(savedBranch) !== String(branchId);
+              toast(branchMissed ? t("toast.branchNotSaved") : t("toast.playerAccepted"), branchMissed ? "bad" : "ok");
               render();
               showCredsModal({
                 title: t("manager.playerApproved"),
@@ -5847,7 +5886,7 @@ var coachesScreen = {
           <div class="row-title"><span class="dot ${off ? "dot--off" : "dot--on"}"></span>${esc(enPerson(c.name, c.name_en))}</div>
           <div class="row-meta row-meta--flex"><span class="rm-b">${esc(sub)}</span>${c.phone ? `${sub ? `<span class="rm-sep">·</span>` : ""}<span class="rm-p" dir="ltr">${esc(c.phone)}</span>` : ""}</div>
         </div>
-        ${user.role === "admin" ? `<button class="btn btn--ghost row-act" data-logout="${esc(c.id)}" data-logout-name="${esc(enPerson(c.name, c.name_en))}" type="button">${t("register.logOut")}</button>` : ""}
+        ${user.role === "admin" ? `<button class="btn btn--ghost row-act" data-logout="${esc(c.id)}" data-logout-name="${esc(enPerson(c.name, c.name_en))}" type="button">${t("auto_upd_gap.signOutOfAll")}</button>` : ""}
       </div>`;
     };
     const html = `<div class="wrap">
