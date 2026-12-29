@@ -691,7 +691,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "76";
+var APP_BUILD = "77";
 /* لينك التطبيق — مكان واحد بس، بيتغير هنا لما الدومين يتغير */
 var APP_URL = "https://mohamedalanwar282-spec.github.io/lyon-aim-app/";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
@@ -3955,8 +3955,8 @@ function loginView() {
       </div>` : ""}
     </div>
     <div class="lg-brand" dir="ltr">
-      <img src="${window.__AIM__ || ""}" alt="AIM" />
       <span>POWERED BY AIM</span>
+      <img src="${window.__AIM__ || ""}" alt="AIM" />
       <b class="drawer-ver">V${APP_BUILD}</b>
     </div>
   </div>`;
@@ -4018,12 +4018,14 @@ function branchesView(user) {
     branchGroups.forEach((g) => { if (isGkGroup(g)) return; const n = String(groupLabel(g) || "").trim(); if (n && teamNames.indexOf(n) < 0) teamNames.push(n); });
     const count = teamsBranch ? teamNames.length : groups.length;
     const countLabel = teamsBranch ? (count === 1 ? t("card.team") : t("card.teams")) : t("card.group");
-    const players = playersInBranch(b.id);
+    /* عدد اللاعيبة في الكارت = اللاعيبة اللي فرعهم الأساسي هو الفرع ده (من غير أعضاء السيلكشن) */
+    const basePlayers = (db.players || []).filter((p) => p && String(p.branchId) === String(b.id) && p.status !== "pending");
+
     return `<div class="card" data-branch="${b.id}" style="cursor:pointer">
       <div class="card-head">
         <div style="min-width:0">
           <div class="card-title">${esc(branchLabel(b))}</div>
-          <div class="card-sub branch-sub">${esc(enData(b.days || ""))} · ${num(players.length)} ${t("card.player")}</div>
+          <div class="card-sub branch-sub">${esc(enData(b.days || ""))} · ${num(basePlayers.length)} ${t("card.player")}</div>
         </div>
         <span class="pill pill--gold">${num(count)} ${countLabel}</span>
       </div>
