@@ -404,6 +404,14 @@ details.adv[open]>summary::after{content:"▴"}
   transition:background .15s,color .15s,border-color .15s}
 .chip input:checked + span{background:linear-gradient(180deg,#E0C083,#CDA85C);border-color:#E7CE97;color:#221A0B;box-shadow:0 4px 12px rgba(195,159,81,.25)}
 .chip input:focus-visible + span{box-shadow:0 0 0 3px rgba(195,159,81,.35)}
+.chips--grp{flex-direction:column;gap:6px}
+.chip--grp{width:100%}
+.chip--grp > .chip-box{display:flex;align-items:center;gap:8px;width:100%;min-width:0;justify-content:flex-start;padding:9px 11px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.chip--grp input:checked + .chip-box{background:rgba(195,159,81,.16);border-color:rgba(195,159,81,.55);color:var(--ink);box-shadow:none}
+.chip--grp .chip-tick{flex:0 0 16px;width:16px;text-align:center;color:var(--gold-300);font-weight:900;visibility:hidden}
+.chip--grp input:checked + .chip-box .chip-tick{visibility:visible}
+.chip--grp .chip-txt{display:flex;flex-direction:column;gap:1px;min-width:0;text-align:start}
+.chip--grp .chip-name{font-weight:800;white-space:nowrap;overflow:visible;line-height:1.25}
 .chip--all{align-self:center;min-width:0;padding:9px 12px;border-radius:999px;border:1px dashed rgba(195,159,81,.5);
   background:rgba(195,159,81,.07);color:var(--gold-300);font:inherit;font-size:12px;font-weight:800;line-height:1;cursor:pointer}
 .splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
@@ -579,6 +587,11 @@ body.has-nav{padding-bottom:0}
 .row--std .row-meta--flex .rm-y{flex:0 0 auto}
 .row--std .row-meta--dim{opacity:.65}
 .row--std .row-meta--flex .rm-p{flex:0 0 auto;direction:ltr;unicode-bidi:embed}
+/* سطر اللاعب في قايمة اللاعبين: الفرع + المجموعة + فريق السيلكشن كامل — مفيش قص ولا «…» */
+.row--player .row-meta{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4}
+.row--player .row-title.row-title--badge .rt-name{white-space:normal;overflow:visible;text-overflow:clip;-webkit-line-clamp:unset}
+.row--player .psub{white-space:nowrap}
+.row--player .psub-sep{white-space:nowrap;opacity:.75}
 .row--std .row-act{flex:0 0 auto;height:44px;min-height:44px;padding:0 10px;font-size:12px;line-height:1;white-space:nowrap}
 .row-act{flex:0 0 auto;height:44px;min-height:44px;padding:0 10px;font-size:11px;border-radius:9px}
 .rlist .rrow{margin-bottom:0}
@@ -678,7 +691,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "74";
+var APP_BUILD = "76";
 /* لينك التطبيق — مكان واحد بس، بيتغير هنا لما الدومين يتغير */
 var APP_URL = "https://mohamedalanwar282-spec.github.io/lyon-aim-app/";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
@@ -1431,6 +1444,7 @@ Object.assign(I18N.ar, {
  "card.team": "فريق",
  "card.teams": "فرق",
  "group.addCoach": "مدرب",
+ "players.teamsSector": "قطاع الفرق",
  "group.allYearsSub": "كل المواليد",
  "card.player": "لاعب",
  "coach.couldnTChangeThe": "تعذّر تغيير الباسورد",
@@ -1974,6 +1988,7 @@ Object.assign(I18N.en, {
  "card.team": "team",
  "card.teams": "teams",
  "group.addCoach": "Coach",
+ "players.teamsSector": "Teams sector",
  "group.allYearsSub": "All birth years",
  "card.player": "players",
  "coach.couldnTChangeThe": "Couldn't change the password",
@@ -4098,10 +4113,20 @@ function playersInBranch(bid) {
   return out;
 }
 function playerSub(p) {
-  const br = store.branchName(p.branchId) || "";
-  const sel = String(p.selectionTeam || "").trim();
-  const yr = p.birthYear ? (t("common.born") + p.birthYear) : "";
-  return [br, sel || yr].filter(Boolean).join(" · ");
+  const g = store.group(p.groupId);
+  const gname = g ? groupLabel(g) : "";
+  const team = String(p.selectionTeam || "").trim();
+  /* فرع الفرق (بيراميدز): «قطاع الفرق · فريق …» — غير كده: الفرع + المجموعة الأساسية */
+  if (String(p.branchId) === SELECTION_BRANCH) {
+    return [t("players.teamsSector"), team || gname || t("players.noTeam")].filter(Boolean).join(" · ");
+  }
+  const parts = [store.branchName(p.branchId) || "", gname || t("players.noTeam")];
+  if (team && team !== gname) parts.push(team);
+  return parts.filter(Boolean).join(" · ");
+}
+/* نفس السطر لكن كل جزء لوحده — يلف بين الأجزاء بس، ومفيش قص جوه الجزء */
+function playerSubHtml(p) {
+  return playerSub(p).split(" · ").map((x) => `<span class="psub">${esc(x)}</span>`).join(` <span class="psub-sep">·</span> `);
 }
 function playersView(user) {
   const branchId = ui.branchId;
@@ -4126,7 +4151,7 @@ function playersView(user) {
   else if (teamId) {
     const tg = teamGroups.filter((g) => String(g.id) === String(teamId))[0];
     /* مجموعة الحراس: الحارس بينتمي ليها من goalkeeper_group_id حتى لو مجموعته الأساسية تانية */
-    if (tg && isGkGroup(tg)) list = list.filter((p) => String(p.groupId) === String(teamId) || String(p.gkGroupId || "") === String(teamId));
+    if (tg && isGkGroup(tg)) list = list.filter((p) => String(p.groupId) === String(teamId) || (p.goalkeeper === true && String(p.gkGroupId || "") === String(teamId)));
     else list = list.filter((p) => String(p.groupId) === String(teamId));
   }
   if (user.role === "coach") {
@@ -4136,11 +4161,11 @@ function playersView(user) {
   const pending = list.filter((p) => p.status === "pending");
   const active = list.filter((p) => p.status !== "pending").sort((a, b) => a.name.localeCompare(b.name, "ar"));
   const unassigned = teamId ? [] : (db.unassigned || []).filter((p) => (!branchId || p.branchId === branchId) && (!nq || normAr(p.name).includes(nq)));
-  const row = (p) => `<div class="row row--std" data-player="${p.id}" style="cursor:pointer">
+  const row = (p) => `<div class="row row--std row--player" data-player="${p.id}" style="cursor:pointer">
     <span class="avatar" data-av="${esc(p.id)}">${esc(initials(p.name))}</span>
     <div class="row-main">
       ${nameTitle(p)}
-      <div class="row-meta">${esc(playerSub(p))}</div>
+      <div class="row-meta">${playerSubHtml(p)}</div>
       ${lastLoginLine(p, user, true) ? `<div class="row-meta"><span class="rm-b">${esc(lastLoginLine(p, user, true))}</span></div>` : ""}
     </div>
   </div>`;
@@ -4158,10 +4183,10 @@ function playersView(user) {
     ${unassigned.length ? `<div class="card card--flat" style="margin-bottom:10px">
       <div class="card-title" style="font-size:13.5px">${t("ratings.withoutAGroup")}${num(unassigned.length)})</div>
       <p class="note" style="margin-top:4px">${t("ratings.theBranchHasNo")}</p>
-      ${unassigned.slice(0, 10).map((p) => `<div class="row row--std">
+      ${unassigned.slice(0, 10).map((p) => `<div class="row row--std row--player">
         <span class="avatar" data-av="${esc(p.id)}">${esc(initials(p.name))}</span>
         <div class="row-main">${nameTitle(p)}
-        <div class="row-meta">${esc(playerSub(p))}</div></div>
+        <div class="row-meta">${playerSubHtml(p)}</div></div>
       </div>`).join("")}
       ${unassigned.length > 10 ? `<div class="row-meta" style="margin-top:6px">${t("ratings.and")} ${num(unassigned.length - 10)} ${t("ratings.more")}</div>` : ""}
     </div>` : ""}
@@ -6666,10 +6691,19 @@ var coachScreen = {
     const groupBoxes = byBranch.length ? byBranch.map(({ b, list }) => `<div class="branch-head">
             <span>${esc(branchLabel(b))}</span>
           </div>
-          <div class="chips">${list.map((g) => `<label class="chip">
+          <div class="chips chips--grp">${list.map((g) => {
+            const gsub = groupYearsSub(g);
+            return `<label class="chip chip--grp">
             <input type="checkbox" data-gid="${esc(g.id)}" data-gbranch="${esc(b.id)}" ${owned.has(String(g.id)) ? "checked" : ""} />
-            <span>${esc(dataLabel(chipLabel(g.name)))}</span>
-          </label>`).join("")}<button type="button" class="chip--all" data-all="${esc(b.id)}">${t("admin.all")}</button></div>`).join("") : `<p class="note">${t("admin.noGroupsYet")}</p>`;
+            <span class="chip-box">
+              <span class="chip-tick">✓</span>
+              <span class="chip-txt">
+                <span class="chip-name" style="font-size:${gmFontSize(groupLabel(g))}px">${esc(groupLabel(g))}</span>
+                ${gsub ? `<span class="gm-sub">${esc(gsub)}</span>` : ""}
+              </span>
+            </span>
+          </label>`;
+          }).join("")}<button type="button" class="chip--all" data-all="${esc(b.id)}">${t("admin.all")}</button></div>`).join("") : `<p class="note">${t("admin.noGroupsYet")}</p>`;
     const coachLogin = c ? lastLoginLine(c, user) : "";
     const html = `<div class="wrap">
       <button class="btn btn--ghost btn--sm" data-nav="coaches" style="margin-bottom:10px">${t("admins.coaches2")}</button>
