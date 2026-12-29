@@ -331,8 +331,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .reg-av-prev{width:52px;height:52px;border-radius:14px;background:var(--panel-3) center/cover no-repeat;border:1px solid var(--line-soft);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted-2);flex:0 0 auto}
 .reg-av-btn{width:auto;margin:0;padding:0 14px;min-height:34px;font-size:12px}
 #edit-player{margin-top:6px}
-#edit-player .field{margin-bottom:7px}
-#edit-player .input,#edit-player .select{height:36px}
+#edit-player .field{margin-bottom:6px}
+#edit-player .input,#edit-player .select{height:38px;min-height:38px;font-size:13px;padding:0 10px;border-radius:10px}
+#edit-player label{font-size:11.5px}
+#edit-player .row2{gap:8px}
 .wrap--home{padding-bottom:8px}
 .wrap--home .card{padding:9px 12px;margin-bottom:7px}
 .wrap--home .section-title{margin:9px 2px 5px}
@@ -637,7 +639,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "63";
+var APP_BUILD = "64";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
 (function () {
   try {
@@ -931,6 +933,7 @@ function mapPlayerData(d) {
     status: p.status || "active",
     note: p.note || "",
     category: p.category || "",
+    goalkeeper: p.is_goalkeeper === true || p.is_goalkeeper === "نعم" || p.is_goalkeeper === "true" || p.is_goalkeeper === 1 || p.goalkeeper === true || p.goalkeeper === "نعم",
     rawGroup: p.group_id || "",
     selectionGroupId: p.selection_group_id || "",
     selectionTeam: p.selection_team || "",
@@ -1032,6 +1035,7 @@ function mapBootstrap(d) {
     status: p.status || "active",
     note: p.note || "",
     category: p.category || "",
+    goalkeeper: p.is_goalkeeper === true || p.is_goalkeeper === "نعم" || p.is_goalkeeper === "true" || p.is_goalkeeper === 1 || p.goalkeeper === true || p.goalkeeper === "نعم",
     rawGroup: p.group_id || "",
     selectionGroupId: p.selection_group_id || "",
     selectionTeam: p.selection_team || ""
@@ -1293,6 +1297,9 @@ Object.assign(I18N.ar, {
  "attendance.noGroup": "بدون مجموعة",
  "attendance.noScreenIsAvailable": "مفيش شاشة متاحة للحساب ده. كلّم الإدارة.",
  "attendance.notes": "ملاحظات",
+ "attendance.goalkeeper": "حارس مرمى",
+ "attendance.noSelection": "بدون فريق سيلكشن",
+ "attendance.goalkeeperYes": "اللاعب حارس مرمى",
  "attendance.optional": "اختياري",
  "attendance.permanentlyTheirAttendanceRatings": "» نهائيًا، وحضوره وتقييماته وكل بياناته هتتشال معاه. مفيش رجوع بعد كده.",
  "attendance.playerPassword": "باسورد اللاعب",
@@ -1812,6 +1819,9 @@ Object.assign(I18N.en, {
  "attendance.noGroup": "No group",
  "attendance.noScreenIsAvailable": "No screen is available for this account. Contact management.",
  "attendance.notes": "Notes",
+ "attendance.goalkeeper": "Goalkeeper",
+ "attendance.noSelection": "No selection team",
+ "attendance.goalkeeperYes": "Player is a goalkeeper",
  "attendance.optional": "Optional",
  "attendance.permanentlyTheirAttendanceRatings": "» permanently; their attendance, ratings and all data go with them. There is no undo.",
  "attendance.playerPassword": "Player password",
@@ -2538,7 +2548,9 @@ var EN_PHRASES = {
   "قطاع الفرق": "Teams sector",
   "الفريق الأول": "First team",
   "التجهيزي": "Preparatory",
-  "مواليد": "Birth years",
+  "مواليد": "Birth",
+  "سيلكشن": "Selection",
+  "فريق السيلكشن": "Selection team",
   "بنات": "Girls",
   "حفظ حضور": "Attendance saved",
   "تقييم لاعب": "Player rating",
@@ -2879,6 +2891,77 @@ function nameTitle(p, mode) {
 function attName(p) {
   return `<div class="att-name att-name--badge"><span class="rt-name">${esc(p.name)}</span>${crestSlot(p)}</div>`;
 }
+/* أسماء الفروع والمجموعات جاية من الشيت — بنعرضها بلغة الواجهة من غير ما نغيّر الداتا */
+var AR_FROM_EN = {
+  "October 2 Club": "نادي أكتوبر ٢",
+  "October 2": "أكتوبر ٢",
+  "Pyramids Park Club": "نادي بيراميدز بارك",
+  "Pyramids Park": "بيراميدز بارك",
+  "Future Pioneers School": "مدرسة فيوتشر بيونيرز",
+  "Modern School": "مدرسة مودرن",
+  "Insight School": "مدرسة انسايت",
+  "Birth years": "مواليد",
+  "Birth year": "مواليد",
+  "Birth": "مواليد",
+  "Born": "مواليد",
+  "Selection team": "فريق السيلكشن",
+  "Selection": "سيلكشن",
+  "Girls": "بنات",
+  "Boys": "ولاد",
+  "Teams sector": "قطاع الفرق",
+  "First team": "الفريق الأول",
+  "Preparatory": "التجهيزي",
+  "Future": "فيوتشر",
+  "Modern": "مودرن",
+  "Insight": "انسايت",
+  "Pyramids": "بيراميدز",
+  "Al Fardous": "الفردوس"
+};
+var AR_FROM_EN_KEYS = Object.keys(AR_FROM_EN).sort(function (a, b) { return b.length - a.length; });
+function arFromEn(v) {
+  var out = String(v == null ? "" : v);
+  if (!out || !/[A-Za-z]/.test(out)) return out;
+  for (var pass = 0; pass < 2; pass++) {
+    AR_FROM_EN_KEYS.forEach(function (k) {
+      var re = new RegExp("(^|[^A-Za-z])" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^A-Za-z]|$)", "g");
+      out = out.replace(re, function (m, a, b) { return a + AR_FROM_EN[k] + b; });
+    });
+  }
+  return out.replace(/[ \t]{2,}/g, " ").trim();
+}
+/* اسم جاي من الشيت: عربي في العربية وإنجليزي في الإنجليزية */
+function dataLabel(v) {
+  var s = String(v == null ? "" : v);
+  if (!s) return s;
+  return curLang() === "en" ? enData(s) : arFromEn(s);
+}
+function groupLabel(g) {
+  return dataLabel(g && g.name ? g.name : "");
+}
+/* اسم الفرع بالعربي في الواجهة العربية وبالإنجليزي في الإنجليزية */
+function branchLabel(b) {
+  if (!b) return "";
+  const nm = String(b.name || "");
+  const shown = dataLabel(nm);
+  if (curLang() === "en") return shown;
+  if (/[\u0600-\u06FF]/.test(shown)) return shown;
+  const local = BRANCHES.filter((x) => String(x.id) === String(b.id))[0];
+  return (local && local.name) || nm;
+}
+/* مجموعة مواليد سنة معينة في فرع (نفس قاعدة السيرفر: فرع + سنة الميلاد) */
+function groupForYear(branchId, year) {
+  const y = String(year || "");
+  if (!y) return "";
+  const gs = db.groups.filter((g) => String(g.branchId) === String(branchId));
+  const named = gs.filter((g) => {
+    const n = normAr(g.name);
+    return n.indexOf("مواليد") >= 0 || n.indexOf("birth") >= 0;
+  });
+  const pool = named.length ? named : gs;
+  const re = new RegExp("(^|\\D)" + y + "(\\D|$)");
+  const hit = pool.filter((g) => re.test(normAr(g.name)))[0];
+  return hit ? hit.id : "";
+}
 function requestsAwaiting(n) {
   const c = Number(n) || 0;
   if (c === 1) return t("manager.oneRequestAwaiting");
@@ -2886,7 +2969,7 @@ function requestsAwaiting(n) {
   return num(c) + " " + t("manager.requestSAwaitingApproval");
 }
 function selectionBadge(p) {
-  return p && p.selectionTeam ? `<span class="pill pill--sel">${esc(p.selectionTeam)}</span>` : "";
+  return p && p.selectionTeam ? `<span class="pill pill--sel">${esc(dataLabel(p.selectionTeam))}</span>` : "";
 }
 /* إداري الفرع بيترجم لـ branch، بس مش المفروض يشوف باسورد اللاعبين */
 function isBranchAdminSession() {
@@ -2993,7 +3076,7 @@ var store = {
     setSession(null);
   },
   branch: (id) => db.branches.find((b) => b.id === id) || null,
-  branchName: (id) => enData((db.branches.find((b) => b.id === id) || {}).short || "—"),
+  branchName: (id) => { const b = db.branches.find((x) => x.id === id); return b ? dataLabel(b.short || b.name) || "—" : "—"; },
   group: (id) => db.groups.find((g) => g.id === id) || null,
   coach: (id) => db.users.find((u) => u.id === id) || (db.remoteUsers || []).find((u) => u.id === id) || null,
   groupsFor(branchId) {
@@ -3250,7 +3333,7 @@ function drawer(user, active) {
   const branchNav = coachBranches.length > 1 ? `<div class="drawer-branches">
     <div class="drawer-sec">${esc(t("common.branch"))}</div>
     <div class="drawer-chips">
-      ${coachBranches.map((b) => `<button class="drawer-chip${coachScope(user) === b.id ? " on" : ""}" data-branch-scope="${esc(b.id)}" type="button">${esc(enData(b.short || b.name))}</button>`).join("")}
+      ${coachBranches.map((b) => `<button class="drawer-chip${coachScope(user) === b.id ? " on" : ""}" data-branch-scope="${esc(b.id)}" type="button">${esc(dataLabel(b.short || b.name))}</button>`).join("")}
       <button class="drawer-chip${coachScope(user) ? "" : " on"}" data-branch-scope="__all__" type="button">${esc(t("nav.allBranches"))}</button>
     </div>
   </div>` : "";
@@ -3481,7 +3564,7 @@ function loginView() {
 function registerView() {
   /* زائر جديد لسه مفيش بيانات محمّلة: بنستخدم قائمة الفروع الثابتة */
   /* بيراميدز مكان تدريب السيلكشن، مش فرع بيتسجل فيه — مش بيظهر في فورم التسجيل */
-  const branchOpts = (db.branches.length ? db.branches : BRANCHES).filter((b) => String(b.id) !== SELECTION_BRANCH).map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("");
+  const branchOpts = (db.branches.length ? db.branches : BRANCHES).filter((b) => String(b.id) !== SELECTION_BRANCH).map((b) => `<option value="${b.id}">${esc(branchLabel(b))}</option>`).join("");
   return `<div class="wrap" style="padding-top:calc(var(--sat) + 14px)">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
       <img class="crest" src="${window.__CREST__ || ""}" alt="Lyon Aim" />
@@ -3532,7 +3615,7 @@ function branchesView(user) {
     return `<div class="card" data-branch="${b.id}" style="cursor:pointer">
       <div class="card-head">
         <div style="min-width:0">
-          <div class="card-title">${esc(b.name)}</div>
+          <div class="card-title">${esc(branchLabel(b))}</div>
           <div class="card-sub branch-sub">${esc(enData(b.days || ""))} · ${num(players.length)} ${t("card.player")}</div>
         </div>
         <span class="pill pill--gold">${num(groups.length)} ${t("card.group")}</span>
@@ -3559,7 +3642,7 @@ function branchDetailView(branchId, user) {
   return `<div class="wrap">
     <button class="btn btn--ghost btn--sm" data-nav="branches" style="margin-bottom:10px">${t("common.allBranches")}</button>
     <div class="card">
-      <div class="card-title">${esc(b.name)}</div>
+      <div class="card-title">${esc(branchLabel(b))}</div>
       <div class="card-sub">${esc(enData(b.days || ""))}</div>
     </div>
     <div class="section-title">${t("common.groups")}${num(groups.length)})</div>
@@ -3568,7 +3651,7 @@ function branchDetailView(branchId, user) {
     const count = db.players.filter((p) => p.groupId === g.id && p.status !== "pending").length;
     return `<div class="row">
         <div class="row-main">
-          <div class="row-title">${esc(g.name)}</div>
+          <div class="row-title">${esc(groupLabel(g))}</div>
           <div class="row-meta">${coach ? esc(coach.name) : t("requests.noCoach")} · ${num(count)} ${t("card.player")}</div>
         </div>
         ${(user.role === "admin" || (user.role === "branch" && (user.branchIds || []).includes(branchId))) ? `<button class="btn btn--ghost btn--sm" data-edit-group="${g.id}">${t("common.edit")}</button>` : ""}
@@ -3646,7 +3729,7 @@ function playersView(user) {
     <div class="row2" style="margin-bottom:10px;grid-template-columns:0.82fr 1.18fr">
       <select class="select" id="filter-branch">
         <option value="">${t("common.allBranches2")}</option>
-        ${(mine ? db.branches.filter((b) => mine.includes(b.id)) : db.branches).map((b) => `<option value="${b.id}" ${ui.branchId === b.id ? "selected" : ""}>${esc(enData(b.short))}</option>`).join("")}
+        ${(mine ? db.branches.filter((b) => mine.includes(b.id)) : db.branches).map((b) => `<option value="${b.id}" ${ui.branchId === b.id ? "selected" : ""}>${esc(dataLabel(b.short || b.name))}</option>`).join("")}
       </select>
       <input class="input" id="filter-q" placeholder="${t("common.searchByName")}" value="${esc(q)}" />
     </div>
@@ -3685,7 +3768,7 @@ function playerDetailView(playerId, user) {
           <span class="avatar pd-av" data-av="${esc(p.id)}">${esc(initials(p.name))}</span>
           <div style="min-width:0">
             <div class="card-title" style="font-size:18px">${esc(p.name)}</div>
-            <div class="card-sub">${esc((group || {}).name || "")} · ${esc((branch || {}).name || "")}</div>
+            <div class="card-sub">${esc(groupLabel(group))} · ${esc(branchLabel(branch))}</div>
           </div>
         </div>
         <span class="pill ${isPending ? "pill--gold" : "pill--ok"}">${isPending ? t("ratings.awaitingApproval") : t("ratings.approved")}</span>
@@ -3707,31 +3790,6 @@ function playerDetailView(playerId, user) {
         <button class="btn btn--ghost" id="reject-player" data-id="${p.id}">${t("manager.reject")}</button>
       </div>
     </div>` : ""}
-    ${(user.role === "admin" || user.role === "branch") ? `<details class="card">
-      <summary style="cursor:pointer;font-size:14px;font-weight:700;color:#E3C88C">${t("attendance.changeGroup")}</summary>
-      <p class="note" style="margin-top:8px">${t("attendance.thePlayerIsPlaced")}</p>
-      <div class="field" style="margin-top:8px">
-        <select class="select" id="player-group">
-          <option value="">${t("attendance.noGroup")}</option>
-          ${db.groups.filter((g) => g.branchId === p.branchId).map((g) => `<option value="${g.id}" ${p.groupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}
-        </select>
-      </div>
-      <button class="btn btn--gold btn--block" id="save-group">${t("attendance.saveGroup")}</button>
-    </details>` : ""}
-    ${(user.role === "admin" || (user.role === "branch" && (user.branchIds || []).includes(p.branchId))) ? `<div class="card">
-      <div class="card-title" style="font-size:14px">${t("attendance.selectionTeam")}</div>
-      <p class="note" style="margin-top:4px">${t("attendance.thePlayerStaysIn")}</p>
-      ${p.selectionTeam ? `<div class="creds-row" style="margin-top:10px"><span>${t("attendance.currentTeam")}</span><b>${esc(p.selectionTeam)}</b></div>` : ""}
-      <div class="field" style="margin-top:10px">
-        <label>${p.selectionTeam ? t("attendance.changeTeam") : t("attendance.chooseASelectionTeam")}</label>
-        <select class="select" id="sel-group">
-          <option value="">— ${t("attendance.chooseATeam")} —</option>
-          ${selectionGroups().map((g) => `<option value="${esc(g.id)}" ${p.selectionGroupId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}
-        </select>
-      </div>
-      <button class="btn btn--gold btn--block" id="sel-save" type="button" style="margin-top:8px">${p.selectionTeam ? t("attendance.saveChange") : t("attendance.addToSelectionTeam")}</button>
-      ${p.selectionGroupId ? `<button class="btn btn--ghost btn--block" id="sel-clear" type="button" style="margin-top:8px">${t("coach.unlink")}</button>` : ""}
-    </div>` : ""}
     ${canManagePlayerPassword(user) ? `<div class="card">
       <div class="card-title" style="font-size:14px">${t("attendance.playerPassword")}</div>
       <p class="note" style="margin-top:4px">${t("attendance.ifThePlayerForgot")}</p>
@@ -3752,13 +3810,16 @@ function playerDetailView(playerId, user) {
           <div class="field"><label>${t("common.mobile2")}</label><input class="input" name="phone" type="tel" inputmode="tel" dir="ltr" value="${esc(p.phone || "")}" /></div>
           <div class="field"><label>${t("manager.birthYear")}</label><input class="input" name="birthYear" type="number" inputmode="numeric" min="1990" max="2035" value="${esc(p.birthYear || "")}" /></div>
         </div>
+        <div class="field"><label>${t("common.gender")}</label><select class="select" name="gender">
+          <option value="male" ${p.gender === "female" ? "" : "selected"}>${t("common.boy")}</option>
+          <option value="female" ${p.gender === "female" ? "selected" : ""}>${t("common.girl")}</option>
+        </select></div>
         <div class="row2">
-          <div class="field"><label>${t("common.gender")}</label><select class="select" name="gender">
-            <option value="male" ${p.gender === "female" ? "" : "selected"}>${t("common.boy")}</option>
-            <option value="female" ${p.gender === "female" ? "selected" : ""}>${t("common.girl")}</option>
-          </select></div>
-          <div class="field"><label>${t("attendance.category")}</label><input class="input" name="category" value="${esc(p.category || "")}" placeholder="${t("attendance.optional")}" /></div>
+          <div class="field"><label>${t("common.branch")}</label><select class="select" name="branchId">${(db.branches.length ? db.branches : BRANCHES).filter((b) => String(b.id) !== SELECTION_BRANCH && (user.role !== "branch" || (user.branchIds || []).includes(b.id))).map((b) => `<option value="${b.id}" ${String(b.id) === String(p.branchId) ? "selected" : ""}>${esc(branchLabel(b))}</option>`).join("")}</select></div>
+          <div class="field"><label>${t("attendance.goalkeeper")}</label><label class="pw-check" style="height:36px;display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" name="goalkeeper" ${p.goalkeeper ? "checked" : ""} /> <span>${t("attendance.goalkeeperYes")}</span></label></div>
         </div>
+        <div class="field"><label>${t("attendance.selectionTeam")}</label><select class="select" name="selectionGroupId"><option value="">${t("attendance.noSelection")}</option>${selectionGroups().map((g) => `<option value="${esc(g.id)}" ${p.selectionGroupId === g.id ? "selected" : ""}>${esc(groupLabel(g))}</option>`).join("")}</select></div>
+        <div class="field"><label>${t("common.group")}</label><select class="select" name="groupId"><option value="">${t("attendance.noGroup")}</option>${db.groups.filter((g) => String(g.branchId) === String(p.branchId)).map((g) => `<option value="${g.id}" ${String(g.id) === String(p.groupId) ? "selected" : ""}>${esc(groupLabel(g))}</option>`).join("")}</select></div>
         <div class="field"><label>${t("attendance.notes")}</label><input class="input" name="note" value="${esc(p.note || "")}" placeholder="${t("attendance.optional")}" /></div>
         <button class="btn btn--gold btn--block" type="submit" id="save-player">${t("attendance.savePlayerData")}</button>
       </form>
@@ -3990,7 +4051,7 @@ function bindAuth() {
     const fillGroups = () => {
       const bid = document.getElementById("reg-branch").value;
       const rg = document.getElementById("reg-group");
-      if (rg) rg.innerHTML = db.groups.filter((g) => g.branchId === bid).map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+      if (rg) rg.innerHTML = db.groups.filter((g) => g.branchId === bid).map((g) => `<option value="${g.id}">${esc(groupLabel(g))}</option>`).join("");
     };
     document.getElementById("reg-branch").addEventListener("change", fillGroups);
     fillGroups();
@@ -4168,7 +4229,7 @@ function fifaCard(p, r, month, readOnly) {
   }).join("");
   const byName = r ? (userName(r.by) || (readOnly ? t("ratings.yourCoach") : t("ratings.coach"))) : "";
   const when = r && r.at ? fmtDate(r.at) : "";
-  const gname = (store.group(p.groupId) || {}).name || "";
+  const gname = groupLabel(store.group(p.groupId));
   const sub = [store.branchName(p.branchId), gname].filter(Boolean).join(" · ");
   const btn = readOnly ? "" : '<button class="btn btn--gold btn--block fc-btn" data-rate="' + esc(p.id) + '">' + (r ? t("ratings.editRating") : t("ratings.rating")) + '</button>';
   return '<div class="fcard">' +
@@ -4224,7 +4285,7 @@ function coachBranchSwitch(user) {
   if (list.length < 2) return "";
   const cur = coachScope(user);
   return `<select class="select branchsw" id="coach-branch-switch" aria-label="${esc(t("common.branch"))}">
-    ${list.map((b) => `<option value="${esc(b.id)}" ${cur === b.id ? "selected" : ""}>${esc(enData(b.short || b.name))}</option>`).join("")}
+    ${list.map((b) => `<option value="${esc(b.id)}" ${cur === b.id ? "selected" : ""}>${esc(dataLabel(b.short || b.name))}</option>`).join("")}
     <option value="__all__" ${cur ? "" : "selected"}>${esc(t("nav.allBranches"))}</option>
   </select>`;
 }
@@ -4307,7 +4368,7 @@ function nextTrainingISO(groupId, from) {
 }
 function groupOnlyPicker(groups, current) {
   return `<select class="select" id="group-select">
-    ${groups.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(g.name)} — ${esc(store.branchName(g.branchId))}</option>`).join("")}
+    ${groups.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(groupLabel(g))} — ${esc(store.branchName(g.branchId))}</option>`).join("")}
   </select>`;
 }
 /* اختيار المجموعة في التقييمات: فلتر فرع + قايمة متجمعة بالفرع */
@@ -4316,7 +4377,7 @@ function ratingGroupPicker(groups, branchId, current) {
   const visible = branchId ? groups.filter((g) => g.branchId === branchId) : groups;
   const byBranch = branches.map((b) => ({ b, list: visible.filter((g) => g.branchId === b.id) })).filter((x) => x.list.length);
   const opts = byBranch.length
-    ? byBranch.map(({ b, list }) => `<optgroup label="${esc(b.name)}">${list.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</optgroup>`).join("")
+    ? byBranch.map(({ b, list }) => `<optgroup label="${esc(branchLabel(b))}">${list.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(groupLabel(g))}</option>`).join("")}</optgroup>`).join("")
     : `<option value="">${t("ratings.noGroupsInThis")}</option>`;
   return `<div class="card" style="margin-bottom:10px">
     <div class="row2">
@@ -4324,7 +4385,7 @@ function ratingGroupPicker(groups, branchId, current) {
         <label>${t("common.branch")}</label>
         <select class="select" id="rating-branch">
           <option value="" ${branchId ? "" : "selected"}>${t("common.allBranches2")}</option>
-          ${branches.map((b) => `<option value="${b.id}" ${branchId === b.id ? "selected" : ""}>${esc(enData(b.short || b.name))}</option>`).join("")}
+          ${branches.map((b) => `<option value="${b.id}" ${branchId === b.id ? "selected" : ""}>${esc(dataLabel(b.short || b.name))}</option>`).join("")}
         </select>
       </div>
       <div class="field" style="margin:0">
@@ -4356,7 +4417,7 @@ function attendancePickers(groups, branchId, current) {
   const byBranch = branches.map((b) => ({ b, list: visible.filter((g) => g.branchId === b.id) })).filter((x) => x.list.length);
   const allOpt = visible.length > 1 && (branchId || branches.length === 1) ? `<option value="__all__" ${current === "__all__" ? "selected" : ""}>${t("rating.allBirthYears")}</option>` : "";
   const opts = byBranch.length
-    ? allOpt + byBranch.map(({ b, list }) => `<optgroup label="${esc(b.name)}">${list.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}</optgroup>`).join("")
+    ? allOpt + byBranch.map(({ b, list }) => `<optgroup label="${esc(branchLabel(b))}">${list.map((g) => `<option value="${g.id}" ${current === g.id ? "selected" : ""}>${esc(groupLabel(g))}</option>`).join("")}</optgroup>`).join("")
     : `<option value="">${t("ratings.noGroupsInThis")}</option>`;
   return `<div class="card" style="margin-bottom:10px">
     <div class="row2">
@@ -4364,7 +4425,7 @@ function attendancePickers(groups, branchId, current) {
         <label>${t("common.branch")}</label>
         <select class="select" id="branch-select">
           <option value="" ${branchId ? "" : "selected"}>${t("common.allBranches2")}</option>
-          ${branches.map((b) => `<option value="${b.id}" ${branchId === b.id ? "selected" : ""}>${esc(enData(b.short || b.name))}</option>`).join("")}
+          ${branches.map((b) => `<option value="${b.id}" ${branchId === b.id ? "selected" : ""}>${esc(dataLabel(b.short || b.name))}</option>`).join("")}
         </select>
       </div>
       <div class="field" style="margin:0">
@@ -4455,7 +4516,7 @@ var attendance = {
         if (seenP[k]) return;
         seenP[k] = 1;
         groupOf[k] = gg.id;
-        groupNameOf[k] = gg.name;
+        groupNameOf[k] = groupLabel(gg);
         roster.push(p);
       });
     });
@@ -4476,7 +4537,7 @@ var attendance = {
     });
     const counts = ORDER.reduce((a, k) => ({ ...a, [k]: Object.values(draft).filter((v) => v === k).length }), {});
     const markedCount = Object.values(draft).filter(Boolean).length;
-    const recent = (allMode ? visibleGroups.reduce((acc, gg) => acc.concat(store.sessionsFor(gg.id).map((s) => ({ s, gid: gg.id, gname: gg.name }))), []) : store.sessionsFor(g.id).map((s) => ({ s, gid: g.id, gname: g.name })))
+    const recent = (allMode ? visibleGroups.reduce((acc, gg) => acc.concat(store.sessionsFor(gg.id).map((s) => ({ s, gid: gg.id, gname: groupLabel(gg) }))), []) : store.sessionsFor(g.id).map((s) => ({ s, gid: g.id, gname: groupLabel(g) })))
       .sort((a, b) => String(b.s.date).localeCompare(String(a.s.date))).slice(0, 5);
     const canOpenPlayers = (TABS[user.role] || []).some((t) => t.id === "players");
     const html = `<div class="wrap">
@@ -4484,7 +4545,7 @@ var attendance = {
       <div class="card" style="margin-top:10px">
         <div class="card-head">
           <div>
-            <div class="card-title">${esc(g.name)}</div>
+            <div class="card-title">${esc(groupLabel(g))}</div>
             <div class="card-sub">${esc(store.branchName(g.branchId))} · ${dayName(ui.date)}${trainingDay ? "" : t("common.notATrainingDay")}${allMode ? ` · ${num(visibleGroups.length)} ${t("card.group")}` : ""}</div>
           </div>
           <span class="pill ${anyMarked ? "pill--ok" : "pill--gold"}">${anyMarked ? t("common.saved") : t("common.notSaved")}</span>
@@ -4738,14 +4799,14 @@ var ratings = {
       });
     });
     const loadErr = (db.ratingsError && db.ratingsError[month]) || "";
-    const branchOpts = `<option value="">${t("common.allBranches2")}</option>` + branches.map((b) => `<option value="${b.id}" ${b.id === branchId ? "selected" : ""}>${esc(enData(b.short || b.name))}</option>`).join("");
+    const branchOpts = `<option value="">${t("common.allBranches2")}</option>` + branches.map((b) => `<option value="${b.id}" ${b.id === branchId ? "selected" : ""}>${esc(dataLabel(b.short || b.name))}</option>`).join("");
     const seenG = {};
     const groupList = [];
     groupsInBranch.forEach((g) => {
       const k = String(g.name || "");
       if (!seenG[k]) { seenG[k] = 1; groupList.push(g); }
     });
-    const groupOpts = `<option value="">${t("branches.allGroups")}</option>` + groupList.map((g) => `<option value="${g.id}" ${g.id === groupId ? "selected" : ""}>${esc(g.name)}</option>`).join("");
+    const groupOpts = `<option value="">${t("branches.allGroups")}</option>` + groupList.map((g) => `<option value="${g.id}" ${g.id === groupId ? "selected" : ""}>${esc(groupLabel(g))}</option>`).join("");
     const monthOpts = lastMonths(4).map((m) => `<option value="${m}" ${m === month ? "selected" : ""}>${monthLabel(m)}</option>`).join("");
     const branchField = (isAdmin || branches.length > 1)
       ? `<div class="rf"><div class="k">${t("common.branch")}</div><select class="rf-select" id="rf-branch">${branchOpts}</select></div>`
@@ -4757,7 +4818,7 @@ var ratings = {
     const rowOf = (p) => {
       const r = store.ratingFor(p.id, month);
       const v = r ? ratingAvg(r) : null;
-      const gname = (store.group(p.groupId) || {}).name || "";
+      const gname = groupLabel(store.group(p.groupId));
       const sub = [store.branchName(p.branchId), gname].filter(Boolean).join(" · ");
       return `<div class="row row--std rrow" data-rate="${esc(p.id)}">
         <span class="avatar" data-av="${esc(p.id)}">${esc(initials(p.name))}</span>
@@ -4864,7 +4925,7 @@ function ratingEditor(playerId, user) {
   const existing = store.ratingFor(p.id, month);
   /* المهارات الأربعة القديمة لازم تتقيّم كلها — الجداد (مراوغة/قوة) اختياريين زي السيرفر */
   const REQUIRED = ["pace", "shooting", "passing", "stamina"];
-  const gname = (store.group(p.groupId) || {}).name || "";
+  const gname = groupLabel(store.group(p.groupId));
   const sub = [store.branchName(p.branchId), gname, monthLabel(month)].filter(Boolean).join(" · ");
   const startOf = (k) => skillVal(existing, k);
   /* درجات الأزرار 1..5 — السيرفر بيقبل من 1 لـ99 فآخر زر 99 مش 100 */
@@ -5164,7 +5225,7 @@ var me = {
     const starMonth = rank && rank.month ? monthLabel(rank.month) : "";
     const nt = nextTrainingInfo(p);
     const days = enData(playerDaysText(p));
-    const gname = (store.group(p.groupId) || {}).name || "";
+    const gname = groupLabel(store.group(p.groupId));
     const yr = String(p.birthYear || "");
     const gsub = !yr || gname.indexOf("مواليد") >= 0 ? gname : gname + t("newPlayer.born") + yr;
     let note = "";
@@ -5181,7 +5242,7 @@ var me = {
           <div>
             <div class="card-sub">${esc(store.branchName(p.branchId))}</div>
             <div class="card-title" style="font-size:19px;margin-top:2px">${esc(p.name)}</div>
-            <div class="card-sub">${p.gender ? esc(p.gender === "female" ? t("common.girl") : t("common.boy")) + " · " : ""}${esc(gsub)}</div>
+            <div class="card-sub">${p.gender ? esc(p.gender === "female" ? t("common.girl") : t("common.boy")) + " · " : ""}${esc(dataLabel(gsub))}</div>
             ${isStar ? `<span class="star-badge">${t("newPlayer.youAreThePlayer")}${starMonth ? " · " + esc(starMonth) : ""}</span>` : ""}
           </div>
           <span class="avatar" data-av="${esc(p.id)}" style="width:44px;height:44px;border-radius:14px;font-size:15px">${esc(initials(p.name))}</span>
@@ -5535,6 +5596,16 @@ var playersScreen = {
             }
           };
           const ef = document.getElementById("edit-player");
+          if (ef) {
+            const bsel = ef.querySelector('select[name="branchId"]');
+            const gsel = ef.querySelector('select[name="groupId"]');
+            if (bsel && gsel) bsel.onchange = () => {
+              const yr = (ef.querySelector('input[name="birthYear"]') || {}).value || "";
+              const gid = groupForYear(bsel.value, yr);
+              const list = db.groups.filter((g) => String(g.branchId) === String(bsel.value));
+              gsel.innerHTML = `<option value="">${t("attendance.noGroup")}</option>` + list.map((g) => `<option value="${g.id}" ${String(g.id) === String(gid) ? "selected" : ""}>${esc(groupLabel(g))}</option>`).join("");
+            };
+          }
           if (ef) ef.onsubmit = async (e) => {
             e.preventDefault();
             const d = Object.fromEntries(new FormData(ef));
@@ -5550,14 +5621,24 @@ var playersScreen = {
               btn.textContent = t("players.saving");
             }
             const p0 = store.player(route.param);
+            /* الفرع الجديد + إعادة حساب المجموعة على مواليد اللاعب في الفرع الجديد */
+            const newBranch = String(d.branchId || p0.branchId || "");
+            const newYear = d.birthYear || p0.birthYear;
+            const isGk = String(d.goalkeeper || "") === "on";
+            let newGroup = String(d.groupId || "") || p0.groupId || "";
+            if (newBranch !== String(p0.branchId || "") && !String(d.groupId || "")) newGroup = groupForYear(newBranch, newYear);
             try {
               if (!user.remote) {
                 p0.name = name;
                 p0.phone = String(d.phone || "").trim();
-                p0.birthYear = d.birthYear || p0.birthYear;
+                p0.birthYear = newYear;
                 p0.gender = String(d.gender || p0.gender || "");
-                p0.category = String(d.category || "");
+                /* الفئة اتشالت من الفورم — بنحافظ على القيمة اللي في الداتا زي ما هي */
                 p0.note = String(d.note || "");
+                p0.branchId = newBranch;
+                p0.groupId = newGroup;
+                p0.goalkeeper = isGk;
+                p0.selectionGroupId = String(d.selectionGroupId || "");
                 save();
                 toast(t("toast.playerSaved"), "ok");
                 render();
@@ -5567,13 +5648,19 @@ var playersScreen = {
                 id: p0.id,
                 full_name: name,
                 birth_year: d.birthYear ? Number(d.birthYear) : p0.birthYear,
-                branch_id: p0.branchId,
+                branch_id: newBranch,
                 guardian_phone: String(d.phone || "").trim(),
                 note: String(d.note || ""),
-                category: String(d.category || ""),
+                category: p0.category || "",
                 gender: String(d.gender || p0.gender || ""),
-                group_id: p0.groupId || ""
+                is_goalkeeper: isGk,
+                group_id: newGroup || ""
               });
+              /* فريق السيلكشن بيتحفظ بنداء منفصل عن بيانات اللاعب */
+              const selNew = String(d.selectionGroupId || "");
+              if (selNew !== String(p0.selectionGroupId || "")) {
+                await api.setPlayerSelection(p0.id, selNew || null);
+              }
               await refreshRemote();
               toast(t("toast.playerSaved"), "ok");
               render();
@@ -5657,7 +5744,7 @@ var newPlayerScreen = {
           <div class="row2">
             <div class="field"><label>${t("manager.birthYear")}</label><input class="input" name="birthYear" type="number" value="2016" min="2005" max="2023" required /></div>
             <div class="field"><label>${t("common.branch")}</label><select class="select" name="branchId" id="np-branch">
-              ${(store.user && store.user.role === "branch" ? db.branches.filter((b) => (store.user.branchIds || []).includes(b.id)) : db.branches).map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}
+              ${(store.user && store.user.role === "branch" ? db.branches.filter((b) => (store.user.branchIds || []).includes(b.id)) : db.branches).map((b) => `<option value="${b.id}">${esc(branchLabel(b))}</option>`).join("")}
             </select></div>
           </div>
           <div class="field"><label>${t("common.group")}</label><select class="select" name="groupId" id="np-group"></select></div>
@@ -5672,7 +5759,7 @@ var newPlayerScreen = {
         const bs = document.getElementById("np-branch");
         const fill = () => {
           const bid = bs.value;
-          document.getElementById("np-group").innerHTML = db.groups.filter((g) => g.branchId === bid).map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+          document.getElementById("np-group").innerHTML = db.groups.filter((g) => g.branchId === bid).map((g) => `<option value="${g.id}">${esc(groupLabel(g))}</option>`).join("");
         };
         bs.onchange = fill;
         fill();
@@ -5764,7 +5851,7 @@ var requestsScreen = {
     const pending = list.filter((r) => String(r.status) === "pending");
     /* تغيير فرع الطلب قبل القبول: مدير الفرع بيشوف فروعه بس */
     const regBranches = (db.branches.length ? db.branches : BRANCHES).filter((b) => String(b.id) !== SELECTION_BRANCH && (user.role !== "branch" || (user.branchIds || []).includes(b.id)));
-    const regBranchOpts = (sel) => regBranches.map((b) => `<option value="${b.id}" ${String(b.id) === String(sel) ? "selected" : ""}>${esc(b.name)}</option>`).join("");
+    const regBranchOpts = (sel) => regBranches.map((b) => `<option value="${b.id}" ${String(b.id) === String(sel) ? "selected" : ""}>${esc(branchLabel(b))}</option>`).join("");
     const card = (r) => `<div class="card" style="padding:10px 12px;border-radius:16px">
       <div class="row row--std row--std--auto" style="margin-bottom:0;padding:0;border:0;background:none">
         <span class="avatar">${esc(initials(r.name))}</span>
@@ -5931,18 +6018,18 @@ var coachScreen = {
     const visibleBranches = user.role === "branch" ? db.branches.filter((x) => (user.branchIds || []).includes(x.id)) : db.branches;
     const branchId = ui.coachBranch || c && c.branch_id || (visibleBranches[0] || {}).id || "";
     const owned = new Set(c ? coachGroupsOf(c.id).map((g) => String(g.id)) : []);
-    const branchOpts = visibleBranches.map((b) => `<option value="${b.id}" ${b.id === branchId ? "selected" : ""}>${esc(b.name)}</option>`).join("");
+    const branchOpts = visibleBranches.map((b) => `<option value="${b.id}" ${b.id === branchId ? "selected" : ""}>${esc(branchLabel(b))}</option>`).join("");
     const byBranch = visibleBranches.map((b) => ({ b, list: db.groups.filter((g) => g.branchId === b.id) })).filter((x) => x.list.length);
     const chipLabel = (name) => {
       const m = String(name || "").match(/(\d{4})/);
       return m ? m[1] : String(name || "");
     };
     const groupBoxes = byBranch.length ? byBranch.map(({ b, list }) => `<div class="branch-head">
-            <span>${esc(b.name)}</span>
+            <span>${esc(branchLabel(b))}</span>
           </div>
           <div class="chips">${list.map((g) => `<label class="chip">
             <input type="checkbox" data-gid="${esc(g.id)}" data-gbranch="${esc(b.id)}" ${owned.has(String(g.id)) ? "checked" : ""} />
-            <span>${esc(chipLabel(g.name))}</span>
+            <span>${esc(dataLabel(chipLabel(g.name)))}</span>
           </label>`).join("")}<button type="button" class="chip--all" data-all="${esc(b.id)}">${t("admin.all")}</button></div>`).join("") : `<p class="note">${t("admin.noGroupsYet")}</p>`;
     const html = `<div class="wrap">
       <button class="btn btn--ghost btn--sm" data-nav="coaches" style="margin-bottom:10px">${t("admins.coaches2")}</button>
@@ -6179,7 +6266,7 @@ var managerScreen = {
     const isBA = !!id && !!m && String(m.role) === "branch_admin";
     const boxes = db.branches.map((b) => `<label class="checkrow">
         <input type="checkbox" data-bid="${esc(b.id)}" ${picked.has(String(b.id)) ? "checked" : ""} />
-        <span>${esc(b.name)}</span>
+        <span>${esc(branchLabel(b))}</span>
       </label>`).join("");
     const html = `<div class="wrap">
       <button class="btn btn--ghost btn--sm" data-nav="managers" style="margin-bottom:10px">${t("admin.branchManagers3")}</button>
