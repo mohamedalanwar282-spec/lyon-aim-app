@@ -170,12 +170,13 @@ textarea{min-height:84px;resize:vertical;line-height:1.7}
 .sel-crest{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:block;background:#fff;border:1.5px solid #C9A227;box-shadow:0 0 0 1px rgba(201,162,39,.28);box-sizing:border-box}
 .pd-head{display:flex;align-items:center;gap:10px;min-width:0}
 .pd-av{width:44px;height:44px;border-radius:14px;font-size:15px;flex:0 0 auto}
-.att-row{display:flex;align-items:center;gap:10px;padding:7px 12px;margin-bottom:6px}
+.att-row{display:flex;align-items:center;gap:8px;padding:5px 10px;margin-bottom:6px}
 .att-who{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
-.att-name{font-size:13px;font-weight:800;line-height:1.3;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.att-row .att-name.att-name--badge{display:flex;align-items:center;gap:6px;white-space:normal;overflow:visible;-webkit-line-clamp:unset}
-.att-row .att-name.att-name--badge .rt-name{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;text-align:start}
-.att-row .seg{width:132px;flex:0 0 auto;gap:6px}
+.att-name{font-size:12.5px;font-weight:800;line-height:1.25;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.att-row .att-name.att-name--badge{display:flex;align-items:flex-start;gap:6px;white-space:normal;overflow:visible;-webkit-line-clamp:unset}
+.att-row .att-name.att-name--badge .rt-name{flex:1 1 auto;overflow:visible;white-space:normal;min-width:0;text-align:start;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+.att-row .seg{width:124px;flex:0 0 auto;gap:6px}
+.att-row .att-name--badge .rt-slot{margin-top:1px}
 .att-row .seg button{min-height:44px;font-size:12px;padding:0 2px}
 
 /* ---------- list rows ---------- */
@@ -528,7 +529,8 @@ details.adv[open]>summary::after{content:"▴"}
 /* خانة ثابتة للدرجة: الصفوف اللي من غير درجة بتحجز نفس المساحة فالشعار بيفضل على نفس العمود */
 .rrow .rpill{flex:0 0 36px;min-width:0;display:flex;align-items:center;justify-content:center}
 .rrow .row-main{flex:1;min-width:0}
-.rbtn{flex:none;min-height:44px;height:44px;padding:0 12px;font-size:11px;border-radius:9px}
+.rbtn{flex:none;min-height:44px;height:44px;padding:0 10px;font-size:11px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.rbtn .sel-crest{width:16px;height:16px;border-width:1px;box-shadow:none}
 
 #app.has-nav{padding-bottom:calc(var(--nav-h) + var(--sab) + 6px);min-height:100vh;min-height:100dvh}
 body.has-nav{padding-bottom:0}
@@ -651,7 +653,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "67";
+var APP_BUILD = "68";
 /* لينك التطبيق — مكان واحد بس، بيتغير هنا لما الدومين يتغير */
 var APP_URL = "https://mohamedalanwar282-spec.github.io/lyon-aim-app/";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
@@ -1394,6 +1396,8 @@ Object.assign(I18N.ar, {
  "branches.ratings": "التقييمات",
  "branches.user": "مستخدم",
  "card.group": "مجموعة",
+ "card.team": "فريق",
+ "card.teams": "فرق",
  "card.player": "لاعب",
  "coach.couldnTChangeThe": "تعذّر تغيير الباسورد",
  "coach.couldnTDeleteThe": "تعذّر حذف اللاعب",
@@ -1933,6 +1937,8 @@ Object.assign(I18N.en, {
  "branches.ratings": "Ratings",
  "branches.user": "User",
  "card.group": "groups",
+ "card.team": "team",
+ "card.teams": "teams",
  "card.player": "players",
  "coach.couldnTChangeThe": "Couldn't change the password",
  "coach.couldnTDeleteThe": "Couldn't delete the player",
@@ -3954,6 +3960,13 @@ function branchesView(user) {
   const list = user.role === "branch" ? db.branches.filter((b) => (user.branchIds || []).includes(b.id)) : db.branches;
   const cards = list.map((b) => {
     const groups = db.groups.filter((g) => g.branchId === b.id && !isLegacyGroup(g));
+    /* فرع الفرق (زي بيراميدز): بنعد الفرق الحقيقية من الداتا، والأسماء المكررة بتتحسب فريق واحد */
+    const branchGroups = db.groups.filter((g) => String(g.branchId) === String(b.id) && !/سيلكشن|selection/i.test(String(g.name || "")));
+    const teamsBranch = String(b.id) === SELECTION_BRANCH || (db.selectionGroups || []).some((sg) => String(sg.branchId) === String(b.id));
+    const teamNames = [];
+    branchGroups.forEach((g) => { if (isGkGroup(g)) return; const n = String(groupLabel(g) || "").trim(); if (n && teamNames.indexOf(n) < 0) teamNames.push(n); });
+    const count = teamsBranch ? teamNames.length : groups.length;
+    const countLabel = teamsBranch ? (count === 1 ? t("card.team") : t("card.teams")) : t("card.group");
     const players = playersInBranch(b.id);
     return `<div class="card" data-branch="${b.id}" style="cursor:pointer">
       <div class="card-head">
@@ -3961,7 +3974,7 @@ function branchesView(user) {
           <div class="card-title">${esc(branchLabel(b))}</div>
           <div class="card-sub branch-sub">${esc(enData(b.days || ""))} · ${num(players.length)} ${t("card.player")}</div>
         </div>
-        <span class="pill pill--gold">${num(groups.length)} ${t("card.group")}</span>
+        <span class="pill pill--gold">${num(count)} ${countLabel}</span>
       </div>
     </div>`;
   }).join("");
@@ -5214,11 +5227,11 @@ var ratings = {
       return `<div class="row row--std rrow" data-rate="${esc(p.id)}">
         <span class="avatar" data-av="${esc(p.id)}">${esc(initials(p.name))}</span>
         <div class="row-main">
-          ${nameTitle(p)}
+          <div class="row-title">${esc(p.name)}</div>
           <div class="row-meta">${esc(sub)}</div>
         </div>
         <span class="rpill">${v === null ? "" : `<span class="pill pill--ok">${num(v)}</span>`}</span>
-        <button class="btn btn--ghost btn--sm rbtn" data-rate="${esc(p.id)}">${t("ratings.rating")}</button>
+        <button class="btn btn--ghost btn--sm rbtn" data-rate="${esc(p.id)}">${isSelectionPlayer(p) ? crestImg() : ""}<span>${t("ratings.rating")}</span></button>
       </div>`;
     };
     const list = roster.length ? roster.map(rowOf).join("") : "";
