@@ -434,6 +434,13 @@ details.adv[open]>summary::after{content:"▴"}
   color:var(--ink);font-size:12px;font-weight:800;margin-top:1px;outline:none}
 .rf-select:focus{box-shadow:none}
 /* ---------- شيت اختيار المجموعة: عرض الشاشة، الاسم كامل + سطر المواليد ---------- */
+.coach-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.coach-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:11px;background:rgba(195,159,81,.14);border:1px solid rgba(195,159,81,.35);color:var(--gold-300);font-size:12.5px;font-weight:800}
+.coach-chip button{border:0;background:transparent;color:var(--gold-300);font-size:15px;font-weight:900;line-height:1;padding:0 2px;cursor:pointer}
+.coach-pick{margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2);padding:6px;max-height:220px;overflow-y:auto}
+.coach-pick.hidden{display:none}
+.coach-pick button{width:100%;display:block;text-align:start;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:10px 10px;cursor:pointer}
+.coach-pick button:active{background:rgba(255,255,255,.06)}
 .gmenu{position:relative;width:100%}
 .gmenu-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font:inherit;font-weight:800;text-align:start;cursor:pointer}
 .gmenu-btn .gm-txt{display:flex;flex-direction:column;min-width:0;gap:2px}
@@ -671,7 +678,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "71";
+var APP_BUILD = "74";
 /* لينك التطبيق — مكان واحد بس، بيتغير هنا لما الدومين يتغير */
 var APP_URL = "https://mohamedalanwar282-spec.github.io/lyon-aim-app/";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
@@ -1423,6 +1430,7 @@ Object.assign(I18N.ar, {
  "card.group": "مجموعة",
  "card.team": "فريق",
  "card.teams": "فرق",
+ "group.addCoach": "مدرب",
  "group.allYearsSub": "كل المواليد",
  "card.player": "لاعب",
  "coach.couldnTChangeThe": "تعذّر تغيير الباسورد",
@@ -1965,6 +1973,7 @@ Object.assign(I18N.en, {
  "card.group": "groups",
  "card.team": "team",
  "card.teams": "teams",
+ "group.addCoach": "Coach",
  "group.allYearsSub": "All birth years",
  "card.player": "players",
  "coach.couldnTChangeThe": "Couldn't change the password",
@@ -4103,7 +4112,8 @@ function playersView(user) {
   const myGids = mine ? db.groups.filter((g) => mine.includes(g.branchId)).map((g) => g.id) : [];
   /* فلتر الفريق: مجموعات الفرع الحقيقية اللي فيها لاعيبة (مش أسماء ثابتة) */
   const selIds = (Array.isArray(db.selectionGroups) ? db.selectionGroups : []).map((g) => String(g.id));
-  const teamGroups = branchId ? db.groups.filter((g) => String(g.branchId) === String(branchId) && selIds.indexOf(String(g.id)) < 0 && !/سيلكشن|selection/i.test(String(g.name || "")) && db.players.some((p) => String(p.groupId) === String(g.id))).sort((a, b) => String(groupLabel(a)).localeCompare(String(groupLabel(b)), "ar")) : [];
+  /* كل مجموعات الفرع زي ما هي في الداتا (حتى الفاضية ومجموعة الحراس) — بترتيبها الطبيعي */
+  const teamGroups = branchId ? db.groups.filter((g) => String(g.branchId) === String(branchId) && selIds.indexOf(String(g.id)) < 0 && !/سيلكشن|selection/i.test(String(g.name || ""))) : [];
   if (ui.teamId && ui.teamId !== "__none__" && !teamGroups.some((g) => String(g.id) === String(ui.teamId))) ui.teamId = "";
   const teamId = ui.teamId || "";
   let list = db.players.filter((p) => {
@@ -4113,7 +4123,12 @@ function playersView(user) {
     return okBranch && (!nq || normAr(p.name).includes(nq));
   });
   if (teamId === "__none__") list = list.filter((p) => !p.groupId || !teamGroups.some((g) => String(g.id) === String(p.groupId)));
-  else if (teamId) list = list.filter((p) => String(p.groupId) === String(teamId));
+  else if (teamId) {
+    const tg = teamGroups.filter((g) => String(g.id) === String(teamId))[0];
+    /* مجموعة الحراس: الحارس بينتمي ليها من goalkeeper_group_id حتى لو مجموعته الأساسية تانية */
+    if (tg && isGkGroup(tg)) list = list.filter((p) => String(p.groupId) === String(teamId) || String(p.gkGroupId || "") === String(teamId));
+    else list = list.filter((p) => String(p.groupId) === String(teamId));
+  }
   if (user.role === "coach") {
     const myGroups2 = db.groups.filter((g) => (g.coachIds || []).includes(user.id) || g.coachId === user.id).map((g) => g.id);
     list = list.filter((p) => myGroups2.includes(p.groupId));
@@ -5898,7 +5913,9 @@ var groupScreen = {
     const g = store.group(route.param);
     if (!g) return { title: t("card.group"), html: `<div class="wrap"><div class="empty">${t("requests.groupNotFound")}</div></div>` };
     loadPickerUsers();
-    const coaches = pickerUsers().filter(isCoachLike);
+    /* مدربين الفرع بس، وأي مدرب مربوط بالمجموعة قبل كده يفضل ظاهر حتى لو من فرع تاني */
+    const linked = (g.coachIds || []).map(String);
+    const coaches = pickerUsers().filter(isCoachLike).filter((c) => String(c.branch_id || "") === String(g.branchId) || linked.indexOf(String(c.id)) >= 0);
     const count = store.playersIn(g.id).length;
     const html = `<div class="wrap">
       <button class="btn btn--ghost btn--sm" data-nav="branches/${g.branchId}" style="margin-bottom:10px">→ ${esc(store.branchName(g.branchId))}</button>
@@ -5914,10 +5931,12 @@ var groupScreen = {
           <div class="field"><label>${t("group.time")}</label><select class="select" name="time">${timeOptionsHtml(g.time || "")}</select></div>
           <div class="ghint" style="font-weight:700;color:var(--gold-300)"></div>
           <div class="field"><label>${t("requests.responsibleCoach")}</label>
-            <select class="select" name="coachId">
-              <option value="">${t("requests.noCoach")}</option>
-              ${coaches.map((c) => `<option value="${c.id}" ${g.coachId === c.id ? "selected" : ""}>${esc(enPerson(c.name, c.name_en))}</option>`).join("")}
-            </select>
+            <input type="hidden" name="coaches" id="grp-coaches" value="${esc((g.coachIds || []).join(","))}" />
+            <div class="coach-chips" id="coach-chips"></div>
+            <button class="btn btn--ghost btn--sm" type="button" id="add-coach-btn">+ ${t("group.addCoach")}</button>
+            <div class="coach-pick hidden" id="coach-pick">
+              ${coaches.map((c) => `<button type="button" data-add-coach="${esc(c.id)}">${esc(enPerson(c.name, c.name_en))}</button>`).join("")}
+            </div>
           </div>
           <button class="btn btn--gold btn--block" type="submit">${t("requests.save")}</button>
         </form>
@@ -5932,6 +5951,48 @@ var groupScreen = {
         if (!f) return;
         bindGroupForm(f);
         const branchId = g.branchId;
+        /* أكتر من مدرب للمجموعة: شرائح + اختيار من نفس القايمة */
+        const ids = (g.coachIds || []).slice();
+        const nameOf = (id) => {
+          const c = coaches.filter((x) => String(x.id) === String(id))[0];
+          return c ? enPerson(c.name, c.name_en) : (userName(id) || id);
+        };
+        const chips = document.getElementById("coach-chips");
+        const hidden = document.getElementById("grp-coaches");
+        const pick = document.getElementById("coach-pick");
+        const paintCoaches = () => {
+          if (hidden) hidden.value = ids.join(",");
+          if (!chips) return;
+          chips.innerHTML = ids.length
+            ? ids.map((id) => `<span class="coach-chip">${esc(nameOf(id))}<button type="button" data-drop-coach="${esc(id)}" aria-label="x">×</button></span>`).join("")
+            : `<span class="ghint">${t("requests.noCoach")}</span>`;
+          chips.querySelectorAll("[data-drop-coach]").forEach((b) => {
+            b.onclick = () => {
+              const i = ids.map(String).indexOf(String(b.dataset.dropCoach));
+              if (i >= 0) ids.splice(i, 1);
+              paintCoaches();
+            };
+          });
+          if (pick) {
+            pick.querySelectorAll("[data-add-coach]").forEach((b) => {
+              const already = ids.map(String).indexOf(String(b.dataset.addCoach)) >= 0;
+              b.style.display = already ? "none" : "";
+            });
+          }
+        };
+        paintCoaches();
+        const addBtn = document.getElementById("add-coach-btn");
+        if (addBtn && pick) addBtn.onclick = () => pick.classList.toggle("hidden");
+        if (pick) {
+          pick.querySelectorAll("[data-add-coach]").forEach((b) => {
+            b.onclick = () => {
+              const id = b.dataset.addCoach;
+              if (ids.map(String).indexOf(String(id)) < 0) ids.push(id);
+              pick.classList.add("hidden");
+              paintCoaches();
+            };
+          });
+        }
         f.onsubmit = async (e) => {
           e.preventDefault();
           const d = Object.fromEntries(new FormData(f));
@@ -5950,7 +6011,8 @@ var groupScreen = {
           }
           if (!db.remote) {
             g.name = name;
-            g.coachId = d.coachId || null;
+            g.coachIds = ids.slice();
+            g.coachId = ids[0] || null;
             g.days = String(d.days || "");
             g.time = String(d.time || "");
             g.birthYears = String(d.birthYears || "").split(",").filter(Boolean);
@@ -5968,7 +6030,7 @@ var groupScreen = {
               id: g.id,
               name,
               branch_id: branchId,
-              coaches: d.coachId ? [d.coachId] : [],
+              coaches: ids.slice(),
               note: g.note || "",
               days: String(d.days || ""),
               time: String(d.time || ""),
