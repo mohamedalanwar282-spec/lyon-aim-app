@@ -433,19 +433,24 @@ details.adv[open]>summary::after{content:"▴"}
 .rf-select{width:100%;min-height:0;padding:0;border:0;background:transparent;background-image:none;
   color:var(--ink);font-size:12px;font-weight:800;margin-top:1px;outline:none}
 .rf-select:focus{box-shadow:none}
-/* ---------- قايمة المجموعات: اسم المجموعة وتحته سطر المواليد ---------- */
+/* ---------- شيت اختيار المجموعة: عرض الشاشة، الاسم كامل + سطر المواليد ---------- */
 .gmenu{position:relative;width:100%}
-.gmenu-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font:inherit;font-size:13px;font-weight:800;text-align:start;cursor:pointer}
-.gmenu-btn .gm-txt{display:flex;flex-direction:column;min-width:0;gap:1px}
-.gmenu-btn .gm-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gmenu-btn .gm-caret{color:var(--gold-300);flex:0 0 auto;font-size:11px}
-.gm-sub{font-size:10.5px;font-weight:700;color:var(--muted-2);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gmenu-list{position:absolute;z-index:60;top:calc(100% + 4px);inset-inline:0;max-height:58vh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.5);padding:6px}
+.gmenu-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);font:inherit;font-weight:800;text-align:start;cursor:pointer}
+.gmenu-btn .gm-txt{display:flex;flex-direction:column;min-width:0;gap:2px}
+.gmenu-btn .gm-name{white-space:nowrap;overflow:visible;line-height:1.25}
+.gmenu-btn .gm-caret{color:var(--gold-300);flex:0 0 auto;font-size:12px}
+.gm-sub{font-size:11px;font-weight:700;color:var(--muted-2);line-height:1.25;white-space:nowrap;overflow:visible}
+.gm-scrim{position:fixed;inset:0;z-index:88;background:rgba(4,8,16,.62);display:none}
+.gm-scrim.on{display:block}
+.gmenu-list{position:fixed;z-index:89;inset-inline:0;inset-block-end:0;top:auto;max-height:72vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -18px 40px rgba(0,0,0,.55);padding:10px 10px calc(14px + env(safe-area-inset-bottom,0px))}
 .gmenu-list.hidden{display:none}
-.gm-opt{width:100%;display:flex;flex-direction:column;gap:1px;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:800;text-align:start;cursor:pointer}
-.gm-opt.on{background:rgba(195,159,81,.14);color:var(--gold-300)}
-.gm-opt:active{background:rgba(255,255,255,.06)}
-.gm-sec{padding:8px 10px 4px;font-size:10.5px;font-weight:800;color:var(--muted-2)}
+.gm-opt{width:100%;min-height:52px;display:flex;align-items:center;gap:10px;padding:8px 12px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.gm-opt .gm-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.gm-opt .gm-name{white-space:nowrap;overflow:visible;font-weight:800;line-height:1.25}
+.gm-opt.on{background:rgba(195,159,81,.16)}
+.gm-opt.on .gm-name{color:var(--gold-300)}
+.gm-check{flex:0 0 18px;width:18px;color:var(--gold-300);font-size:14px;font-weight:900;text-align:center}
+.gm-sec{padding:10px 12px 4px;font-size:11px;font-weight:800;color:var(--muted-2)}
 .fcard{position:relative;border-radius:20px;padding:12px 14px 14px;overflow:hidden;margin-bottom:12px;
   background:linear-gradient(165deg,#16263F 0%,#0E1B31 45%,#080F1D 100%);
   border:1px solid rgba(201,162,39,.42);box-shadow:0 18px 38px rgba(0,0,0,.5)}
@@ -666,7 +671,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "69";
+var APP_BUILD = "71";
 /* لينك التطبيق — مكان واحد بس، بيتغير هنا لما الدومين يتغير */
 var APP_URL = "https://mohamedalanwar282-spec.github.io/lyon-aim-app/";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
@@ -1019,6 +1024,13 @@ function mapPlayerData(d) {
     stamina: nvOrNull(r.stamina),
     physical: nvOrNull(r.physical),
     overall: nvOrNull(r.overall),
+    gk_diving: nvOrNull(r.gk_diving),
+    gk_handling: nvOrNull(r.gk_handling),
+    gk_kicking: nvOrNull(r.gk_kicking),
+    gk_reflexes: nvOrNull(r.gk_reflexes),
+    gk_speed: nvOrNull(r.gk_speed),
+    gk_positioning: nvOrNull(r.gk_positioning),
+    gk_overall: nvOrNull(r.gk_overall),
     note: r.note || "",
     by: r.by || "",
     at: r.at || ""
@@ -4125,11 +4137,7 @@ function playersView(user) {
       </select>
       <input class="input" id="filter-q" placeholder="${t("common.searchByName")}" value="${esc(q)}" />
     </div>
-    ${teamGroups.length ? `<select class="select" id="filter-team" style="margin-bottom:10px">
-      <option value="">${t("players.allTeams")}</option>
-      ${teamGroups.map((g) => `<option value="${esc(g.id)}" ${teamId === String(g.id) ? "selected" : ""}>${esc(groupLabel(g))}</option>`).join("")}
-      <option value="__none__" ${teamId === "__none__" ? "selected" : ""}>${t("players.noTeam")}</option>
-    </select>` : ""}
+    ${teamGroups.length ? `<div style="margin-bottom:10px">${groupMenuHtml("filter-team", teamId, { value: "", label: t("players.allTeams") }, [{ b: null, list: teamGroups }], [{ value: "__none__", label: t("players.noTeam"), sub: "" }])}</div>` : ""}
     ${(user.role === "admin" || user.role === "branch") ? `<button class="btn btn--gold btn--block" id="add-player" style="margin-bottom:10px">${t("ratings.addPlayer")}</button>` : ""}
     ${user.remote && canSeeUsersScreen(user) ? `<button class="btn btn--ghost btn--block" id="open-requests" style="margin-bottom:10px">${t("manager.registrationRequests")}${pendingRegsCount(user) > 0 ? `<span class="reg-badge">${num(pendingRegsCount(user))}</span>` : ""}</button>` : ""}
     ${unassigned.length ? `<div class="card card--flat" style="margin-bottom:10px">
@@ -4581,6 +4589,22 @@ var SKILLS = [
   { key: "stamina", label: "skill.stamina" },
   { key: "physical", label: "skill.physical", isNew: true }
 ];
+/* مهارات حارس المرمى — السيرفر بيرجّعها للحارس بس */
+var GK_SKILLS = [
+  { key: "gk_diving", label: "skill.gkDiving" },
+  { key: "gk_handling", label: "skill.gkHandling" },
+  { key: "gk_kicking", label: "skill.gkKicking" },
+  { key: "gk_reflexes", label: "skill.gkReflexes" },
+  { key: "gk_speed", label: "skill.gkSpeed" },
+  { key: "gk_positioning", label: "skill.gkPositioning" }
+];
+function skillsFor(p) {
+  return p && p.goalkeeper ? GK_SKILLS : SKILLS;
+}
+function hasGkValues(r) {
+  if (!r) return false;
+  return GK_SKILLS.some((s) => skillVal(r, s.key) !== null) || (r.gk_overall !== null && r.gk_overall !== undefined && r.gk_overall !== "");
+}
 /* قيمة المهارة: null لو الحقل مش موجود (تقييم قديم قبل v26) */
 function skillVal(r, k) {
   if (!r) return null;
@@ -4594,7 +4618,16 @@ function nvOrNull(v) {
   const n = Number(v);
   return isFinite(n) && n >= 1 ? n : null;
 }
-function ratingAvg(r) {
+function ratingAvg(r, p) {
+  const keeper = (p && p.goalkeeper) || hasGkValues(r);
+  if (keeper) {
+    const g = r && (r.gk_overall !== null && r.gk_overall !== undefined && r.gk_overall !== "") ? Number(r.gk_overall) : null;
+    if (g !== null && isFinite(g) && g > 0) return Math.round(g);
+    if (!r) return 0;
+    const gvals = GK_SKILLS.map((s) => skillVal(r, s.key)).filter((v) => v !== null);
+    if (!gvals.length) return 0;
+    return Math.round(gvals.reduce((a, b) => a + b, 0) / gvals.length);
+  }
   if (r && r.overall !== null && r.overall !== undefined && r.overall !== "") {
     const o = Number(r.overall);
     if (isFinite(o) && o > 0) return Math.round(o);
@@ -4626,8 +4659,8 @@ var FIFA_SIL = '<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">' 
   '<path d="M60 70c-26 0-44 16-48 46-.6 4.6 2.8 8 7.4 8h81.2c4.6 0 8-3.4 7.4-8-4-30-22-46-48-46z" fill="url(#fifaSil)"/>' +
   '<path d="M60 70c-8 0-15 1.6-21 4.6C47 84 53 92 60 92s13-8 21-17.4C75 71.6 68 70 60 70z" fill="#1A2749" opacity=".55"/></svg>';
 function fifaCard(p, r, month, readOnly) {
-  const avg = r ? ratingAvg(r) : null;
-  const stats = SKILLS.map((s) => {
+  const avg = r ? ratingAvg(r, p) : null;
+  const stats = skillsFor(p).map((s) => {
     const v = skillVal(r, s.key);
     return '<div class="fc-stat"><span>' + t(s.label) + '</span><b class="' + (v === null ? "na" : "") + '">' + (v === null ? "—" : num(v)) + '</b></div>';
   }).join("");
@@ -4783,36 +4816,61 @@ function groupYearsSub(g) {
   if (span) return t("common.born") + "\u2066" + uniq[0] + "–" + uniq[uniq.length - 1] + "\u2069";
   return t("common.born") + "\u2066" + uniq.join(t("common.comma")) + "\u2069";
 }
-/* قايمة مجموعات مخصّصة: سطرين لكل مجموعة (الاسم + المواليد) */
-function groupMenuHtml(id, current, allItem, byBranch) {
+/* قايمة مجموعات مخصّصة: الاسم في سطر + المواليد في سطر صغير، والاسم الطويل خطه بيصغر بدل ما يتقص */
+function gmFontSize(name) {
+  const n = String(name || "").length;
+  if (n >= 30) return 10.5;
+  if (n >= 26) return 11.5;
+  if (n >= 20) return 12.5;
+  return 13.5;
+}
+function groupMenuHtml(id, current, allItem, byBranch, tailItems) {
   const items = [];
   if (allItem) items.push({ value: allItem.value, label: allItem.label, sub: "" });
   byBranch.forEach(({ b, list }) => {
     if (b) items.push({ sec: branchLabel(b) });
     list.forEach((g) => items.push({ value: g.id, label: groupLabel(g), sub: groupYearsSub(g) }));
   });
-  const cur = items.filter((it) => it.value === current)[0] || items.filter((it) => it.value)[0] || null;
+  (tailItems || []).forEach((it) => items.push(it));
+  const cur = items.filter((it) => it.value === current)[0] || items.filter((it) => it.value !== undefined)[0] || null;
+  const rowHtml = (it) => it.sec
+    ? `<div class="gm-sec">${esc(it.sec)}</div>`
+    : `<button class="gm-opt${it.value === current ? " on" : ""}" type="button" data-v="${esc(it.value)}">
+        <span class="gm-check">${it.value === current ? "✓" : ""}</span>
+        <span class="gm-txt">
+          <span class="gm-name" style="font-size:${gmFontSize(it.label)}px">${esc(it.label)}</span>
+          ${it.sub ? `<span class="gm-sub">${esc(it.sub)}</span>` : ""}
+        </span>
+      </button>`;
   return `<div class="gmenu" id="${esc(id)}">
     <button class="gmenu-btn" type="button" id="${esc(id)}-btn">
-      <span class="gm-txt"><span class="gm-name">${esc(cur ? cur.label : t("ratings.noGroupsInThis"))}</span>${cur && cur.sub ? `<span class="gm-sub">${esc(cur.sub)}</span>` : ""}</span>
+      <span class="gm-txt">
+        <span class="gm-name" style="font-size:${gmFontSize(cur ? cur.label : "")}px">${esc(cur ? cur.label : t("ratings.noGroupsInThis"))}</span>
+        ${cur && cur.sub ? `<span class="gm-sub">${esc(cur.sub)}</span>` : ""}
+      </span>
       <span class="gm-caret">▾</span>
     </button>
-    <div class="gmenu-list hidden" id="${esc(id)}-list">
-      ${items.map((it) => it.sec ? `<div class="gm-sec">${esc(it.sec)}</div>` : `<button class="gm-opt${it.value === current ? " on" : ""}" type="button" data-v="${esc(it.value)}"><span class="gm-name">${esc(it.label)}</span>${it.sub ? `<span class="gm-sub">${esc(it.sub)}</span>` : ""}</button>`).join("")}
-    </div>
+    <div class="gm-scrim" id="${esc(id)}-scrim"></div>
+    <div class="gmenu-list hidden" id="${esc(id)}-list">${items.map(rowHtml).join("")}</div>
   </div>`;
 }
-/* فتح/قفل القايمة واختيار مجموعة */
+/* فتح/قفل الشيت واختيار مجموعة */
 function bindGroupMenu(id, onPick) {
   const root = document.getElementById(id);
   if (!root) return;
   const btn = document.getElementById(id + "-btn");
   const list = document.getElementById(id + "-list");
-  if (btn && list) btn.onclick = (e) => { e.stopPropagation(); list.classList.toggle("hidden"); };
+  const scrim = document.getElementById(id + "-scrim");
+  const close = () => { if (list) list.classList.add("hidden"); if (scrim) scrim.classList.remove("on"); };
+  if (btn && list) btn.onclick = (e) => {
+    e.stopPropagation();
+    list.classList.remove("hidden");
+    if (scrim) scrim.classList.add("on");
+  };
+  if (scrim) scrim.onclick = close;
   root.querySelectorAll(".gm-opt").forEach((el) => {
-    el.onclick = () => { list.classList.add("hidden"); onPick(el.dataset.v); };
+    el.onclick = () => { close(); onPick(el.dataset.v); };
   });
-  document.addEventListener("click", (e) => { if (list && !root.contains(e.target)) list.classList.add("hidden"); });
 }
 function groupOnlyPicker(groups, current) {
   return `<select class="select" id="group-select">
@@ -5279,7 +5337,7 @@ var ratings = {
     const monthField = `<div class="rf rf--month"><div class="k">${t("branches.month")}</div><select class="rf-select" id="rf-month">${monthOpts}</select></div>`;
     const rowOf = (p) => {
       const r = store.ratingFor(p.id, month);
-      const v = r ? ratingAvg(r) : null;
+      const v = r ? ratingAvg(r, p) : null;
       const gname = groupLabel(store.group(p.groupId));
       const sub = [store.branchName(p.branchId), gname].filter(Boolean).join(" · ");
       return `<div class="row row--std rrow" data-rate="${esc(p.id)}">
@@ -5354,6 +5412,13 @@ function ensureRatings(month) {
       stamina: nvOrNull(r.stamina),
       physical: nvOrNull(r.physical),
       overall: nvOrNull(r.overall),
+      gk_diving: nvOrNull(r.gk_diving),
+      gk_handling: nvOrNull(r.gk_handling),
+      gk_kicking: nvOrNull(r.gk_kicking),
+      gk_reflexes: nvOrNull(r.gk_reflexes),
+      gk_speed: nvOrNull(r.gk_speed),
+      gk_positioning: nvOrNull(r.gk_positioning),
+      gk_overall: nvOrNull(r.gk_overall),
       note: r.note || "",
       by: r.by || "",
       at: r.at || ""
@@ -5384,8 +5449,9 @@ function ratingEditor(playerId, user) {
   const month = ui.ratingMonth || monthKey();
   ensureRatings(month);
   const existing = store.ratingFor(p.id, month);
-  /* المهارات الأربعة القديمة لازم تتقيّم كلها — الجداد (مراوغة/قوة) اختياريين زي السيرفر */
-  const REQUIRED = ["pace", "shooting", "passing", "stamina"];
+  /* المهارات الأربعة الأولى لازم تتقيّم كلها — الباقي اختياري زي السيرفر (للحارس: مهارات الحراس) */
+  const KEYS = skillsFor(p);
+  const REQUIRED = p.goalkeeper ? ["gk_diving", "gk_handling", "gk_kicking", "gk_reflexes"] : ["pace", "shooting", "passing", "stamina"];
   const gname = groupLabel(store.group(p.groupId));
   const sub = [store.branchName(p.branchId), gname, monthLabel(month)].filter(Boolean).join(" · ");
   const startOf = (k) => skillVal(existing, k);
@@ -5398,7 +5464,7 @@ function ratingEditor(playerId, user) {
     LVL_VAL.forEach((x, i) => { const d = Math.abs(x - n); if (d < diff) { diff = d; best = i + 1; } });
     return best;
   };
-  const rows = SKILLS.map((s) => {
+  const rows = KEYS.map((s) => {
     const v = startOf(s.key);
     const has = v !== null;
     const lv = lvlOf(v);
@@ -5461,11 +5527,11 @@ function ratingEditor(playerId, user) {
       form.onsubmit = async (e) => {
         e.preventDefault();
         const vals = {};
-        SKILLS.forEach((s) => {
+        KEYS.forEach((s) => {
           const g = form.querySelector(`.skill-btns[data-skill="${s.key}"]`);
           if (g && g.dataset.val !== "") vals[s.key] = Number(g.dataset.val);
         });
-        const missing = SKILLS.filter((s) => REQUIRED.indexOf(s.key) >= 0 && !(s.key in vals)).map((s) => t(s.label));
+        const missing = KEYS.filter((s) => REQUIRED.indexOf(s.key) >= 0 && !(s.key in vals)).map((s) => t(s.label));
         if (missing.length) {
           toast(t("toast.ratingMissing") + " " + missing.join(t("players.text")), "bad");
           return;
@@ -5488,7 +5554,7 @@ function ratingEditor(playerId, user) {
               by: saved && saved.by || user.id,
               at: saved && saved.at || (/* @__PURE__ */ new Date()).toISOString()
             };
-            SKILLS.forEach((s) => {
+            KEYS.forEach((s) => {
               const sv = skillVal(saved, s.key);
               rec2[s.key] = sv === null ? (s.key in vals ? vals[s.key] : null) : sv;
             });
@@ -5509,7 +5575,7 @@ function ratingEditor(playerId, user) {
           return;
         }
         const rec = existing || { id: uid("r-"), playerId: p.id, month, by: user.id, at: "" };
-        SKILLS.forEach((s) => {
+        KEYS.forEach((s) => {
           if (s.key in vals) rec[s.key] = vals[s.key];
         });
         rec.note = note;
@@ -5680,7 +5746,7 @@ var me = {
     const rate = att.length ? Math.round(present / att.length * 100) : null;
     const streak = playerStreak(att);
     const latest = store.ratingsFor(p.id)[0] || null;
-    const avg = latest ? ratingAvg(latest) : null;
+    const avg = latest ? ratingAvg(latest, p) : null;
     const rank = p.rank && p.rank.rank ? p.rank : null;
     const isStar = !!rank && Number(rank.rank) === 1 && Number(rank.total) >= 3;
     const starMonth = rank && rank.month ? monthLabel(rank.month) : "";
@@ -5755,8 +5821,8 @@ var myRatings = {
       ${older.length ? `<div class="section-title">${t("requests.yourLatestRatings")}</div>
         ${older.map((r) => `<div class="row">
           <div class="row-main"><div class="row-title">${monthLabel(r.month)}</div>
-          <div class="row-meta">${SKILLS.map((s) => `${t(s.label)} ${skillVal(r, s.key) === null ? "—" : num(skillVal(r, s.key))}`).join(" · ")}</div></div>
-          <span class="pill">${num(ratingAvg(r))}</span>
+          <div class="row-meta">${skillsFor(p).map((s) => `${t(s.label)} ${skillVal(r, s.key) === null ? "—" : num(skillVal(r, s.key))}`).join(" · ")}</div></div>
+          <span class="pill">${num(ratingAvg(r, p))}</span>
         </div>`).join("")}` : ""}
       <p class="note" style="margin-top:8px">${t("requests.thisIsYourCoach")}</p>
     </div>`;
@@ -6216,11 +6282,10 @@ var playersScreen = {
           ui.teamId = "";
           render();
         };
-        const ft = document.getElementById("filter-team");
-        if (ft) ft.onchange = () => {
-          ui.teamId = ft.value;
+        bindGroupMenu("filter-team", (v) => {
+          ui.teamId = v;
           render();
-        };
+        });
         const fq = document.getElementById("filter-q");
         if (fq) fq.oninput = () => {
           ui.q = fq.value;
@@ -7746,6 +7811,23 @@ var passwordScreen = {
     };
   }
 };
+/* مهارات حارس المرمى */
+Object.assign(I18N.ar, {
+  "skill.gkDiving": "الارتماء",
+  "skill.gkHandling": "التصدي",
+  "skill.gkKicking": "اللعب بالقدم",
+  "skill.gkReflexes": "رد الفعل",
+  "skill.gkSpeed": "السرعة",
+  "skill.gkPositioning": "التمركز"
+});
+Object.assign(I18N.en, {
+  "skill.gkDiving": "Diving",
+  "skill.gkHandling": "Handling",
+  "skill.gkKicking": "Kicking",
+  "skill.gkReflexes": "Reflexes",
+  "skill.gkSpeed": "Speed",
+  "skill.gkPositioning": "Positioning"
+});
 /* ===== أكواد أخطاء السيرفر ===== */
 var API_ERRORS = {
   ar: {
