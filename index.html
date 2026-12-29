@@ -417,6 +417,39 @@ details.adv[open]>summary::after{content:"▴"}
 .rf-select{width:100%;min-height:0;padding:0;border:0;background:transparent;background-image:none;
   color:var(--ink);font-size:12px;font-weight:800;margin-top:1px;outline:none}
 .rf-select:focus{box-shadow:none}
+.fcard{position:relative;border-radius:20px;padding:12px 14px 14px;overflow:hidden;margin-bottom:12px;
+  background:linear-gradient(165deg,#16263F 0%,#0E1B31 45%,#080F1D 100%);
+  border:1px solid rgba(201,162,39,.42);box-shadow:0 18px 38px rgba(0,0,0,.5)}
+.fc-glow{position:absolute;inset:auto -30% -45% -30%;height:80%;pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 100%,rgba(201,162,39,.30),rgba(201,162,39,0) 70%)}
+.fc-top{position:relative;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.fc-ovr{display:flex;flex-direction:column;align-items:flex-start}
+.fc-ovr b{font-size:44px;font-weight:900;line-height:.85;letter-spacing:-.03em;
+  background:linear-gradient(180deg,#F6E7BE,#C9A227);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fc-ovr span{font-size:9.5px;color:#9FB0C9;margin-top:4px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.fc-month{font-size:10px;font-weight:900;color:#0F1B33;background:linear-gradient(180deg,#F0DCA8,#C9A227);padding:5px 11px;border-radius:999px;white-space:nowrap}
+.fc-photo{position:relative;z-index:2;height:152px;margin:8px auto 0;width:146px;border-radius:16px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(70% 70% at 50% 30%,rgba(201,162,39,.10),rgba(255,255,255,.02) 70%);
+  border:1px dashed rgba(201,162,39,.30)}
+.fc-photo.av-img{background-size:cover;background-position:center top;text-indent:0;border-color:rgba(201,162,39,.55)}
+.fc-photo svg{width:64px;height:74px;opacity:.55;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.fc-name{position:relative;z-index:2;text-align:center;font-size:17px;font-weight:900;line-height:1.3;margin-top:10px;color:#F4F7FC}
+.fc-meta{position:relative;z-index:2;text-align:center;font-size:10.5px;color:#9FB0C9;margin-top:2px}
+.fc-stats{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(201,162,39,.22)}
+.fc-stat{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.fc-stat span{font-size:11px;color:#A9B8CE;font-weight:700}
+.fc-stat b{font-size:16px;font-weight:900;color:#F0DCA8}
+.fc-stat b.na{color:#6C7C94}
+.fc-foot{position:relative;z-index:2;text-align:center;font-size:10.5px;color:#9FB0C9;margin-top:12px;padding-top:10px;border-top:1px solid rgba(201,162,39,.22)}
+.fc-foot b{color:#E7CE97}
+.fc-btn{margin-top:12px}
+@media (max-width:360px){
+  .fc-ovr b{font-size:38px}
+  .fc-photo{height:120px;width:118px}
+  .fc-name{font-size:16px}
+  .fcard{padding:10px 12px 12px}
+}
 .fifa{position:relative;border-radius:16px;padding:7px 11px 8px;overflow:hidden;
   background:linear-gradient(165deg,#243866 0%,#16244A 45%,#0B172E 100%);
   border:1px solid var(--line);box-shadow:0 16px 34px rgba(0,0,0,.45);margin-bottom:10px}
@@ -581,7 +614,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "51";
+var APP_BUILD = "53";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
 (function () {
   try {
@@ -4024,22 +4057,26 @@ function fifaCard(p, r, month, readOnly) {
   const avg = r ? ratingAvg(r) : null;
   const stats = SKILLS.map((s) => {
     const v = skillVal(r, s.key);
-    return '<div><span>' + t(s.label) + '</span><b class="' + (v === null ? "na" : "") + '">' + (v === null ? "—" : num(v)) + '</b></div>';
+    return '<div class="fc-stat"><span>' + t(s.label) + '</span><b class="' + (v === null ? "na" : "") + '">' + (v === null ? "—" : num(v)) + '</b></div>';
   }).join("");
   const byName = r ? (userName(r.by) || (readOnly ? t("ratings.yourCoach") : t("ratings.coach"))) : "";
   const when = r && r.at ? fmtDate(r.at) : "";
   const gname = (store.group(p.groupId) || {}).name || "";
   const sub = [store.branchName(p.branchId), gname].filter(Boolean).join(" · ");
-  const btn = readOnly ? "" : '<button class="btn btn--gold btn--block" data-rate="' + esc(p.id) + '">' + (r ? t("ratings.editRating") : t("ratings.rating")) + '</button>';
-  return '<div class="fifa">' +
-    '<div class="fifa-top"><div class="fifa-ovr"><b>' + (avg === null ? "—" : num(avg)) + t("ratings.bSpanOverallRating") +
-    '<span class="fifa-badge">' + monthLabel(month) + '</span></div>' +
-    '<div class="fifa-photo">' + FIFA_SIL + '</div>' +
-    '<div class="fifa-name">' + esc(p.name) + '</div>' +
-    '<div class="fifa-meta">' + esc(sub) + '</div>' +
-    '<div class="fifa-stats">' + stats + '</div>' +
-    '<div class="fifa-coach">' + (r ? t("ratings.ratedByB") + esc(byName) + '</b>' + (when ? ' · ' + when : '') : t("ratings.noRatingForThis")) + '</div>' +
-    btn + '</div>';
+  const btn = readOnly ? "" : '<button class="btn btn--gold btn--block fc-btn" data-rate="' + esc(p.id) + '">' + (r ? t("ratings.editRating") : t("ratings.rating")) + '</button>';
+  return '<div class="fcard">' +
+    '<div class="fc-glow"></div>' +
+    '<div class="fc-top">' +
+      '<div class="fc-ovr"><b>' + (avg === null ? "—" : num(avg)) + '</b><span>' + t("ratings.bSpanOverallRating").replace(/<[^>]*>/g, "") + '</span></div>' +
+      '<span class="fc-month">' + monthLabel(month) + '</span>' +
+    '</div>' +
+    '<div class="fc-photo" data-av="' + esc(p.id) + '">' + FIFA_SIL + '</div>' +
+    '<div class="fc-name">' + esc(p.name) + '</div>' +
+    '<div class="fc-meta">' + esc(sub) + '</div>' +
+    '<div class="fc-stats">' + stats + '</div>' +
+    '<div class="fc-foot">' + (r ? t("ratings.ratedByB") + esc(byName) + '</b>' + (when ? ' · ' + when : '') : t("ratings.noRatingForThis")) + '</div>' +
+    btn +
+  '</div>';
 }
 var COACH_SCOPE_KEY = "lyonaim.v2.coachbranch";
 /* كل مجموعات المدرب — من غير أي تقييد بفرع */
