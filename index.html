@@ -160,11 +160,16 @@ textarea{min-height:84px;resize:vertical;line-height:1.7}
 .seg button.on[data-v="present"]{background:#1E4636;border-color:#3F8A63;color:#D8F3E4}
 .seg button.on[data-v="absent"]{background:#4A2029;border-color:#A3454F;color:#FFD9DB}
 /* صف الحضور: الاسم والزرارين في سطر واحد عشان تشوف أكبر عدد لاعبين على الشاشة */
+.row-title--badge{display:flex;align-items:center;gap:6px;min-width:0}
+.row-title--badge .rt-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sel-crest{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:0 0 auto;display:block;background:#fff;border:1.5px solid #C9A227;box-shadow:0 0 0 1px rgba(201,162,39,.28);box-sizing:border-box}
 .pd-head{display:flex;align-items:center;gap:10px;min-width:0}
 .pd-av{width:44px;height:44px;border-radius:14px;font-size:15px;flex:0 0 auto}
 .att-row{display:flex;align-items:center;gap:10px;padding:7px 12px;margin-bottom:6px}
 .att-who{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
 .att-name{font-size:13px;font-weight:800;line-height:1.3;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.att-row .att-name.att-name--badge{display:flex;align-items:center;gap:6px;white-space:normal;overflow:visible;-webkit-line-clamp:unset}
+.att-row .att-name.att-name--badge .rt-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .att-row .seg{width:132px;flex:0 0 auto;gap:6px}
 .att-row .seg button{min-height:44px;font-size:12px;padding:0 2px}
 
@@ -519,6 +524,9 @@ body.has-nav{padding-bottom:0}
 .row--std .row-meta{font-size:12px;line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row--std--auto{height:auto;min-height:64px;padding:10px 12px}
 .row--std--auto .row-title{display:block;overflow:visible;-webkit-line-clamp:unset}
+/* اسم اللاعب + شعار الاتحاد في سطر واحد (لازم يتغلب على .row--std .row-title) */
+.row .row-title.row-title--badge{display:flex;align-items:center;gap:6px;min-width:0;white-space:normal;overflow:visible;-webkit-line-clamp:unset}
+.row .row-title.row-title--badge .rt-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .row--std .dot{display:inline-block;width:7px;height:7px;border-radius:50%;vertical-align:middle;margin-inline-end:6px;position:relative;top:-1px}
 .row--std .dot--on{background:#3ddc97}
 .row--std .dot--off{background:#7b8494}
@@ -616,7 +624,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "55";
+var APP_BUILD = "58";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
 (function () {
   try {
@@ -1062,6 +1070,8 @@ var normAr = (s) => String(s == null ? "" : s)
   .toLowerCase();
 var LANG_KEY = "lyonaim.v2.lang";
 var AVATAR_KEY = "lyonaim.v2.avatar";
+/* شعار الاتحاد المصري — صغير مدمج كـdata URI (48px) عشان التطبيق يفضل ملف واحد */
+var SEL_CREST = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAulBMVEX////7+/vZ2dmXl5dHV1Y4ODgODAwCAgInJyeNl5Xm5+aHh4ctNzUXFxdIR0doaGirtbDHx8d5eXlaYWBZWVm2tranp6fs8e2gpqL+/v6UXGPiJDvoWmvvmqX30NX9/f3cDCXcAAbdABToDijhAAzbvsPkARrmNkvRd4O22sVunYItDg/xABubAhJmEhXJ3tVhcG6m1LiExp6Uz6vN6Nh6wpbf7eVnuYe+481zvpBPrnQtoFlywI8Okj/HaCGxAAAEwElEQVRIx31Wi3baOBAdS9iSJfSsLJMnkKRJvU2W5WFczO7//9aObGhom3bOAYykO++5MsClZPghdJIXjLGC8UlJTosfC+4IOWVKF8Y6qozPuZpK8QeIMIxNHcgSgH5Kyp1WigXxO/WesUpa8B5coHhaBl8BRM78B0YyILwwEgJICdI44oO39bhnFSc/IzKwTFkX7Sx6EQz10qXlWhDiqkoyZn9EZECZd5Ra44spK5SWtPQmifdSltF5Vl4i0vkQXel9CjvJ1EdSZ1fvR+IlIvkjhSfaAnA2lMDD9c3t3f08bc8zFERceEWY8QigQCTVgwUNcL1YPiRQdlIq2XvkSoN3JrhYYl4qnpeE+DnEu8fl01MCfR7SpRV8xxqoJHqPBUPjMpWMSKcn97cPT8/PCHp8+fK5zgo/mhAsUgkmZyziQgZ+aIYSHVPN/cvyefGcQMvFyzUTgwGDptAdDDUO+DDYCXiesb/gboFGBnl6/GqGfivyEupQpVAjZkOlTgCBpzn2Sl7Dl4cT5PWtSCakAm/AYT6DkMkxxoyTXqFFigg0O4aShEkE5EUEGrB0+ZDgQbyDZFGJlORwBZ9vEuLh9e8pHsFhyUkVSIzJdX2qAgZhdO6HQnIH87vHp+QT1oKOKmOgsR5SjFLhgyhBG+PqAl1Lnojk14JRODWPCnmZ0om9JoNNzUOi8hGDGysv4ApT/Pr1E3CuixHCuRRjV3uSeRU9p5GW2ETDblJyd4NBsBnUTmo1GpJQYyBZ+qvj1Jks1KOXmDqAK7gugMl7gdXIVrN/pgrzMtQObaJ6TbywWJRzy2PLWAbs7XXxePNye3uHojEjTtQTZA6P4+FsCQGPjR3MMOJqAAx1X6I8vtzKoFmuJKXY75g3DBpdmfMTwkQGxdvrw3L5sEitX6NvJMhoMuN87SvkBAGmGhtllALUG+o9jwkInNLMgHTR1ZgzoBWglQuEgunXa1miYP5l6QtNZzyUvMyl0T6nRpc0/1SeBxGbAgJHHvkuzlnb4I+1M5vWZ/hp8GFmK7t2jvAApfqQBzfbXfpt9/i128MWJS2oEvvTpTnLNt0eVrDZrIeNrN18A9jvDnuxXWUrBGw2K2RPbD7gaYzW6x4B/be+b/t+33VN1zYA277DjWPWNW3XtqjB8HGArmD7b3NcQ98f2rbt+uOxXzd7qLvtusf/h7Y5dGkBlBw5AN3su26360/JXW8AiWV+EVN9or+BHwJPQTRZ3bXZPHXVDjbbFh+STmi6wxZ2HSTaxBxlgwn6ToIpI2to1wjYHRpAbL9p67obCViMRObZYHG+7rfQ9c3xuOvWB4D+P/y7bg6bvlv1eKxm/qyY69Tr2/+O/aobZbdOOVrBIaXh0KEmHHf+PSSCg5Oh49v9T/Xb9+eVkYwv6B4zdfgmZBql+Sk9V1Afunq43uY/0X1i0gj7WptIxXnpBCPVrxfKiPAQNZKNiYK8r1cy8sS48sfzo1eaWOqp02ES8GYTlOCURi117nBG7a/XKFHoVpyQQHITjSxzOtFaaEdRvSIfXdRYD44OE+ehKq3W2lhdk8x+fLGPAxpYgSSW7mdBa4Gk5vxvXx3g9HLCkWIMtTh01COf8T++nJxff06s8uHrz/+tQHQo5Y2WjgAAAABJRU5ErkJggg==";
 var I18N = {
   ar: {
     "menu": "القائمة",
@@ -2228,6 +2238,7 @@ function applyDir() {
 Object.assign(I18N.ar, {
   "toast.deviceSaveFailed": "تعذّر الحفظ على هذا الجهاز",
  "common.gender": "النوع",
+ "players.selection": "سيلكشن",
  "common.pickGender": "اختر",
  "toast.photoTooBig": "الصورة كبيرة أوي — جرّب صورة أصغر",
  "common.photo": "صورة",
@@ -2267,6 +2278,7 @@ Object.assign(I18N.ar, {
 Object.assign(I18N.en, {
   "toast.deviceSaveFailed": "Couldn't save on this device",
  "common.gender": "Gender",
+ "players.selection": "Selection",
  "common.pickGender": "Select",
  "toast.photoTooBig": "The photo is too large — try a smaller one",
  "common.photo": "Photo",
@@ -2814,6 +2826,24 @@ function isSelectionGroup(g) {
 }
 function selectionGroups() {
   return db.groups.filter(isSelectionGroup).slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
+}
+function isSelectionPlayer(p) {
+  if (!p) return false;
+  const ids = [p.groupId, p.selectionGroupId].filter(Boolean);
+  for (let i = 0; i < ids.length; i++) {
+    if (isSelectionGroup(store.group(ids[i]))) return true;
+  }
+  return false;
+}
+/* شعار الاتحاد جنب الاسم في أي قايمة لاعبين */
+function crestImg() {
+  return `<img class="sel-crest" src="${SEL_CREST}" alt="${esc(t("players.selection"))}" title="${esc(t("players.selection"))}" />`;
+}
+function nameTitle(p) {
+  return `<div class="row-title row-title--badge"><span class="rt-name">${esc(p.name)}</span>${isSelectionPlayer(p) ? crestImg() : ""}</div>`;
+}
+function attName(p) {
+  return `<div class="att-name att-name--badge"><span class="rt-name">${esc(p.name)}</span>${isSelectionPlayer(p) ? crestImg() : ""}</div>`;
 }
 function selectionBadge(p) {
   return p && p.selectionTeam ? `<span class="pill pill--sel">${esc(p.selectionTeam)}</span>` : "";
@@ -3565,7 +3595,7 @@ function playersView(user) {
   const row = (p) => `<div class="row row--std" data-player="${p.id}" style="cursor:pointer">
     <span class="avatar" data-av="${esc(p.id)}">${esc(initials(p.name))}</span>
     <div class="row-main">
-      <div class="row-title">${esc(p.name)}</div>
+      ${nameTitle(p)}
       <div class="row-meta">${esc(playerSub(p))}</div>
     </div>
   </div>`;
@@ -3584,7 +3614,7 @@ function playersView(user) {
       <p class="note" style="margin-top:4px">${t("ratings.theBranchHasNo")}</p>
       ${unassigned.slice(0, 10).map((p) => `<div class="row row--std">
         <span class="avatar" data-av="${esc(p.id)}">${esc(initials(p.name))}</span>
-        <div class="row-main"><div class="row-title">${esc(p.name)}</div>
+        <div class="row-main">${nameTitle(p)}
         <div class="row-meta">${esc(playerSub(p))}</div></div>
       </div>`).join("")}
       ${unassigned.length > 10 ? `<div class="row-meta" style="margin-top:6px">${t("ratings.and")} ${num(unassigned.length - 10)} ${t("ratings.more")}</div>` : ""}
@@ -4442,7 +4472,7 @@ var attendance = {
           <div class="att-who">
             <span class="avatar" data-av="${esc(p.id)}" style="width:28px;height:28px;font-size:10.5px">${esc(initials(p.name))}</span>
             <div style="flex:1 1 auto;min-width:0">
-              <div class="att-name">${esc(p.name)}</div>
+              ${attName(p)}
               ${allMode ? `<div class="att-grp">${esc(groupNameOf[String(p.id)] || "")}</div>` : ""}
             </div>
           </div>
@@ -4465,7 +4495,7 @@ var attendance = {
         <div class="card-title" style="font-size:14px">${t("tips.withoutAGroupIn")}${num(ungroupedPool.length)})</div>
         <p class="note" style="margin-top:4px">${allMode ? t("tips.chooseBirthYearsAbove") : t("tips.addThemToThis")}</p>
         ${ungroupedPool.slice(0, 12).map((p) => `<div class="row" style="margin-top:6px">
-          <div class="row-main"><div class="row-title">${esc(p.name)}</div><div class="row-meta">${t("attendance.born")} ${esc(p.birthYear)}</div></div>
+          <div class="row-main">${nameTitle(p)}<div class="row-meta">${t("attendance.born")} ${esc(p.birthYear)}</div></div>
           ${allMode ? "" : `<button class="btn btn--ghost btn--sm" data-join="${esc(p.id)}">${t("me.addToGroup")}</button>`}
         </div>`).join("")}
         ${ungroupedPool.length > 12 ? `<div class="row-meta" style="margin-top:6px">${t("ratings.and")} ${num(ungroupedPool.length - 12)} ${t("ratings.more")}</div>` : ""}
@@ -4689,7 +4719,7 @@ var ratings = {
       return `<div class="row row--std rrow" data-rate="${esc(p.id)}">
         <span class="avatar" data-av="${esc(p.id)}">${esc(initials(p.name))}</span>
         <div class="row-main">
-          <div class="row-title">${esc(p.name)}</div>
+          ${nameTitle(p)}
           <div class="row-meta">${esc(sub)}</div>
         </div>
         ${v === null ? `<span class="pill pill--gold">${t("groups.yet")}</span>` : `<span class="pill pill--ok">${num(v)}</span>`}
@@ -5676,7 +5706,7 @@ var requestsScreen = {
       <div class="row row--std row--std--auto" style="margin-bottom:0;padding:0;border:0;background:none">
         <span class="avatar">${esc(initials(r.name))}</span>
         <div class="row-main">
-          <div class="row-title">${esc(r.name)}</div>
+          ${nameTitle(r)}
           <div class="row-meta row-meta--flex"><span class="rm-y">${t("attendance.born")} ${esc(String(r.birth_date || "").slice(0, 4))}</span>${r.whatsapp ? `<span class="rm-sep">·</span><span class="rm-p" dir="ltr">${esc(r.whatsapp)}</span>` : ""}</div>
           <div class="row-meta row-meta--dim">${esc(store.branchName(r.branch_id))}</div>
         </div>
