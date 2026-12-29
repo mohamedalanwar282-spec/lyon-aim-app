@@ -946,6 +946,7 @@ function mapPlayerData(d) {
     note: p.note || "",
     category: p.category || "",
     goalkeeper: p.is_goalkeeper === true || p.is_goalkeeper === "نعم" || p.is_goalkeeper === "true" || p.is_goalkeeper === 1 || p.goalkeeper === true || p.goalkeeper === "نعم",
+    gkGroupId: p.goalkeeper_group_id || "",
     rawGroup: p.group_id || "",
     selectionGroupId: p.selection_group_id || "",
     selectionTeam: p.selection_team || "",
@@ -1054,6 +1055,7 @@ function mapBootstrap(d) {
     note: p.note || "",
     category: p.category || "",
     goalkeeper: p.is_goalkeeper === true || p.is_goalkeeper === "نعم" || p.is_goalkeeper === "true" || p.is_goalkeeper === 1 || p.goalkeeper === true || p.goalkeeper === "نعم",
+    gkGroupId: p.goalkeeper_group_id || "",
     rawGroup: p.group_id || "",
     selectionGroupId: p.selection_group_id || "",
     selectionTeam: p.selection_team || ""
@@ -3043,23 +3045,43 @@ function isGkGroup(g) {
 function gkGroupFor(branchId) {
   return db.groups.filter((g) => String(g.branchId) === String(branchId) && isGkGroup(g))[0] || null;
 }
+/* مجموعة حراس اللاعب: من الحقل اللي جاي من السيرفر، ولو مش موجود ندوّر على مجموعة الفرع */
+function gkGroupForPlayer(p) {
+  if (!p) return null;
+  if (p.gkGroupId) {
+    const own = db.groups.filter((g) => String(g.id) === String(p.gkGroupId))[0];
+    if (own) return own;
+  }
+  return p.goalkeeper ? gkGroupFor(p.branchId) : null;
+}
 /* بطاقة المجموعة اللي بتظهر في بيانات اللاعب */
 function playerGroupBox(p) {
   if (!p) return "";
   const g = store.group(p.groupId);
-  const gk = p.goalkeeper ? gkGroupFor(p.branchId) : null;
+  const gk = gkGroupForPlayer(p);
+  const isGkItself = !!gk && !!g && String(g.id) === String(gk.id);
   const rows = [];
-  if (g) {
+  /* الحارس بيدرب مع الحراس بس — مجموعته الأساسية بتظهر بالاسم من غير موعد */
+  if (g && !isGkItself) {
     rows.push(`<div class="ginfo-row"><span>${t("common.group")}</span><b>${esc(groupLabel(g))}</b></div>`);
-    rows.push(`<div class="ginfo-row"><span>${t("group.years")}</span><b>${esc(yearsLabel(g))}</b></div>`);
-    rows.push(`<div class="ginfo-row"><span>${t("group.schedule")}</span><b>${esc(scheduleLabel(g) || t("group.noSchedule"))}</b></div>`);
+    if (!gk) {
+      rows.push(`<div class="ginfo-row"><span>${t("group.years")}</span><b>${esc(yearsLabel(g))}</b></div>`);
+      rows.push(`<div class="ginfo-row"><span>${t("group.schedule")}</span><b>${esc(scheduleLabel(g) || t("group.noSchedule"))}</b></div>`);
+    }
   }
   const gkBox = gk ? `<div class="ginfo ginfo--gk">
-      <div class="ginfo-row"><span>${t("group.gkGroup")}</span><b>${esc(groupLabel(gk))}</b></div>
-      <div class="ginfo-row"><span>${t("group.schedule")}</span><b>${esc(scheduleLabel(gk) || t("group.noSchedule"))}</b></div>
+      <div class="ginfo-row"><span>${t("group.gkGroup")}</span><b>${esc(scheduleLabel(gk) || t("group.noSchedule"))}</b></div>
     </div>` : "";
   if (!rows.length && !gkBox) return "";
   return `<div class="ginfo">${rows.join("")}</div>${gkBox}`;
+}
+/* موعد اللاعب: الحارس بيشوف موعد الحراس، وغيره موعد مجموعته */
+function playerScheduleText(p) {
+  if (!p) return "";
+  const gk = gkGroupForPlayer(p);
+  if (gk) return scheduleLabel(gk) || t("group.noSchedule");
+  const g = store.group(p.groupId);
+  return g ? (scheduleLabel(g) || t("group.noSchedule")) : "";
 }
 /* اختيار السنين والأيام والساعة في فورم المجموعة */
 function yearsChipsHtml(sel) {
@@ -4677,8 +4699,8 @@ function bindAttPickers() {
 var attendance = {
   render(route, user) {
     const ALL = "__all__";
-    /* مجموعة الحراس مش بتتحسب في الحضور — الحضور على المجموعة الأساسية بس */
-    const groups = myGroups(user).filter((g) => !isGkGroup(g));
+    /* المجموعات القديمة الفاضية مش بتظهر في الحضور — اللي فيها لاعبين بتفضل */
+    const groups = myGroups(user).filter((g) => !isLegacyGroup(g) || store.activePlayersIn(g.id).length);
     if (!groups.length) {
       return { title: t("rating.attendance"), html: `<div class="wrap"><div class="empty">${NET.offline ? t("rating.noConnectionToThe") : t("rating.noGroupsAreLinked")}</div></div>` };
     }
@@ -4731,7 +4753,9 @@ var attendance = {
     const groupOf = {};
     const groupNameOf = {};
     const seenP = {};
-    (allMode ? visibleGroups : [g]).forEach((gg) => {
+    const gkMode = !allMode && isGkGroup(g);
+    const gkRoster = gkMode ? (db.players || []).filter((p) => String(p.branchId) === String(g.branchId) && p.goalkeeper && p.status !== "pending").sort((a, b) => String(a.name).localeCompare(String(b.name), "ar")) : [];
+    (allMode ? visibleGroups : (gkMode ? [] : [g])).forEach((gg) => {
       store.activePlayersIn(gg.id).forEach((p) => {
         const k = String(p.id);
         if (seenP[k]) return;
@@ -4741,6 +4765,16 @@ var attendance = {
         roster.push(p);
       });
     });
+    if (gkMode) gkRoster.forEach((p) => {
+      const k = String(p.id);
+      if (seenP[k]) return;
+      seenP[k] = 1;
+      groupOf[k] = g.id;
+      groupNameOf[k] = groupLabel(g);
+      roster.push(p);
+    });
+    /* الحارس في مجموعة مش بتاعته: بيظهر بعلامة «حارس» من غير أزرار ومش بيتحسب */
+    const markable = (p) => gkMode || !p.goalkeeper;
     const sessionOf = {};
     const draft = {};
     let anyMarked = false;
@@ -4753,8 +4787,9 @@ var attendance = {
         if (draft[r.playerId] === undefined) draft[r.playerId] = r.status || "";
       });
     });
+    roster.forEach((p) => { if (!markable(p)) delete draft[p.id]; });
     roster.forEach((p) => {
-      if (draft[p.id] === undefined) draft[p.id] = "";
+      if (markable(p) && draft[p.id] === undefined) draft[p.id] = "";
     });
     const counts = ORDER.reduce((a, k) => ({ ...a, [k]: Object.values(draft).filter((v) => v === k).length }), {});
     const markedCount = Object.values(draft).filter(Boolean).length;
@@ -4801,9 +4836,9 @@ var attendance = {
               ${allMode ? `<div class="att-grp">${esc(groupNameOf[String(p.id)] || "")}</div>` : ""}
             </div>
           </div>
-          <div class="seg">
+          ${markable(p) ? `<div class="seg">
             ${ORDER.map((k) => `<button data-set="${p.id}" data-v="${k}" class="${draft[p.id] === k ? "on" : ""}">${t(STATUS_LABEL[k])}</button>`).join("")}
-          </div>
+          </div>` : `<span class="pill pill--gold">${t("attendance.goalkeeper")}</span>`}
         </div>`).join("") : ""}
 
       ${roster.length ? `<div class="save-row"><button class="btn btn--gold btn--block" id="save-att"${markedCount ? "" : " disabled"}>${markedCount ? `${t("tips.saveAttendanceFor")} ${num(markedCount)} ${t("card.player")}` : t("common.saveAttendance")}</button></div>` : `<div class="card" style="margin-top:12px">
@@ -4830,7 +4865,8 @@ var attendance = {
       ${recent.length ? recent.map(({ s, gid, gname }) => {
       const recs = store.attendanceFor(s.id);
       const present = recs.filter((r) => r.status === "present").length;
-      const grpCount = store.activePlayersIn(gid).length;
+      const ggx = store.group(gid);
+      const grpCount = ggx && isGkGroup(ggx) ? (db.players || []).filter((p) => String(p.branchId) === String(ggx.branchId) && p.goalkeeper).length : store.activePlayersIn(gid).length;
       return `<div class="row" data-load-date="${s.date}" data-load-group="${esc(gid)}" style="cursor:pointer">
           <div class="row-main">
             <div class="row-title">${fmtDate(s.date)}</div>
@@ -5464,7 +5500,7 @@ var me = {
             <div class="card-sub">${esc(store.branchName(p.branchId))}</div>
             <div class="card-title" style="font-size:19px;margin-top:2px">${esc(p.name)}</div>
             <div class="card-sub">${p.gender ? esc(p.gender === "female" ? t("common.girl") : t("common.boy")) + " · " : ""}${esc(dataLabel(gsub))}</div>
-            ${store.group(p.groupId) ? `<div class="card-sub">${esc(yearsLabel(store.group(p.groupId)))} · ${esc(scheduleLabel(store.group(p.groupId)) || t("group.noSchedule"))}</div>` : ""}
+            ${store.group(p.groupId) ? `<div class="card-sub">${esc(playerScheduleText(p))}</div>` : ""}
             ${isStar ? `<span class="star-badge">${t("newPlayer.youAreThePlayer")}${starMonth ? " · " + esc(starMonth) : ""}</span>` : ""}
           </div>
           <span class="avatar" data-av="${esc(p.id)}" style="width:44px;height:44px;border-radius:14px;font-size:15px">${esc(initials(p.name))}</span>
