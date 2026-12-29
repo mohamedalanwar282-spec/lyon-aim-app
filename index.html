@@ -633,13 +633,25 @@ body.has-nav{padding-bottom:0}
 .appbar-in:has(#coach-branch-switch) .appbar-eyebrow{display:none}
 .appbar-in:has(#coach-branch-switch) .appbar-name{font-size:15px}
 
+/* بطاقة معلومات المجموعة: الاسم + المواليد + الموعد */
+.ginfo{margin-top:10px;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.02)}
+.ginfo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.5}
+.ginfo-row span{color:var(--muted);flex:0 0 auto}
+.ginfo-row b{font-weight:800;color:var(--ink);text-align:end}
+.ginfo--gk{margin-top:8px;border-color:rgba(195,159,81,.35);background:rgba(195,159,81,.07)}
+.ginfo--gk .ginfo-row span{color:var(--gold-300)}
+.grp-days{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.ychip{border:1px solid rgba(255,255,255,.14);background:transparent;color:var(--ink);border-radius:10px;padding:8px 11px;font:inherit;font-size:12.5px;font-weight:700;min-height:38px;cursor:pointer}
+.ychip.on{background:var(--gold-400);border-color:var(--gold-400);color:#141821}
+.ghint{margin-top:8px;font-size:12px;color:var(--muted-2);line-height:1.7}
+.grp-card .card-sub{white-space:normal}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "64";
+var APP_BUILD = "65";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
 (function () {
   try {
@@ -947,6 +959,9 @@ function mapPlayerData(d) {
     coachIds: g.coaches || [],
     coachName: g.coach || "",
     days: g.days || "",
+    time: g.time || "",
+    birthYears: (Array.isArray(g.birth_years) ? g.birth_years : (g.birth_years ? String(g.birth_years).split(/[,\s]+/) : [])).map((y) => String(y).trim()).filter(Boolean),
+    goalkeeper: g.is_goalkeeper === true || g.is_goalkeeper === "نعم" || g.is_goalkeeper === 1 || g.is_goalkeeper === "true",
     note: g.note || ""
   }));
   const attendance2 = (d.attendance || []).map((r) => ({
@@ -1022,6 +1037,9 @@ function mapBootstrap(d) {
     coachIds: g.coaches || [],
     coachName: g.coach || "",
     days: g.days || "",
+    time: g.time || "",
+    birthYears: (Array.isArray(g.birth_years) ? g.birth_years : (g.birth_years ? String(g.birth_years).split(/[,\s]+/) : [])).map((y) => String(y).trim()).filter(Boolean),
+    goalkeeper: g.is_goalkeeper === true || g.is_goalkeeper === "نعم" || g.is_goalkeeper === 1 || g.is_goalkeeper === "true",
     note: g.note || ""
   }));
   const players = (d.players || []).map((p) => ({
@@ -1066,7 +1084,16 @@ function mapBootstrap(d) {
     branchId: r.branch_id,
     groupId: r.group_id || ""
   }));
-  return { branches, groups, players, attendance: attendance2, settings: d.settings || {}, user: d.user || null };
+  /* فرق السيلكشن بتيجي في مفتاح منفصل عن المجموعات */
+  const selectionGroups2 = (d.selection_groups || []).map((g) => ({
+    id: g.id,
+    name: g.name,
+    branchId: g.branch_id,
+    days: g.days || "",
+    time: g.time || "",
+    birthYears: (Array.isArray(g.birth_years) ? g.birth_years : (g.birth_years ? String(g.birth_years).split(/[,\s]+/) : [])).map((y) => String(y).trim()).filter(Boolean)
+  }));
+  return { branches, groups, players, selectionGroups: selectionGroups2, attendance: attendance2, settings: d.settings || {}, user: d.user || null };
 }
 
 // src/app.js
@@ -1364,6 +1391,16 @@ Object.assign(I18N.ar, {
  "common.allBranches2": "كل الفروع",
  "common.allTime": "كل الفترات",
  "common.am": " ص",
+ "group.allYears": "جميع المواليد",
+ "group.birthYears": "سنين الميلاد",
+ "group.days": "أيام التدريب",
+ "group.gkGroup": "مجموعة حراس المرمى",
+ "group.noSchedule": "الموعد لسه متحددش",
+ "group.schedule": "الموعد",
+ "group.time": "الساعة",
+ "group.years": "المواليد",
+ "group.hintYears": "دوس على السنين اللي المجموعة بتاعتها — من غير أي اختيار = جميع المواليد",
+ "group.preview": "هتظهر كده",
  "common.apr": "أبريل",
  "common.aug": "أغسطس",
  "common.backArrow": "→",
@@ -1886,6 +1923,16 @@ Object.assign(I18N.en, {
  "common.allBranches2": "All branches",
  "common.allTime": "All time",
  "common.am": " AM",
+ "group.allYears": "All birth years",
+ "group.birthYears": "Birth years",
+ "group.days": "Training days",
+ "group.gkGroup": "Goalkeepers group",
+ "group.noSchedule": "Schedule not set",
+ "group.schedule": "Schedule",
+ "group.time": "Time",
+ "group.years": "Birth years",
+ "group.hintYears": "Tap the years this group covers — none selected = all birth years",
+ "group.preview": "Preview",
  "common.apr": "Apr",
  "common.aug": "Aug",
  "common.backArrow": "←",
@@ -2868,6 +2915,8 @@ function isSelectionGroup(g) {
   return !!g && String(g.branchId || "") === SELECTION_BRANCH;
 }
 function selectionGroups() {
+  const own = Array.isArray(db.selectionGroups) ? db.selectionGroups : [];
+  if (own.length) return own.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
   return db.groups.filter(isSelectionGroup).slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
 }
 function isSelectionPlayer(p) {
@@ -2930,13 +2979,163 @@ function arFromEn(v) {
   return out.replace(/[ \t]{2,}/g, " ").trim();
 }
 /* اسم جاي من الشيت: عربي في العربية وإنجليزي في الإنجليزية */
+/* نطاق سنين جوّه نص عربي بيتقلب في العرض — بنلفّه في علامة اتجاه عشان يظهر 2010–2014 */
+function fixRanges(v) {
+  return String(v == null ? "" : v).replace(/(\u2066)?(\d{4})\s*[–—-]\s*(\d{4})(\u2069)?/g, function (m, a, y1, y2, b) {
+    if (a && b) return m;
+    return "\u2066" + y1 + "–" + y2 + "\u2069";
+  });
+}
 function dataLabel(v) {
   var s = String(v == null ? "" : v);
   if (!s) return s;
-  return curLang() === "en" ? enData(s) : arFromEn(s);
+  return fixRanges(curLang() === "en" ? enData(s) : arFromEn(s));
+}
+/* المجموعات القديمة (مجموعة لكل سنة ميلاد) ملهاش birth_years — بنخفيها من صفحة الفروع */
+function isLegacyGroup(g) {
+  return !(g && Array.isArray(g.birthYears) && g.birthYears.length);
 }
 function groupLabel(g) {
   return dataLabel(g && g.name ? g.name : "");
+}
+/* ===== المجموعة بقت: اسم + سنين ميلاد + أيام تدريب + ساعة ===== */
+function groupYears(g) {
+  if (!g) return [];
+  const arr = Array.isArray(g.birthYears) ? g.birthYears.map((y) => String(y).trim()).filter(Boolean) : [];
+  if (arr.length) return arr;
+  const m = String(g.name || "").match(/20\d{2}/g);
+  return m || [];
+}
+function yearsLabel(g) {
+  const ys = [];
+  groupYears(g).map(Number).filter((y) => y > 1900).sort((a, b) => a - b).forEach((y) => { if (ys.indexOf(y) < 0) ys.push(y); });
+  if (!ys.length) return t("group.allYears");
+  if (ys.length === 1) return t("common.born") + ys[0];
+  if (ys[ys.length - 1] - ys[0] === ys.length - 1) return t("common.born") + "\u2066" + ys[0] + "–" + ys[ys.length - 1] + "\u2069";
+  return t("common.born") + "\u2066" + ys.join(t("common.comma")) + "\u2069";
+}
+function timeLabel(v) {
+  const s = String(v || "").trim();
+  if (!s) return "";
+  const m = s.match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return dataLabel(s);
+  const h = Number(m[1]);
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return h12 + ":" + m[2] + (h >= 12 ? t("common.pm") : t("common.am"));
+}
+function scheduleLabel(g) {
+  if (!g) return "";
+  return [dataLabel(g.days || ""), timeLabel(g.time)].filter(Boolean).join(" · ");
+}
+/* سطر كامل: مواليد … · الاثنين والخميس 6:00 م */
+function groupMeta(g) {
+  if (!g) return "";
+  return [yearsLabel(g), scheduleLabel(g) || t("group.noSchedule")].filter(Boolean).join(" · ");
+}
+function groupOptionLabel(g) {
+  return [groupLabel(g), yearsLabel(g)].filter(Boolean).join(" — ");
+}
+function isGkGroup(g) {
+  if (!g) return false;
+  if (g.goalkeeper === true) return true;
+  return /حراس|حارس|goalkeep|^gk$/i.test(String(g.name || ""));
+}
+function gkGroupFor(branchId) {
+  return db.groups.filter((g) => String(g.branchId) === String(branchId) && isGkGroup(g))[0] || null;
+}
+/* بطاقة المجموعة اللي بتظهر في بيانات اللاعب */
+function playerGroupBox(p) {
+  if (!p) return "";
+  const g = store.group(p.groupId);
+  const gk = p.goalkeeper ? gkGroupFor(p.branchId) : null;
+  const rows = [];
+  if (g) {
+    rows.push(`<div class="ginfo-row"><span>${t("common.group")}</span><b>${esc(groupLabel(g))}</b></div>`);
+    rows.push(`<div class="ginfo-row"><span>${t("group.years")}</span><b>${esc(yearsLabel(g))}</b></div>`);
+    rows.push(`<div class="ginfo-row"><span>${t("group.schedule")}</span><b>${esc(scheduleLabel(g) || t("group.noSchedule"))}</b></div>`);
+  }
+  const gkBox = gk ? `<div class="ginfo ginfo--gk">
+      <div class="ginfo-row"><span>${t("group.gkGroup")}</span><b>${esc(groupLabel(gk))}</b></div>
+      <div class="ginfo-row"><span>${t("group.schedule")}</span><b>${esc(scheduleLabel(gk) || t("group.noSchedule"))}</b></div>
+    </div>` : "";
+  if (!rows.length && !gkBox) return "";
+  return `<div class="ginfo">${rows.join("")}</div>${gkBox}`;
+}
+/* اختيار السنين والأيام والساعة في فورم المجموعة */
+function yearsChipsHtml(sel) {
+  const on = (sel || []).map(String);
+  const out = [];
+  for (let y = 2022; y >= 2008; y--) out.push(`<button type="button" class="ychip${on.indexOf(String(y)) >= 0 ? " on" : ""}" data-year="${y}">${y}</button>`);
+  return `<div class="grp-days">${out.join("")}</div>`;
+}
+/* الشيت بيكتب الأيام بصيغ مختلفة (الاتنين / الاثنين، التلات / الثلاثاء) — بنقبلهم كلهم */
+var DAY_VARIANTS = {
+  "الأحد": ["الأحد", "الاحد", "الحد"],
+  "الاثنين": ["الاثنين", "الاتنين", "الاتنين"],
+  "الثلاثاء": ["الثلاثاء", "التلات", "الثلاث"],
+  "الأربعاء": ["الأربعاء", "الاربعاء", "الأربع"],
+  "الخميس": ["الخميس"],
+  "الجمعة": ["الجمعة"],
+  "السبت": ["السبت"]
+};
+function daySpell(text, day) {
+  const t2 = String(text || "");
+  const list = DAY_VARIANTS[day] || [day];
+  for (let i = 0; i < list.length; i++) if (t2.indexOf(list[i]) >= 0) return list[i];
+  return day;
+}
+function daysChipsHtml(text) {
+  const on = String(text || "");
+  const en = curLang() === "en";
+  return `<div class="grp-days">${AR_DAYS.map((d, i) => `<button type="button" class="ychip${daySpell(on, d) !== d || on.indexOf(d) >= 0 ? " on" : ""}" data-day="${d}">${en ? EN_DAYS[i] : d}</button>`).join("")}</div>`;
+}
+function timeOptionsHtml(cur) {
+  const out = [`<option value="">—</option>`];
+  for (let h = 14; h <= 23; h++) {
+    ["00", "30"].forEach((m) => {
+      const v = String(h).padStart(2, "0") + ":" + m;
+      out.push(`<option value="${v}" ${String(cur || "") === v ? "selected" : ""}>${timeLabel(v)}</option>`);
+    });
+  }
+  return out.join("");
+}
+function bindGroupForm(form) {
+  if (!form) return;
+  const yIn = form.querySelector('input[name="birthYears"]');
+  const dIn = form.querySelector('input[name="days"]');
+  form.querySelectorAll(".ychip[data-year]").forEach((b) => {
+    b.onclick = () => {
+      b.classList.toggle("on");
+      const set = yIn.value ? yIn.value.split(",").filter(Boolean) : [];
+      const y = b.dataset.year;
+      const i = set.indexOf(y);
+      if (b.classList.contains("on") && i < 0) set.push(y);
+      if (!b.classList.contains("on") && i >= 0) set.splice(i, 1);
+      set.sort();
+      yIn.value = set.join(",");
+      updateGroupPreview(form);
+    };
+  });
+  form.querySelectorAll(".ychip[data-day]").forEach((b) => {
+    b.onclick = () => {
+      b.classList.toggle("on");
+      const days = Array.from(form.querySelectorAll(".ychip[data-day].on")).map((x) => x.dataset.day);
+      dIn.value = days.map((d) => daySpell(dIn.getAttribute("data-orig") || dIn.value, d)).join(" و");
+      updateGroupPreview(form);
+    };
+  });
+  const nm = form.querySelector('input[name="name"]');
+  if (nm) nm.oninput = () => updateGroupPreview(form);
+  const ts = form.querySelector('select[name="time"]');
+  if (ts) ts.onchange = () => updateGroupPreview(form);
+  updateGroupPreview(form);
+}
+function updateGroupPreview(form) {
+  const box = form && form.querySelector(".ghint");
+  if (!box) return;
+  const val = (sel) => { const e = form.querySelector(sel); return e ? e.value : ""; };
+  const fake = { name: val('input[name="name"]'), birthYears: val('input[name="birthYears"]') ? val('input[name="birthYears"]').split(",") : [], days: val('input[name="days"]'), time: val('select[name="time"]') };
+  box.textContent = [String(fake.name || "").trim(), yearsLabel(fake), scheduleLabel(fake)].filter(Boolean).join(" — ");
 }
 /* اسم الفرع بالعربي في الواجهة العربية وبالإنجليزي في الإنجليزية */
 function branchLabel(b) {
@@ -2952,7 +3151,9 @@ function branchLabel(b) {
 function groupForYear(branchId, year) {
   const y = String(year || "");
   if (!y) return "";
-  const gs = db.groups.filter((g) => String(g.branchId) === String(branchId));
+  const gs = db.groups.filter((g) => String(g.branchId) === String(branchId) && !isGkGroup(g));
+  const byYears = gs.filter((g) => groupYears(g).indexOf(y) >= 0);
+  if (byYears.length) return byYears[0].id;
   const named = gs.filter((g) => {
     const n = normAr(g.name);
     return n.indexOf("مواليد") >= 0 || n.indexOf("birth") >= 0;
@@ -2995,7 +3196,8 @@ function isCoachLike(u) {
 }
 /* قائمة المستخدمين اللي بتغذي اختيار المدرب — من السيرفر في الوضع الحقيقي */
 function pickerUsers() {
-  return db.remote ? (db.remoteUsers || []) : (db.users || []);
+  if (!db.remote) return db.users || [];
+  return Array.isArray(db.remoteUsers) ? db.remoteUsers : [];
 }
 function loadPickerUsers() {
   if (!db.remote || db.usersLoaded) return;
@@ -3179,6 +3381,7 @@ async function applyBootstrap(d) {
   syncSessionUser(m.user);
   db.branches = m.branches.length ? m.branches : db.branches;
   db.groups = m.groups.length ? m.groups : db.groups;
+  db.selectionGroups = (m.selectionGroups || []).length ? m.selectionGroups : (db.selectionGroups || []);
   db.players = m.players;
   const rows = m.attendance.map((r, i) => ({ id: "att-" + i, playerId: r.playerId, date: r.date, status: r.status, groupId: r.groupId, branchId: r.branchId }));
   const seen = {};
@@ -3610,7 +3813,7 @@ function registerView() {
 function branchesView(user) {
   const list = user.role === "branch" ? db.branches.filter((b) => (user.branchIds || []).includes(b.id)) : db.branches;
   const cards = list.map((b) => {
-    const groups = db.groups.filter((g) => g.branchId === b.id);
+    const groups = db.groups.filter((g) => g.branchId === b.id && !isLegacyGroup(g));
     const players = playersInBranch(b.id);
     return `<div class="card" data-branch="${b.id}" style="cursor:pointer">
       <div class="card-head">
@@ -3636,7 +3839,7 @@ function branchesView(user) {
 function branchDetailView(branchId, user) {
   const b = store.branch(branchId);
   if (!b) return `<div class="wrap"><div class="empty">${t("common.branchNotFound")}</div></div>`;
-  const groups = db.groups.filter((g) => g.branchId === branchId);
+  const groups = db.groups.filter((g) => g.branchId === branchId && !isLegacyGroup(g));
   loadPickerUsers();
   const coaches = pickerUsers().filter(isCoachLike);
   return `<div class="wrap">
@@ -3648,19 +3851,32 @@ function branchDetailView(branchId, user) {
     <div class="section-title">${t("common.groups")}${num(groups.length)})</div>
     ${groups.map((g) => {
     const coach = store.coach(g.coachId);
-    const count = db.players.filter((p) => p.groupId === g.id && p.status !== "pending").length;
-    return `<div class="row">
-        <div class="row-main">
-          <div class="row-title">${esc(groupLabel(g))}</div>
-          <div class="row-meta">${coach ? esc(coach.name) : t("requests.noCoach")} · ${num(count)} ${t("card.player")}</div>
+    const count = isGkGroup(g) ? playersInBranch(branchId).filter((p) => p.goalkeeper).length : db.players.filter((p) => p.groupId === g.id && p.status !== "pending").length;
+    return `<div class="card grp-card">
+        <div class="card-head">
+          <div style="min-width:0">
+            <div class="card-title" style="font-size:14px">${esc(groupLabel(g))}</div>
+            <div class="card-sub">${esc(groupMeta(g))}</div>
+            <div class="card-sub">${coach ? esc(coach.name) : t("requests.noCoach")} · ${num(count)} ${t("card.player")}</div>
+          </div>
+          ${(user.role === "admin" || (user.role === "branch" && (user.branchIds || []).includes(branchId))) ? `<button class="btn btn--ghost btn--sm" data-edit-group="${g.id}">${t("common.edit")}</button>` : ""}
         </div>
-        ${(user.role === "admin" || (user.role === "branch" && (user.branchIds || []).includes(branchId))) ? `<button class="btn btn--ghost btn--sm" data-edit-group="${g.id}">${t("common.edit")}</button>` : ""}
       </div>`;
   }).join("")}
     ${user.role === "admin" ? `<div class="card card--flat" style="margin-top:12px">
       <div class="card-title" style="font-size:14px">${t("common.addGroup")}</div>
       <form id="group-form" data-branch="${branchId}" style="margin-top:8px">
         <div class="field"><input class="input" name="name" placeholder="${t("common.groupNameEG")}" required /></div>
+        <div class="field"><label>${t("group.birthYears")}</label>
+          <input type="hidden" name="birthYears" value="" />
+          ${yearsChipsHtml([])}
+          <div class="ghint">${t("group.hintYears")}</div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>${t("group.days")}</label><input type="hidden" name="days" value="" />${daysChipsHtml("")}</div>
+        </div>
+        <div class="field"><label>${t("group.time")}</label><select class="select" name="time">${timeOptionsHtml("")}</select></div>
+        <div class="ghint" style="font-weight:700;color:var(--gold-300)"></div>
         <div class="field"><label>${t("ratings.coach")}</label><select class="select" name="coachId">
           <option value="">${t("requests.noCoach")}</option>
           ${coaches.map((c) => `<option value="${c.id}">${esc(enPerson(c.name, c.name_en))}</option>`).join("")}
@@ -3779,7 +3995,8 @@ function playerDetailView(playerId, user) {
         <div class="kpi"><b${rate === null ? ' class="kpi-na"' : ""}>${rate === null ? "—" : rate + "%"}</b><span>${t("attendance.rate")}</span></div>
         <div class="kpi"><b>${rating ? store.avg(rating) : "—"}</b><span>${t("attendance.rating")}</span></div>
       </div>
-      <div class="row-meta" style="margin-top:10px">${p.gender ? esc(p.gender === "female" ? t("common.girl") : t("common.boy")) + " · " : ""}${t("attendance.born")} ${esc(p.birthYear)} · ${esc(p.phone)}</div>
+      <div class="row-meta" style="margin-top:10px">${esc([p.gender ? (p.gender === "female" ? t("common.girl") : t("common.boy")) : "", p.birthYear ? t("attendance.born") + " " + p.birthYear : "", p.phone || ""].filter(Boolean).join(" · "))}</div>
+      ${playerGroupBox(p)}
       ${p.selectionTeam ? `<div style="margin-top:10px">${selectionBadge(p)}</div>` : ""}
     </div>
     ${isPending && !user.remote ? `<div class="card">
@@ -3818,8 +4035,11 @@ function playerDetailView(playerId, user) {
           <div class="field"><label>${t("common.branch")}</label><select class="select" name="branchId">${(db.branches.length ? db.branches : BRANCHES).filter((b) => String(b.id) !== SELECTION_BRANCH && (user.role !== "branch" || (user.branchIds || []).includes(b.id))).map((b) => `<option value="${b.id}" ${String(b.id) === String(p.branchId) ? "selected" : ""}>${esc(branchLabel(b))}</option>`).join("")}</select></div>
           <div class="field"><label>${t("attendance.goalkeeper")}</label><label class="pw-check" style="height:36px;display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" name="goalkeeper" ${p.goalkeeper ? "checked" : ""} /> <span>${t("attendance.goalkeeperYes")}</span></label></div>
         </div>
+        <div class="field"><label>${t("common.group")}</label><select class="select" name="groupId"><option value="">${t("attendance.noGroup")}</option>${db.groups.filter((g) => String(g.branchId) === String(p.branchId) && (!isLegacyGroup(g) || String(g.id) === String(p.groupId))).map((g) => `<option value="${g.id}" ${String(g.id) === String(p.groupId) ? "selected" : ""}>${esc(groupOptionLabel(g))}</option>`).join("")}</select>
+          <div class="ghint" id="group-hint">${esc(store.group(p.groupId) ? [yearsLabel(store.group(p.groupId)), scheduleLabel(store.group(p.groupId)) || t("group.noSchedule")].join(" · ") : "")}</div>
+          <div class="ghint" id="gk-hint" style="display:none;color:var(--gold-300)"></div>
+        </div>
         <div class="field"><label>${t("attendance.selectionTeam")}</label><select class="select" name="selectionGroupId"><option value="">${t("attendance.noSelection")}</option>${selectionGroups().map((g) => `<option value="${esc(g.id)}" ${p.selectionGroupId === g.id ? "selected" : ""}>${esc(groupLabel(g))}</option>`).join("")}</select></div>
-        <div class="field"><label>${t("common.group")}</label><select class="select" name="groupId"><option value="">${t("attendance.noGroup")}</option>${db.groups.filter((g) => String(g.branchId) === String(p.branchId)).map((g) => `<option value="${g.id}" ${String(g.id) === String(p.groupId) ? "selected" : ""}>${esc(groupLabel(g))}</option>`).join("")}</select></div>
         <div class="field"><label>${t("attendance.notes")}</label><input class="input" name="note" value="${esc(p.note || "")}" placeholder="${t("attendance.optional")}" /></div>
         <button class="btn btn--gold btn--block" type="submit" id="save-player">${t("attendance.savePlayerData")}</button>
       </form>
@@ -4457,7 +4677,8 @@ function bindAttPickers() {
 var attendance = {
   render(route, user) {
     const ALL = "__all__";
-    const groups = myGroups(user);
+    /* مجموعة الحراس مش بتتحسب في الحضور — الحضور على المجموعة الأساسية بس */
+    const groups = myGroups(user).filter((g) => !isGkGroup(g));
     if (!groups.length) {
       return { title: t("rating.attendance"), html: `<div class="wrap"><div class="empty">${NET.offline ? t("rating.noConnectionToThe") : t("rating.noGroupsAreLinked")}</div></div>` };
     }
@@ -4546,7 +4767,7 @@ var attendance = {
         <div class="card-head">
           <div>
             <div class="card-title">${esc(groupLabel(g))}</div>
-            <div class="card-sub">${esc(store.branchName(g.branchId))} · ${dayName(ui.date)}${trainingDay ? "" : t("common.notATrainingDay")}${allMode ? ` · ${num(visibleGroups.length)} ${t("card.group")}` : ""}</div>
+            <div class="card-sub">${esc(store.branchName(g.branchId))} · ${dayName(ui.date)}${trainingDay ? "" : t("common.notATrainingDay")}${allMode ? ` · ${num(visibleGroups.length)} ${t("card.group")}` : (g.time ? ` · ${esc(timeLabel(g.time))}` : "")}</div>
           </div>
           <span class="pill ${anyMarked ? "pill--ok" : "pill--gold"}">${anyMarked ? t("common.saved") : t("common.notSaved")}</span>
         </div>
@@ -5243,6 +5464,7 @@ var me = {
             <div class="card-sub">${esc(store.branchName(p.branchId))}</div>
             <div class="card-title" style="font-size:19px;margin-top:2px">${esc(p.name)}</div>
             <div class="card-sub">${p.gender ? esc(p.gender === "female" ? t("common.girl") : t("common.boy")) + " · " : ""}${esc(dataLabel(gsub))}</div>
+            ${store.group(p.groupId) ? `<div class="card-sub">${esc(yearsLabel(store.group(p.groupId)))} · ${esc(scheduleLabel(store.group(p.groupId)) || t("group.noSchedule"))}</div>` : ""}
             ${isStar ? `<span class="star-badge">${t("newPlayer.youAreThePlayer")}${starMonth ? " · " + esc(starMonth) : ""}</span>` : ""}
           </div>
           <span class="avatar" data-av="${esc(p.id)}" style="width:44px;height:44px;border-radius:14px;font-size:15px">${esc(initials(p.name))}</span>
@@ -5311,6 +5533,7 @@ var branchesScreen = {
         html: branchDetailView(route.param, user),
         mount() {
           const gf = document.getElementById("group-form");
+          bindGroupForm(gf);
           if (gf) gf.onsubmit = async (e) => {
             e.preventDefault();
             const d = Object.fromEntries(new FormData(gf));
@@ -5325,7 +5548,10 @@ var branchesScreen = {
                 branch_id: gf.dataset.branch,
                 coaches: d.coachId ? [d.coachId] : [],
                 note: "",
-                days: ""
+                days: String(d.days || ""),
+                time: String(d.time || ""),
+                birth_years: String(d.birthYears || "").split(",").map((x) => Number(x)).filter((x) => x > 1900),
+                is_goalkeeper: isGkGroup({ name: String(d.name || "").trim() })
               });
               await refreshRemote();
               toast(t("toast.groupAdded"), "ok");
@@ -5373,6 +5599,14 @@ var groupScreen = {
       <div class="card">
         <form id="edit-group">
           <div class="field"><label>${t("requests.groupName")}</label><input class="input" name="name" value="${esc(g.name)}" required /></div>
+          <div class="field"><label>${t("group.birthYears")}</label>
+            <input type="hidden" name="birthYears" value="${esc((g.birthYears || []).join(","))}" />
+            ${yearsChipsHtml(g.birthYears || [])}
+            <div class="ghint">${t("group.hintYears")}</div>
+          </div>
+          <div class="field"><label>${t("group.days")}</label><input type="hidden" name="days" value="${esc(g.days || "")}" />${daysChipsHtml(g.days || "")}</div>
+          <div class="field"><label>${t("group.time")}</label><select class="select" name="time">${timeOptionsHtml(g.time || "")}</select></div>
+          <div class="ghint" style="font-weight:700;color:var(--gold-300)"></div>
           <div class="field"><label>${t("requests.responsibleCoach")}</label>
             <select class="select" name="coachId">
               <option value="">${t("requests.noCoach")}</option>
@@ -5390,6 +5624,7 @@ var groupScreen = {
       mount() {
         const f = document.getElementById("edit-group");
         if (!f) return;
+        bindGroupForm(f);
         const branchId = g.branchId;
         f.onsubmit = async (e) => {
           e.preventDefault();
@@ -5410,6 +5645,9 @@ var groupScreen = {
           if (!db.remote) {
             g.name = name;
             g.coachId = d.coachId || null;
+            g.days = String(d.days || "");
+            g.time = String(d.time || "");
+            g.birthYears = String(d.birthYears || "").split(",").filter(Boolean);
             save();
             toast(t("toast.saved"), "ok");
             go("branches/" + branchId);
@@ -5426,7 +5664,10 @@ var groupScreen = {
               branch_id: branchId,
               coaches: d.coachId ? [d.coachId] : [],
               note: g.note || "",
-              days: g.days || ""
+              days: String(d.days || ""),
+              time: String(d.time || ""),
+              birth_years: String(d.birthYears || "").split(",").map((x) => Number(x)).filter((x) => x > 1900),
+              is_goalkeeper: isGkGroup({ name })
             });
             await refreshRemote();
             toast(t("toast.saved"), "ok");
@@ -5599,12 +5840,35 @@ var playersScreen = {
           if (ef) {
             const bsel = ef.querySelector('select[name="branchId"]');
             const gsel = ef.querySelector('select[name="groupId"]');
+            const pNow = store.player(route.param) || {};
+            const updHints = () => {
+              const gNow = db.groups.filter((x) => x.id === gsel.value)[0];
+              const gh = document.getElementById("group-hint");
+              if (gh) gh.textContent = gNow ? [yearsLabel(gNow), scheduleLabel(gNow) || t("group.noSchedule")].join(" · ") : t("attendance.thePlayerIsPlaced");
+              const cb = ef.querySelector('input[name="goalkeeper"]');
+              const gk = gkGroupFor(bsel.value || pNow.branchId);
+              const gkh = document.getElementById("gk-hint");
+              if (gkh) {
+                if (cb && cb.checked && gk) {
+                  gkh.style.display = "";
+                  gkh.textContent = t("group.gkGroup") + ": " + (scheduleLabel(gk) || t("group.noSchedule"));
+                } else {
+                  gkh.style.display = "none";
+                  gkh.textContent = "";
+                }
+              }
+            };
             if (bsel && gsel) bsel.onchange = () => {
               const yr = (ef.querySelector('input[name="birthYear"]') || {}).value || "";
               const gid = groupForYear(bsel.value, yr);
               const list = db.groups.filter((g) => String(g.branchId) === String(bsel.value));
-              gsel.innerHTML = `<option value="">${t("attendance.noGroup")}</option>` + list.map((g) => `<option value="${g.id}" ${String(g.id) === String(gid) ? "selected" : ""}>${esc(groupLabel(g))}</option>`).join("");
+              gsel.innerHTML = `<option value="">${t("attendance.noGroup")}</option>` + list.map((g) => `<option value="${g.id}" ${String(g.id) === String(gid) ? "selected" : ""}>${esc(groupOptionLabel(g))}</option>`).join("");
+              updHints();
             };
+            if (gsel) gsel.onchange = updHints;
+            const cbk = ef.querySelector('input[name="goalkeeper"]');
+            if (cbk) cbk.onchange = updHints;
+            updHints();
           }
           if (ef) ef.onsubmit = async (e) => {
             e.preventDefault();
