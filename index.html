@@ -495,8 +495,13 @@ details.adv[open]>summary::after{content:"▴"}
 .btn--off{background:rgba(195,159,81,.14);color:#9A8A63;border:1px dashed rgba(195,159,81,.45);box-shadow:none}
 .skill-tag{font-size:9px;font-weight:900;color:#0F1B33;background:linear-gradient(180deg,#E7CE97,#CDA85C);padding:1px 5px;border-radius:999px;margin-inline-start:5px}
 .skill--empty .skill-top span:last-child{color:#E0924A;font-weight:800}
-.skill--empty input[type=range]::-webkit-slider-runnable-track{background:transparent;border:1px dashed rgba(224,146,74,.55)}
-.skill--empty input[type=range]::-webkit-slider-thumb{background:transparent;border:2px dashed rgba(224,146,74,.85);box-shadow:none}
+/* المهارة بأزرار 1..5 بدل الشريط */
+.skill-btns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.skill-btns button{height:36px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.035);
+  color:#9FB0C9;font-weight:900;font-size:14px;line-height:1;padding:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:background .12s,color .12s,border-color .12s}
+.skill-btns button.on{background:linear-gradient(180deg,#E0C083,#CDA85C);border-color:#E7CE97;color:#221A0B;box-shadow:0 3px 10px rgba(195,159,81,.22)}
+.skill-btns button:active{transform:scale(.97)}
 .ratecard{padding:10px 12px 11px}
 .ratecard .skill{margin-bottom:4px}
 .ratecard .skill-top{font-size:12px;margin-bottom:2px}
@@ -624,7 +629,7 @@ body.has-nav{padding-bottom:0}
 <div id="app"></div>
 <script>
 /* رقم إصدار التطبيق — بيتغير من هنا بس */
-var APP_BUILD = "58";
+var APP_BUILD = "60";
 /* service worker بسيط (network-first بدون كاش) — للتثبيت على أندرويد، والتحديثات توصل فورًا */
 (function () {
   try {
@@ -1556,7 +1561,7 @@ Object.assign(I18N.ar, {
  "players.lineUpFiveCones": "حط ٥ أقماع على خط مستقيم وعدّي بينهم بالكورة ١٠ مرات.",
  "players.lookAroundOnceBefore": "قبل ما تمرر، بص حواليك مرة، التمريرة اللي بتيجي بعد بصّة بتبقى أدق.",
  "players.lyonAcademyManagement": "إدارة أكاديمية ليون",
- "players.moveTheSliderFor": "حرّك الشريط على المهارة اللي عايز تقيّمها. اللي مش هتمسّه هيفضل من غير تقييم.",
+ "players.moveTheSliderFor": "اضغط على الرقم اللي يناسب مهارة اللاعب. أي مهارة مش هتلمسها هتفضل من غير تقييم.",
  "players.optional": " (اختياري)",
  "players.passWhileLookingWhere": "مرر وانت باصص في المكان اللي زميلك رايح له، مش على الكورة.",
  "players.playThePassTo": "خلي التمريرة على رجل زميلك البعيدة عن الخصم.",
@@ -2071,7 +2076,7 @@ Object.assign(I18N.en, {
  "players.lineUpFiveCones": "Line up five cones and dribble through them 10 times.",
  "players.lookAroundOnceBefore": "Look around once before you pass; the pass after a look is more accurate.",
  "players.lyonAcademyManagement": "Lyon Academy management",
- "players.moveTheSliderFor": "Move the slider for each skill you want to rate. Anything you don't touch stays unrated.",
+ "players.moveTheSliderFor": "Tap the number that fits each skill. Anything you don't touch stays unrated.",
  "players.optional": " (optional)",
  "players.passWhileLookingWhere": "Pass while looking where your teammate is going, not at the ball.",
  "players.playThePassTo": "Play the pass to your teammate's foot farthest from the defender.",
@@ -4722,7 +4727,7 @@ var ratings = {
           ${nameTitle(p)}
           <div class="row-meta">${esc(sub)}</div>
         </div>
-        ${v === null ? `<span class="pill pill--gold">${t("groups.yet")}</span>` : `<span class="pill pill--ok">${num(v)}</span>`}
+        ${v === null ? "" : `<span class="pill pill--ok">${num(v)}</span>`}
         <button class="btn btn--ghost btn--sm rbtn" data-rate="${esc(p.id)}">${t("ratings.rating")}</button>
       </div>`;
     };
@@ -4824,12 +4829,23 @@ function ratingEditor(playerId, user) {
   const gname = (store.group(p.groupId) || {}).name || "";
   const sub = [store.branchName(p.branchId), gname, monthLabel(month)].filter(Boolean).join(" · ");
   const startOf = (k) => skillVal(existing, k);
+  /* درجات الأزرار 1..5 — السيرفر بيقبل من 1 لـ99 فآخر زر 99 مش 100 */
+  const LVL_VAL = [20, 40, 60, 80, 99];
+  const lvlOf = (v) => {
+    if (v === null || v === undefined || v === "") return 0;
+    const n = Number(v);
+    let best = 1, diff = Infinity;
+    LVL_VAL.forEach((x, i) => { const d = Math.abs(x - n); if (d < diff) { diff = d; best = i + 1; } });
+    return best;
+  };
   const rows = SKILLS.map((s) => {
     const v = startOf(s.key);
     const has = v !== null;
+    const lv = lvlOf(v);
+    const btns = [1, 2, 3, 4, 5].map((L) => `<button type="button" data-lvl="${L}" class="${L === lv ? "on" : ""}" aria-label="${num(L)}">${num(L)}</button>`).join("");
     return `<div class="skill${has ? "" : " skill--empty"}" data-row="${s.key}">
-      <div class="skill-top"><span>${t(s.label)}${REQUIRED.indexOf(s.key) >= 0 ? "" : t("players.optional")}</span><span data-out="${s.key}">${has ? num(v) : t("groups.yet")}</span></div>
-      <input type="range" min="0" max="99" value="${has ? v : 0}" style="--v:${has ? Math.round((Number(v) / 99) * 100) : 0}%" data-skill="${s.key}" data-set="${has ? "1" : "0"}" />
+      <div class="skill-top"><span>${t(s.label)}</span><span data-out="${s.key}">${has ? num(v) : ""}</span></div>
+      <div class="skill-btns" data-skill="${s.key}" data-val="${has ? Number(v) : ""}">${btns}</div>
     </div>`;
   }).join("");
   const html = `<div class="wrap">
@@ -4855,33 +4871,39 @@ function ratingEditor(playerId, user) {
     html,
     mount() {
       const form = document.getElementById("rate-form");
-      const inputs = [...form.querySelectorAll("[data-skill]")];
-      const saveBtn = document.getElementById("rate-save");
+      const pads = [...form.querySelectorAll(".skill-btns")];
       const pill = document.getElementById("avg-pill");
+      const valOf = (g) => (g.dataset.val === "" ? null : Number(g.dataset.val));
       const refreshAvg = () => {
-        const vals = inputs.filter((i) => i.dataset.set === "1").map((i) => Number(i.value));
+        const vals = pads.map(valOf).filter((x) => x !== null);
         pill.textContent = vals.length ? num(Math.round(vals.reduce((a, b) => a + b, 0) / vals.length)) : "—";
       };
-      const mark = (i) => {
-        i.dataset.set = "1";
-        i.style.setProperty("--v", Math.round((Number(i.value) / 99) * 100) + "%");
-        const row = i.closest(".skill");
-        if (row) row.classList.remove("skill--empty");
-        const out = form.querySelector(`[data-out="${i.dataset.skill}"]`);
-        if (out) out.textContent = num(Number(i.value));
-        refreshAvg();
+      const paint = (g) => {
+        const v = valOf(g);
+        const lv = v === null ? 0 : lvlOf(v);
+        [...g.querySelectorAll("button[data-lvl]")].forEach((b) => b.classList.toggle("on", Number(b.dataset.lvl) === lv));
+        const out = form.querySelector(`[data-out="${g.dataset.skill}"]`);
+        if (out) out.textContent = v === null ? "" : num(v);
+        const row = g.closest(".skill");
+        if (row) row.classList.toggle("skill--empty", v === null);
       };
-      inputs.forEach((i) => {
-        i.oninput = () => mark(i);
-        i.onchange = () => mark(i);
+      pads.forEach((g) => {
+        g.onclick = (e) => {
+          const b = e.target.closest("button[data-lvl]");
+          if (!b) return;
+          g.dataset.val = String(LVL_VAL[Number(b.dataset.lvl) - 1]);
+          paint(g);
+          refreshAvg();
+        };
+        paint(g);
       });
       refreshAvg();
       form.onsubmit = async (e) => {
         e.preventDefault();
         const vals = {};
         SKILLS.forEach((s) => {
-          const i = form.querySelector(`[data-skill="${s.key}"]`);
-          if (i && i.dataset.set === "1") vals[s.key] = Number(i.value);
+          const g = form.querySelector(`.skill-btns[data-skill="${s.key}"]`);
+          if (g && g.dataset.val !== "") vals[s.key] = Number(g.dataset.val);
         });
         const missing = SKILLS.filter((s) => REQUIRED.indexOf(s.key) >= 0 && !(s.key in vals)).map((s) => t(s.label));
         if (missing.length) {
