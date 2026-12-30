@@ -367,9 +367,11 @@ tabbar=function(role,active){
   return html;
 };
 }catch(e4){}
-db.messagesLoaded=false; db.msgs=[]; db.messagesUnread=0; db.msgCanWrite=false; db.msgCanDelete=false; db.msgCanEdit=false;
+db.messagesLoaded=false; db.messagesLoading=false; db.msgs=[]; db.messagesUnread=0; db.msgCanWrite=false; db.msgCanDelete=false; db.msgCanEdit=false;
 function loadMessages(force){
   if(db.messagesLoaded&&!force) return;
+  if(db.messagesLoading&&!force) return;
+  db.messagesLoading=true;
   db.messagesLoaded=true;
   call("messages",{},"GET").then(function(r){
     db.msgs=(r&&r.messages)||[];
@@ -377,9 +379,11 @@ function loadMessages(force){
     db.msgCanDelete=!!(r&&r.can_delete);
     db.msgCanEdit=!!(r&&r.can_edit);
     db.messagesUnread=Number((r&&r.unread)||0);
+    db.messagesLoading=false;
     render();
   }).catch(function(e){
     db.messagesLoaded=false;
+    db.messagesLoading=false;
     toast((e&&e.message)||t("player.noConnectionToThe"),"bad");
     render();
   });
@@ -415,7 +419,7 @@ var messagesScreen={render:function(){
   if(!db.messagesLoaded) loadMessages(true);
   var list=db.msgs||[];
   var html='<div class="wrap">'
-   +'<div class="section-title">'+t("messages.title")+num(list.length)+')</div>'
+   +'<div class="section-title">'+t("messages.title")+' ('+num(list.length)+')</div>'
    +(db.msgCanWrite?'<button class="btn btn--gold btn--block" id="msg-new" style="margin-bottom:10px">'+t("messages.new")+'</button>':'')
    +(list.length?list.map(function(m){
       return '<div class="msg-card" data-mid="'+esc(m.id)+'">'
@@ -423,7 +427,7 @@ var messagesScreen={render:function(){
        +'<div class="msg-meta">'+esc(m.author)+' · '+esc(msgDate(m))+' · '+esc(m.branches_label)+msgEditedTag(m)+'</div>'
        +'<div class="msg-body">'+esc(String(m.body||"").slice(0,140))+(String(m.body||"").length>140?'…':'')+'</div>'
        +'</div>';
-    }).join(''):'<div class="empty">'+t("messages.empty")+'</div>')
+    }).join(''):(db.messagesLoading?'<div class="empty">'+t("login.loading")+'</div>':'<div class="empty">'+t("messages.empty")+'</div>'))
    +'</div>';
   return {title:t("messages.title"),html:html,mount:function(){
     var b=document.getElementById("msg-new"); if(b) b.onclick=function(){go("message-new")};
