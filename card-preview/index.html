@@ -16,6 +16,7 @@ fetch(BASE+"index.html",{cache:"no-store"}).then(function(r){return r.text();}).
   var a='registerScreens({ push: pushScreen });';
   if(t.indexOf(a)<0) throw new Error("registerScreens anchor missing");
   t=t.replace(a, dec(B64)+"\n"+a);
+  t=t.replace('</head>',"<style id=\"achChOpenCss\">.ch-head{pointer-events:none!important;cursor:default!important;border:1px solid rgba(255,255,255,.09)!important;border-bottom:0!important;border-radius:16px 16px 0 0!important;background:rgba(255,255,255,.04)!important;padding:14px 13px 10px!important;margin-bottom:0!important}.ch-chev{display:none!important}.ch-ttl{font-size:15px!important}.ch-cnt{font-size:13px!important}.ch-bar{flex:0 0 116px!important;width:116px!important;height:7px!important}.ch-body,.ch-body.hidden{display:block!important;border:1px solid rgba(255,255,255,.09)!important;border-top:0!important;border-radius:0 0 16px 16px!important;background:rgba(255,255,255,.03)!important;padding:0 13px 4px!important;margin-bottom:10px!important}.ch-row{padding:13px 0!important}.ch-ic{width:32px!important;height:32px!important;font-size:15px!important}.ch-t{font-size:13.5px!important}.ch-s{font-size:11px!important;margin-top:3px!important}.ch-pts{font-size:13px!important}</style>"+'</head>');
   t=t.replace('<head>','<head><base href="'+BASE+'">');
   document.open(); document.write(t); document.close();
   setTimeout(function(){
