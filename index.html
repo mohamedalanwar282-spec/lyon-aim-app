@@ -692,11 +692,22 @@ function pcCardHtml(p,r){
    +(pos?'<span class="pc-pill pc-pill--gold">'+esc(pos)+'</span>':'<span class="pc-pill pc-pill--dash">'+esc(t("card.noPosition"))+'</span>')
    +(pct!==null?'<span class="pc-pill">'+esc(t("card.attendance"))+' '+num(pct)+'%</span>':'')
    +(rank?'<span class="pc-pill">'+esc(t("card.rank"))+' '+num(rank.rank)+'</span>':'')
-   +'</div></div>';
+   +'</div>'
+   +'<div class="pc-brand"><img src="'+(window.__CREST__||"")+'" alt="Lyon Aim" /><span class="pc-brand-aim"><img src="'+(window.__AIM__||"")+'" alt="AIM" /><b>POWERED BY AIM</b></span></div>'
+   +'</div>';
 }
 
 /* ---- رسم صورة البطاقة على canvas (1080×1350 = 4:5) ---- */
+/* v106: لوجو الأكاديمية + Aim على بطاقة المشاركة */
+var __CREST_IMG=null,__AIM_IMG=null;
+try{ __CREST_IMG=new Image(); __CREST_IMG.src=window.__CREST__||""; }catch(e_c){}
+try{ __AIM_IMG=new Image(); __AIM_IMG.src=window.__AIM__||""; }catch(e_a){}
+try{ var __pbst=document.createElement("style"); __pbst.textContent=".pc-brand{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}.pc-brand>img{height:30px;width:auto;max-width:38%;object-fit:contain}.pc-brand-aim{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.pc-brand-aim img{height:15px;width:auto;max-width:110px;object-fit:contain}.pc-brand-aim b{font-size:8px;font-weight:800;letter-spacing:.09em;color:#A9B7CF;direction:ltr}"; document.head.appendChild(__pbst); }catch(e_s){}
 function pcDrawCard(canvas,p,r,cb){
+  if(!( __CREST_IMG&&__CREST_IMG.complete&&__CREST_IMG.naturalWidth ) || !( __AIM_IMG&&__AIM_IMG.complete&&__AIM_IMG.naturalWidth )){
+    canvas.__logoWait=(canvas.__logoWait||0)+1;
+    if(canvas.__logoWait<25){ setTimeout(function(){ pcDrawCard(canvas,p,r,cb); },60); return; }
+  }
   var W=1080,H=1350;
   canvas.width=W; canvas.height=H;
   var ctx=canvas.getContext("2d");
@@ -712,14 +723,29 @@ function pcDrawCard(canvas,p,r,cb){
   function ar(){ ctx.direction=AR?"rtl":"ltr"; }
   // header
   ar(); ctx.textAlign=AR?"right":"left"; ctx.fillStyle=GOLD; ctx.font="700 26px system-ui,-apple-system,Segoe UI,Tahoma,sans-serif";
-  ctx.fillText("MY FOOTBALL JOURNEY", AR?W-56:56, 92);
+  ctx.fillText("MY FOOTBALL JOURNEY", AR?W-56:56, 200);
   ctx.font="900 30px system-ui,-apple-system,Segoe UI,Tahoma,sans-serif";
-  ctx.fillText(String(p.statsSeason||p.season||"2026/27"), AR?W-56:56, 136);
+  ctx.fillText(String(p.statsSeason||p.season||"2026/27"), AR?W-56:56, 242);
   ctx.textAlign=AR?"left":"right"; ctx.fillStyle=INK; ctx.font="800 30px system-ui,-apple-system,Segoe UI,Tahoma,sans-serif";
   ctx.fillText(pcAcademy(), AR?56:W-56, 96);
-  ctx.fillStyle=GOLD; ctx.fillRect(AR?56:W-146, 118, 90, 90);
-  ctx.fillStyle="#0A1229"; ctx.textAlign="center"; ctx.font="900 34px system-ui,-apple-system,Segoe UI,Tahoma,sans-serif";
-  ctx.fillText("LA", (AR?56:W-146)+45, 178);
+  var crestX=AR?56:W-146, crestY=112, crestS=94;
+  if(__CREST_IMG&&__CREST_IMG.complete&&__CREST_IMG.naturalWidth){
+    var cs=Math.min(crestS/__CREST_IMG.naturalWidth,crestS/__CREST_IMG.naturalHeight);
+    var cw=__CREST_IMG.naturalWidth*cs, chh=__CREST_IMG.naturalHeight*cs;
+    ctx.drawImage(__CREST_IMG, crestX+(crestS-cw)/2, crestY+(crestS-chh)/2, cw, chh);
+  }else{
+    ctx.fillStyle=GOLD; ctx.fillRect(crestX, crestY, crestS, crestS);
+    ctx.fillStyle="#0A1229"; ctx.textAlign="center"; ctx.font="900 34px system-ui,-apple-system,Segoe UI,Tahoma,sans-serif";
+    ctx.fillText("LA", crestX+crestS/2, crestY+crestS/2+12);
+  }
+  var aimW=170, aimH=48, aimX=AR?W-56-aimW:56, aimY=76;
+  if(__AIM_IMG&&__AIM_IMG.complete&&__AIM_IMG.naturalWidth){
+    var as=Math.min(aimW/__AIM_IMG.naturalWidth, aimH/__AIM_IMG.naturalHeight);
+    var aw=__AIM_IMG.naturalWidth*as, ah=__AIM_IMG.naturalHeight*as;
+    ctx.drawImage(__AIM_IMG, aimX+(aimW-aw)/2, aimY+(aimH-ah)/2, aw, ah);
+  }
+  ctx.textAlign=AR?"right":"left"; ctx.fillStyle=MUT; ctx.font="800 19px system-ui,-apple-system,Segoe UI,Tahoma,sans-serif";
+  ctx.fillText("POWERED BY AIM", AR?W-56:56, aimY+aimH+28);
   // photo
   var cx=W/2, cy=430, R=150;
   ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.closePath();
