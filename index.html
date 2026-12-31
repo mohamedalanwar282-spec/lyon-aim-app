@@ -452,6 +452,7 @@ function msgDate(m){
   if(!(mo>=1&&mo<=12)||!d) return raw;
   return curLang()==="en" ? (d+" "+MSG_EN_MONTHS[mo-1]+" "+y) : (d+" "+MSG_AR_MONTHS[mo-1]+" "+y);
 }
+function canEditMsg(m){try{if(!m)return false;if(m.can_edit!==undefined&&m.can_edit!==null)return !!m.can_edit;return !!db.msgCanEdit}catch(e){return false}}
 var messagesScreen={render:function(){
   if(!db.messagesLoaded) loadMessages(true);
   var list=db.msgs||[];
@@ -463,12 +464,14 @@ var messagesScreen={render:function(){
        +'<div class="msg-title">'+esc(m.title)+(m.read?'':'<span class="msg-new">'+t("messages.newTag")+'</span>')+'</div>'
        +'<div class="msg-meta">'+esc(m.author)+' · '+esc(msgDate(m))+' · '+esc(m.branches_label)+msgEditedTag(m)+'</div>'
        +'<div class="msg-body">'+esc(String(m.body||"").slice(0,140))+(String(m.body||"").length>140?'…':'')+'</div>'
+       +(canEditMsg(m)?'<div class="msg-actions" style="margin-top:6px"><button class="btn btn--ghost btn--sm" type="button" data-medit="'+esc(m.id)+'">'+t("messages.edit")+'</button></div>':'')
        +'</div>';
     }).join(''):(db.messagesLoading?'<div class="empty">'+t("login.loading")+'</div>':'<div class="empty">'+t("messages.empty")+'</div>'))
    +'</div>';
   return {title:t("messages.title"),html:html,mount:function(){
     var b=document.getElementById("msg-new"); if(b) b.onclick=function(){go("message-new")};
     Array.prototype.forEach.call(document.querySelectorAll("[data-mid]"),function(el){ el.onclick=function(){go("message/"+el.getAttribute("data-mid"))} });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-medit]"),function(b2){ b2.onclick=function(ev){ ev.stopPropagation(); go("message-edit/"+b2.getAttribute("data-medit")); } });
   }};
 }};
 var messageScreen={render:function(route){
@@ -485,8 +488,8 @@ var messageScreen={render:function(route){
    +'<div class="msg-meta">'+t("messages.by")+' '+esc(m.author)+' · '+esc(msgDate(m))+' · '+esc(m.branches_label)+msgEditedTag(m)+'</div>'
    +'<div class="msg-body">'+esc(m.body)+'</div>'
    +'</div>'
-   +((db.msgCanEdit||db.msgCanDelete)?'<div class="msg-actions">'
-      +(db.msgCanEdit?'<button class="btn btn--gold" id="msg-edit">'+t("messages.edit")+'</button>':'')
+   +((canEditMsg(m)||db.msgCanDelete)?'<div class="msg-actions">'
+      +(canEditMsg(m)?'<button class="btn btn--gold" id="msg-edit">'+t("messages.edit")+'</button>':'')
       +(db.msgCanDelete?'<button class="btn btn--ghost" id="msg-del">'+t("messages.delete")+'</button>':'')
       +'</div>':'')
    +'</div>';
@@ -550,7 +553,7 @@ var messageEditScreen={render:function(route,user){
     if(!db.messagesLoaded) loadMessages(true);
     return {title:t("messages.title"),html:'<div class="wrap">'+backBtn+'<div class="empty">'+t("messages.notFound")+'</div></div>',mount:function(){var b=document.getElementById("msg-cancel"); if(b) b.onclick=function(){go("messages")};}};
   }
-  if(!db.msgCanEdit){
+  if(!canEditMsg(m)){
     return {title:m.title,html:'<div class="wrap">'+backBtn+'<div class="empty">'+t("messages.notFound")+'</div></div>',mount:function(){var b=document.getElementById("msg-cancel"); if(b) b.onclick=function(){go("message/"+id)};}};
   }
   var isMgr=msgCanPickBranches(user);
