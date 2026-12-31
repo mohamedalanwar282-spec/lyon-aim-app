@@ -464,7 +464,7 @@ var messagesScreen={render:function(){
        +'<div class="msg-title">'+esc(m.title)+(m.read?'':'<span class="msg-new">'+t("messages.newTag")+'</span>')+'</div>'
        +'<div class="msg-meta">'+esc(m.author)+' · '+esc(msgDate(m))+' · '+esc(m.branches_label)+msgEditedTag(m)+'</div>'
        +'<div class="msg-body">'+esc(String(m.body||"").slice(0,140))+(String(m.body||"").length>140?'…':'')+'</div>'
-       +(canEditMsg(m)?'<div class="msg-actions" style="margin-top:6px"><button class="btn btn--ghost btn--sm" type="button" data-medit="'+esc(m.id)+'">'+t("messages.edit")+'</button></div>':'')
+       +(canEditMsg(m)?'<div class="msg-actions" style="margin-top:6px;display:flex;justify-content:flex-start"><button class="btn btn--ghost btn--sm" type="button" data-medit="'+esc(m.id)+'" style="width:auto;flex:0 0 auto;padding:6px 16px">'+t("messages.edit")+'</button></div>':'')
        +'</div>';
     }).join(''):(db.messagesLoading?'<div class="empty">'+t("login.loading")+'</div>':'<div class="empty">'+t("messages.empty")+'</div>'))
    +'</div>';
