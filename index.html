@@ -577,7 +577,7 @@ var messageEditScreen={render:function(route,user){
       if(err) err.classList.add("hidden");
       var ids=[];
       if(isMgr){ Array.prototype.forEach.call(document.querySelectorAll("[data-bid]"),function(c){ if(c.checked) ids.push(c.getAttribute("data-bid")); }); }
-      if(isMgr&&user&&user.role!=="admin"&&!ids.length){ if(err){err.textContent=t("messages.targetsRequired");err.classList.remove("hidden");} return; }
+      if(isMgr&&user&&user.role!=="admin"&&!ids.length){ ids=(m&&m.branch_ids&&m.branch_ids.length)?m.branch_ids.map(String):[]; }
       btn.disabled=true; btn.textContent=t("messages.saving");
       call("updateMessage",{id:id,title:title,body:body,branch_ids:ids}).then(function(r){
         try{
