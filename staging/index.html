@@ -1889,7 +1889,9 @@ try{
     ? svg('<circle cx="12" cy="9.4" r="5.6"/><path d="M8.7 13.6 7.1 21l4.9-2.4L16.9 21l-1.6-7.4"/>')
     : ((typeof ICONS!=="undefined" && ICONS.medal) ? ICONS.medal : ICONS.star);
 
-  /* 2) v134: الشريط السفلي للاعب — ٥ تابات: الرئيسية · تقييمي · إنجازاتي · الأوسمة · الأخبار */
+  /* 2) v134: الشريط السفلي للاعب — ٥ تابات: الرئيسية · تقييمي · إنجازاتي · الأوسمة · الأخبار
+     بنستخدم نفس مسار رسم الشريط بتاع باقي الأدوار (اللي بيضيف تاب الأخبار وعداد غير المقروء)،
+     فمفيش نسخة تانية من منطق العداد. */
   TABS.player = [
     { id: "home",         label: "tab.home",         icon: ICONS.home },
     { id: "my-ratings",   label: "tab.my-ratings",   icon: ICONS.star },
@@ -1901,14 +1903,10 @@ try{
   tabbar = function(role, active){
     try{
       if(store && store.user && store.user.role === "player"){
-        var __tabs = TABS.player || [];
-        var __unread = 0;
-        try{ __unread = Number((typeof db !== "undefined" && db && db.messagesUnread) || 0) || 0; }catch(eA){}
-        var __cells = __tabs.map(function(x){
-          var __bd = (x.id === "messages" && __unread > 0) ? '<span class="tabbadge">' + num(__unread) + '</span>' : '';
-          return '<button data-nav="' + x.id + '" class="' + (active === x.id ? "on" : "") + '">\n <span class="ic">' + x.icon + '</span><span class="lb">' + t(x.label) + '</span>' + __bd + '</button>';
-        }).join("");
-        return '<nav class="tabbar tabbar--player" style="grid-template-columns:repeat(' + __tabs.length + ',1fr)">\n ' + __cells + '\n </nav>';
+        var __nav = __tb2("player", active);
+        if(__nav && __nav.indexOf("<nav") === 0){
+          return __nav.replace('class="tabbar"', 'class="tabbar tabbar--player"');
+        }
       }
     }catch(eB){}
     return __tb2(role, active);
@@ -1995,7 +1993,7 @@ try{
 .news-sponsors .ns-row img{height:26px;width:auto;object-fit:contain;display:block;border:0;background:none;border-radius:0;box-shadow:none;opacity:.92}
 </style><style>/* v134 — شريط اللاعب: ٥ تابات على أي مقاس موبايل */
 .tabbar--player button{font-size:11px;padding:0 2px;gap:2px}
-.tabbar--player .lb{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}
+.tabbar--player button>span:not(.ic):not(.tabbadge){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}
 .tabbar--player .ic{font-size:17px}
 @media (max-width:360px){.tabbar--player button{font-size:10px}.tabbar--player .ic{font-size:16px}}
 </style></body></html>
