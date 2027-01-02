@@ -228,7 +228,7 @@ body.no-tabbar .drawer-sec{padding-inline-start:4px;margin-bottom:5px}
 function __nbEN(){try{return "en"===curLang()}catch(e){return!1}}
 function __nbText(){return __nbEN()?"The server is busy right now. Try again in a bit.":"السيرفر مشغول دلوقتي، جرب تاني بعد شوية"}
 function __nbRetryText(){return __nbEN()?"Try again":"جرب تاني"}
-function __nbWaitText(){return __nbEN()?"Trying...":"بيتم المحاولة..."}
+function __nbWaitText(){return __nbEN()?"Trying...":"جاري المحاولة..."}
 function __nbIsBusy(m){m=String(m||"");if(!m)return!1;return /too many times|service invoked|urlfetch|lock timeout|exceeded maximum|timed out|timeout|abort|failed to fetch|networkerror|load failed|err_network|err_timed_out|انتهت المهلة|مفيش اتصال|لا يوجد اتصال/i.test(m)}
 function netBusySync(){var el=document.getElementById("net-busy-bar");if(!NET.busy){if(el)el.style.display="none";try{document.body.style.paddingTop=""}catch(e){}return}if(!el){el=document.createElement("div");el.id="net-busy-bar";el.className="net-busy";el.setAttribute("role","alert");el.innerHTML='<span class="nb-msg"></span><button type="button" class="nb-retry"></button>';el.querySelector(".nb-retry").onclick=function(){netBusyRetry(this)};(document.body||document.documentElement).appendChild(el)}el.querySelector(".nb-msg").textContent=__nbText();var b=el.querySelector(".nb-retry");b.textContent=__nbRetryText();b.disabled=!1;el.style.display="flex";try{document.body.style.paddingTop=el.offsetHeight+"px"}catch(e){}}
 async function netBusyRetry(btn){if(btn){btn.disabled=!0;btn.textContent=__nbWaitText()}var ok=!1;try{ok=sessionToken()?await refreshRemote(!0):!0}catch(e){ok=!1}if(ok)NET.busy=!1;try{if(!sessionToken())NET.busy=!1}catch(e){}netBusySync();try{render()}catch(e){}}
@@ -260,7 +260,7 @@ function __loadPill(on){
       document.body.appendChild(el);
     }
     var lb=document.getElementById("__loadpilltxt");
-    if(lb) lb.textContent=(typeof t==="function")?t("login.loading"):"بيتم التحميل…";
+    if(lb) lb.textContent=(typeof t==="function")?t("login.loading"):"جاري التحميل…";
     el.style.display=on?"flex":"none";
   }catch(e){}
 }
@@ -420,7 +420,7 @@ Object.assign(I18N.ar, {
   "push.menu": "الإشعارات",
   "push.title": "الإشعارات",
   "push.sub": "تنبيهات على الموبايل للمدير",
-  "push.checking": "بيتم الفحص…",
+  "push.checking": "جاري الفحص…",
   "push.on": "الإشعارات مفعّلة على الجهاز ده ✓",
   "push.off": "الإشعارات مش مفعّلة على الجهاز ده",
   "push.blocked": "الإشعارات مقفولة من إعدادات الموبايل. افتح إعدادات الجهاز ← الإشعارات ← Lyon Aim واسمح بيها، وبعدها ارجع هنا.",
@@ -428,7 +428,7 @@ Object.assign(I18N.ar, {
   "push.unsupported": "الجهاز أو المتصفح ده مش بيدعم الإشعارات.",
   "push.iosTab": "على الآيفون الإشعارات بتشتغل بعد ما تضيف التطبيق على الشاشة الرئيسية. اتبع الخطوات اللي تحت.",
   "push.enable": "تفعيل الإشعارات",
-  "push.enabling": "بيتم التفعيل…",
+  "push.enabling": "جاري التفعيل…",
   "push.test": "إرسال إشعار تجريبي",
   "push.testing": "بيتبعت…",
   "push.testOk": "اتبعت — استنى الإشعار على شاشة الموبايل.",
