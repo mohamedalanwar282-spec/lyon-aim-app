@@ -1642,7 +1642,7 @@ var achLadder={render:function(route,user){
       +'</div>';
   }
   var __order=[idx]; if(idx+1<R.length) __order.push(idx+1);
-  for(i=R.length-1;i>=0;i--){ if(__order.indexOf(i)<0) __order.push(i); }
+  for(i=0;i<R.length;i++){ if(__order.indexOf(i)<0) __order.push(i); }
   rows=__order.map(function(k){ return __rowArr[k]||""; }).join("");
   var chRows=ch.week.map(function(c){
     return '<span class="cw'+(c.done?" on":"")+'"><span class="cwi">'+(c.done?"✓":"•")+'</span>'+esc(t("ach.chS."+c.k))+'<b>+'+num(c.pts)+'</b></span>';
