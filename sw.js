@@ -1,7 +1,7 @@
 /* Service worker: تثبيت التطبيق + إشعارات الويب + فتح التطبيق من غير نت.
    الشبكة الأول دايمًا (no-store) عشان أحدث نسخة توصل على طول،
    وبنحتفظ بنسخة من الصفحة الأساسية عشان لو النت قطع التطبيق يفتح بالشكل بس من غير بيانات. */
-const SHELL_CACHE = 'lyon-shell-v119';
+const SHELL_CACHE = 'lyon-shell-v133';
 const SHELL_KEEP = [SHELL_CACHE];
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './assets/icons/icon-192.png'];
 
