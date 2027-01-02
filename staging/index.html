@@ -1832,7 +1832,7 @@ var mdScreen={render:function(route,user){
   var md=mdState(st), onN=md.filter(function(x){return x.on;}).length;
   var groups=[{g:"att",n:t("md.g.att")},{g:"rating",n:t("md.g.rating")},{g:"commit",n:t("md.g.commit")}];
   var html='<div class="wrap wrap--md">'
-   +'<button class="btn btn--ghost btn--sm" id="md-back" style="margin-bottom:8px">→ '+esc(t("messages.back"))+'</button>'
+   +'<button class="btn btn--ghost btn--sm" id="md-back" style="margin-bottom:8px;width:auto;flex:0 0 auto;align-self:flex-start">→ '+esc(t("messages.back"))+'</button>'
    +'<div class="md-head"><div class="md-ht"><b>'+esc(t("md.title"))+'</b><span>'+num(onN)+' '+esc(t("ach.of"))+' '+num(md.length)+'</span></div>'
    +'<div class="md-bar"><i style="width:'+Math.round(onN/md.length*100)+'%"></i></div></div>';
   groups.forEach(function(G){
